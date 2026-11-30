@@ -1,7 +1,8 @@
 // Record a 9:16 (1080x1920) TikTok walkthrough of a template, stopping on chosen sections, and log when
 // each stop starts so captions can be laid over it. Needs the dev server (zmp start -P 3100).
 // Run: node scripts/design/tiktok.mjs <tNN> <out.mp4> <stops.json> [guestName]
-// stops.json: [{ "sel": ".k-guest", "hold": 2600 }, ...]; the first stop may be { "intro": 7500 }.
+// stops.json: [{ "sel": ".k-guest", "hold": 2600 }, ...]; the first stop may be { "intro": 7500 }; { "sections": ".tNN-sec", "hold", "glide" }
+// walks every section top to bottom (never back up), paging through tall ones.
 // Writes <out>.times.json: the start second of each stop in the finished video.
 import { execFileSync } from "node:child_process";
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -66,7 +67,57 @@ const glide = (sel, ms) =>
     })(${JSON.stringify([sel, ms])})`,
   );
 
+// scroll offset that puts the top of the i-th match of `sel` near the top of the screen; null when absent
+const sectionTop = (sel, i) =>
+  page.evaluate(
+    `(([sel, i]) => {
+      const el = ${SCROLLER};
+      const t = document.querySelectorAll(sel)[i];
+      if (!t) return null;
+      const r = t.getBoundingClientRect();
+      return { top: el.scrollTop + r.top - el.clientHeight * 0.05, height: r.height, view: el.clientHeight, max: el.scrollHeight - el.clientHeight, now: el.scrollTop };
+    })(${JSON.stringify([sel, i])})`,
+  );
+// smooth scroll to an absolute offset
+const glideTo = (to, ms) =>
+  page.evaluate(
+    `(async ([to, ms]) => {
+      const el = ${SCROLLER};
+      const from = el.scrollTop;
+      const t0 = performance.now();
+      await new Promise((done) => {
+        const step = (t) => {
+          const p = Math.min(1, (t - t0) / ms);
+          el.scrollTop = from + (to - from) * (p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2);
+          p < 1 ? requestAnimationFrame(step) : done();
+        };
+        requestAnimationFrame(step);
+      });
+    })(${JSON.stringify([to, ms])})`,
+  );
+
 for (const s of stops) {
+  // { sections: ".tNN-sec", hold, glide }: walk every match top to bottom, one screen part at a time, never scrolling back up
+  if (s.sections) {
+    const count = await page.evaluate((sel) => document.querySelectorAll(sel).length, s.sections);
+    for (let i = 0; i < count; i++) {
+      const g = await sectionTop(s.sections, i);
+      if (!g) continue;
+      let to = Math.min(g.max, Math.max(g.now, g.top));
+      if (to - g.now > 40) {
+        await glideTo(to, s.glide ?? 1300);
+        marks.push(now() - t0);
+        await page.waitForTimeout(s.hold ?? 1100);
+      }
+      // a section taller than the screen: page through the rest of it
+      while (to + g.view < g.top + g.height - 40 && to < g.max) {
+        to = Math.min(g.max, to + g.view * 0.7);
+        await glideTo(to, s.glide ?? 1300);
+        await page.waitForTimeout(s.hold ?? 1100);
+      }
+    }
+    continue;
+  }
   if (s.intro !== undefined) {
     marks.push(now() - t0);
     if (await openIntro(page)) await page.waitForTimeout(400);
