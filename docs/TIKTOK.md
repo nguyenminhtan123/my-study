@@ -1,0 +1,57 @@
+# Video TikTok cho từng mẫu
+
+Quy trình chủ repo đã chốt. Mỗi mẫu cần 3 thứ: **video**, **ảnh bìa**, **caption kèm hashtag**.
+
+## Làm một mẫu (một lệnh)
+
+Chạy trong `my-wed`, dev server phải đang chạy (`zmp start -nF -P 3100`):
+
+```
+scripts/design/tiktok/make.sh <tNN> "<tên mẫu cho caption>" <thư mục ra> [nền] [giây bắt đầu] [intro ms]
+```
+
+Ví dụ: `scripts/design/tiktok/make.sh t28 "mẫu đèn lồng Hội An" out/`
+
+Lệnh trả về 3 file:
+- `tNN-video.mp4`
+- `tNN-cover.jpg`
+- `tNN-caption.txt`
+
+Python cần Pillow; đặt `PYTHON=` nếu dùng venv.
+
+## Video (`phone.py`)
+
+- **1 giây đầu:** nền đứng một mình, nét. Nền là một cảnh hợp với mẫu, ví dụ Mẫu 2 dùng video đồng hoa (`meadow-loop.mp4` trên Supabase), Mẫu 4 dùng `t31/aisle.webp`. Không có cảnh riêng thì dùng chính trang bìa của mẫu.
+- **Sau đó:** điện thoại hiện dần (fade, không trượt). Cùng lúc nền mờ đi: ngả tối nếu nền tối, ngả kem ấm nếu nền sáng. Nền không được thành màu xám.
+- **Phần giữa:**
+  - Thiệp tràn hết màn hình như trong Zalo, không có thanh tiêu đề trắng, không có chữ Safari.
+  - Trên cùng là thanh trạng thái và nút "••• ✕" của Zalo; hai thứ này tự đổi trắng hoặc đen theo màu nền thiệp.
+  - Không có đoạn mở đầu của mẫu: video bắt đầu khi trang bìa đã hiện đủ.
+  - Kéo **từng đoạn** (chế độ `sections` của `tiktok.mjs`), không kéo trôi liền một mạch.
+  - Kết thúc giữ thêm ở lời cảm ơn.
+- **Vị trí điện thoại:** hạ đỉnh xuống khoảng 28 px và thu nhỏ, đáy giữ nguyên (`--dy`), để thanh tìm kiếm của TikTok không che.
+- **Không có nhạc:** chủ repo tự gắn nhạc trend khi đăng.
+
+## Không được quay (TikTok gỡ vì "Thông tin cá nhân")
+
+Nguyên tắc Cộng đồng TikTok coi **thông tin thanh toán nhạy cảm** và **địa chỉ nhà** là rủi ro cao, luôn gỡ, kể cả khi chỉ là dữ liệu mẫu. Video Mẫu 2 đầu tiên đã bị gỡ vì lý do này. Vì vậy `make.sh` ẩn:
+- Hộp mừng cưới: số tài khoản, tên chủ tài khoản, mã QR.
+- Mọi dòng địa chỉ.
+
+Nếu tự quay bằng cách khác, nhớ đặt `TIKTOK_CSS` để ẩn các phần này.
+
+## Ảnh bìa (`cover.py`)
+
+- Kích thước 1080×1920. Lưới trang cá nhân chỉ hiện phần giữa tỉ lệ 3:4 (y từ 240 đến 1680), nên điện thoại phải nằm trọn trong vùng đó.
+- **Không có chữ.**
+- Khi đăng: chọn "Sửa ảnh bìa" rồi tải ảnh lên, không chọn khung hình trong video.
+
+## Caption và hashtag
+
+- Câu ngắn, giọng tự nhiên như người thật gõ, không văn quảng cáo. Ví dụ: "thiệp cưới mẫu lễ đường hoa trắng".
+- Hashtag:
+  ```
+  #thiepcuoionline #thiepcuoi #thiepcuoidep #damcuoi #chuanbicuoi #wedding
+  ```
+  Thêm `#aurafarming` cho video chỉ lướt thiệp, thêm `#xuhuong #viral` cho video chat.
+- Trong bio, viết "Z0la" (số 0) thay cho "Zalo" để tránh bộ lọc của TikTok.

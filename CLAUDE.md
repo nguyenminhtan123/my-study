@@ -7,6 +7,7 @@ Quy ước bắt buộc:
 - **Chỉ deploy khi chủ repo nói.**
 - Không commit `.env` hay bất kỳ token nào; không đưa ảnh/thông tin khách vào repo này (public).
 - Dựng mẫu mới từ ảnh thiết kế: dùng skill `new-template`.
+- Video TikTok cho mẫu (video + ảnh bìa + caption/hashtag): làm theo `docs/TIKTOK.md` (`my-wed/scripts/design/tiktok/make.sh`).
 - Nhánh chính là `main`: làm việc, pull và deploy từ `main`. Không cần đồng bộ sang nhánh `claude/...` nữa.
 
 Về `ZMP_TOKEN` trong `my-wed/.env` (chủ repo đã nói rõ):

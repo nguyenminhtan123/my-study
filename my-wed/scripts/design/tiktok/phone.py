@@ -21,8 +21,8 @@ ap.add_argument("bg")
 ap.add_argument("title")
 ap.add_argument("out")
 ap.add_argument("--blur", type=float, default=4)
-ap.add_argument("--dim", type=float, default=0.25)
-ap.add_argument("--tint", default="8,12,8", help="colour the background is blended toward by --dim (dark by default; a warm cream suits light pictures)")
+ap.add_argument("--dim", type=float, default=None, help="how far the background is blended toward --tint (default 0.25 dark, 0.22 light)")
+ap.add_argument("--tint", default="auto", help="r,g,b the background is blended toward; auto: dark green for a dark picture, warm cream for a light one")
 ap.add_argument("--intro", type=float, default=0, help="seconds of the background alone, sharp, before the phone rises in")
 ap.add_argument("--rise", type=float, default=0.9, help="seconds the phone takes to come in while the background blurs")
 ap.add_argument("--dy", type=int, default=28, help="lower the phone's top by this many pixels and shrink it to keep its bottom (TikTok's search bar covers the very top)")
@@ -83,7 +83,10 @@ def cover(im):
 def backdrop(im):
     """(sharp, blurred and dimmed) versions of one background frame"""
     im = cover(im)
-    soft = Image.blend(im.filter(ImageFilter.GaussianBlur(a.blur)), Image.new("RGB", (W, H), tuple(int(v) for v in a.tint.split(","))), a.dim)
+    light = im.convert("L").resize((1, 1), Image.BOX).getpixel((0, 0)) > 150
+    tint = ((246, 226, 206) if light else (8, 12, 8)) if a.tint == "auto" else tuple(int(v) for v in a.tint.split(","))
+    dim = a.dim if a.dim is not None else (0.22 if light else 0.25)
+    soft = Image.blend(im.filter(ImageFilter.GaussianBlur(a.blur)), Image.new("RGB", (W, H), tint), dim)
     return im, soft
 
 
