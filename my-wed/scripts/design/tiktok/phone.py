@@ -25,17 +25,21 @@ ap.add_argument("--dim", type=float, default=0.25)
 ap.add_argument("--tint", default="8,12,8", help="colour the background is blended toward by --dim (dark by default; a warm cream suits light pictures)")
 ap.add_argument("--intro", type=float, default=0, help="seconds of the background alone, sharp, before the phone rises in")
 ap.add_argument("--rise", type=float, default=0.9, help="seconds the phone takes to come in while the background blurs")
-ap.add_argument("--dy", type=int, default=28, help="move the phone down this many pixels (TikTok's search bar covers the very top)")
+ap.add_argument("--dy", type=int, default=28, help="lower the phone's top by this many pixels and shrink it to keep its bottom (TikTok's search bar covers the very top)")
 ap.add_argument("--header", action="store_true", help="white title bar above the page instead of the full-screen Zalo look")
 ap.add_argument("--enter", choices=["fade", "slide"], default="fade", help="the phone fades in, or slides up from below")
 a = ap.parse_args()
 
 # phone geometry: an iPhone screen is 393x852 points
-SW = 780
-SH = round(SW * 852 / 393)
+# a 780 px wide screen fills the height with a small margin; --dy takes that much off the top and shrinks the phone
+# so its bottom stays put
 BZ = 20  # bezel
+FULL = round(780 * 852 / 393) + 2 * BZ
+BOTTOM = (H - FULL) // 2 + FULL
+SW = round((FULL - a.dy - 2 * BZ) * 393 / 852)
+SH = round(SW * 852 / 393)
 PW, PH = SW + 2 * BZ, SH + 2 * BZ
-PX, PY = (W - PW) // 2, (H - PH) // 2 + a.dy
+PX, PY = (W - PW) // 2, BOTTOM - PH
 SX, SY = PX + BZ, PY + BZ
 k = SW / 393
 STATUS, HEADER = (round(47 * k), round(44 * k)) if a.header else (0, 0)
