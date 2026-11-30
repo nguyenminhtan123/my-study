@@ -1,0 +1,154 @@
+"""Put a template recording inside an iPhone on a moving background, TikTok size (1080x1920).
+python phone.py <recording.mp4> <start s> <background.mp4|.jpg> <title> <out.mp4> [--blur 4] [--dim 0.25]
+
+The recording should be made at the phone's content size, e.g.
+  TIKTOK_VIEW=393x761 TIKTOK_DPR=2 node scripts/design/tiktok.mjs t33 rec.mp4 stops.json
+(393 wide, 852 tall minus the status bar and the Zalo header). The background loops for as long as the recording runs."""
+import argparse
+import subprocess
+
+from PIL import Image, ImageDraw, ImageFilter, ImageFont
+
+FF = "node_modules/ffmpeg-static/ffmpeg"
+W, H, FPS = 1080, 1920, 30
+BOLD = "/usr/share/fonts/opentype/inter/InterDisplay-Bold.otf"
+SEMI = "/usr/share/fonts/opentype/inter/InterDisplay-SemiBold.otf"
+
+ap = argparse.ArgumentParser()
+ap.add_argument("rec")
+ap.add_argument("start", type=float)
+ap.add_argument("bg")
+ap.add_argument("title")
+ap.add_argument("out")
+ap.add_argument("--blur", type=float, default=4)
+ap.add_argument("--dim", type=float, default=0.25)
+a = ap.parse_args()
+
+# phone geometry: an iPhone screen is 393x852 points
+SW = 780
+SH = round(SW * 852 / 393)
+BZ = 20  # bezel
+PW, PH = SW + 2 * BZ, SH + 2 * BZ
+PX, PY = (W - PW) // 2, (H - PH) // 2
+SX, SY = PX + BZ, PY + BZ
+k = SW / 393
+STATUS, HEADER = round(47 * k), round(44 * k)
+CW, CH = SW, SH - STATUS - HEADER
+
+
+def probe(path):
+    out = subprocess.run([FF, "-i", path], capture_output=True, text=True).stderr
+    for tok in out.split():
+        if "x" in tok and tok.rstrip(",").replace("x", "").isdigit():
+            w, h = tok.rstrip(",").split("x")
+            if int(w) > 50:
+                return int(w), int(h)
+    raise SystemExit(f"no size in {path}")
+
+
+def frames(path, w, h, start=0.0, size=None):
+    vf = f"fps={FPS}" + (f",scale={size[0]}:{size[1]}:flags=lanczos" if size else "")
+    p = subprocess.Popen([FF, "-v", "error", "-ss", str(start), "-i", path, "-vf", vf, "-f", "rawvideo", "-pix_fmt", "rgb24", "-"],
+                         stdout=subprocess.PIPE)
+    fw, fh = size or (w, h)
+    while True:
+        buf = p.stdout.read(fw * fh * 3)
+        if len(buf) < fw * fh * 3:
+            break
+        yield Image.frombytes("RGB", (fw, fh), buf)
+
+
+def cover(im):
+    r = W / H
+    iw, ih = im.size
+    if iw / ih > r:
+        nw = int(ih * r)
+        im = im.crop(((iw - nw) // 2, 0, (iw - nw) // 2 + nw, ih))
+    else:
+        nh = int(iw / r)
+        im = im.crop((0, (ih - nh) // 2, iw, (ih - nh) // 2 + nh))
+    return im.resize((W, H), Image.LANCZOS)
+
+
+def backdrop(im):
+    im = cover(im).filter(ImageFilter.GaussianBlur(a.blur))
+    return Image.blend(im, Image.new("RGB", (W, H), (8, 12, 8)), a.dim)
+
+
+# background: a still image or a looping video, blurred and dimmed once
+if a.bg.lower().endswith((".jpg", ".jpeg", ".png", ".webp")):
+    bgs = [backdrop(Image.open(a.bg).convert("RGB"))]
+else:
+    bw, bh = probe(a.bg)
+    bgs = [backdrop(f) for f in frames(a.bg, bw, bh)]
+
+# shadow under the phone
+shadow = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+ImageDraw.Draw(shadow).rounded_rectangle((PX + 10, PY + 30, PX + PW - 10, PY + PH + 30), 120, fill=(0, 0, 0, 150))
+shadow = shadow.filter(ImageFilter.GaussianBlur(40))
+
+# the phone body: black outline with the screen cut out, side buttons, dynamic island
+body = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+d = ImageDraw.Draw(body)
+for x0, y0, x1, y1 in [(PX - 6, PY + 300, PX + 2, PY + 380), (PX - 6, PY + 420, PX + 2, PY + 560), (PX - 6, PY + 590, PX + 2, PY + 730),
+                       (PX + PW - 2, PY + 470, PX + PW + 6, PY + 690)]:
+    d.rounded_rectangle((x0, y0, x1, y1), 4, fill=(40, 40, 44, 255))
+d.rounded_rectangle((PX, PY, PX + PW, PY + PH), 118, fill=(18, 18, 20, 255))
+d.rounded_rectangle((PX + 3, PY + 3, PX + PW - 3, PY + PH - 3), 115, outline=(70, 70, 76, 255), width=3)
+hole = Image.new("L", (W, H), 0)
+ImageDraw.Draw(hole).rounded_rectangle((SX, SY, SX + SW, SY + SH), 98, fill=255)
+body.putalpha(Image.eval(Image.composite(Image.new("L", (W, H), 0), body.getchannel("A"), hole), lambda v: v))
+d = ImageDraw.Draw(body)
+iw, ih = round(124 * k), round(36 * k)
+d.rounded_rectangle((SX + (SW - iw) // 2, SY + round(11 * k), SX + (SW + iw) // 2, SY + round(11 * k) + ih), ih // 2, fill=(0, 0, 0, 255))
+
+# status bar and the Zalo mini app header (white, title centred, back arrow, the capsule on the right)
+top = Image.new("RGB", (SW, STATUS + HEADER), (255, 255, 255))
+d = ImageDraw.Draw(top)
+ft = ImageFont.truetype(SEMI, round(16 * k))
+d.text((round(42 * k), round(17 * k)), "10:32", font=ft, fill=(0, 0, 0))
+bx = SW - round(40 * k)
+d.rounded_rectangle((bx - round(24 * k), round(19 * k), bx, round(30 * k)), round(3 * k), outline=(0, 0, 0), width=2)
+d.rectangle((bx - round(22 * k), round(21 * k), bx - round(6 * k), round(28 * k)), fill=(0, 0, 0))
+for i in range(4):
+    x = bx - round((60 - i * 5) * k)
+    d.rectangle((x, round((29 - 3 * i) * k), x + round(3 * k), round(30 * k)), fill=(0, 0, 0))
+hy = STATUS + HEADER // 2
+d.line([(round(22 * k), hy - round(8 * k)), (round(14 * k), hy), (round(22 * k), hy + round(8 * k))], fill=(30, 30, 30), width=round(2.2 * k))
+fh = ImageFont.truetype(BOLD, round(16 * k))
+tw = d.textlength(a.title, font=fh)
+d.text(((SW - tw) / 2, hy - round(10 * k)), a.title, font=fh, fill=(20, 20, 20))
+cx0, cx1 = SW - round(96 * k), SW - round(12 * k)
+d.rounded_rectangle((cx0, hy - round(15 * k), cx1, hy + round(15 * k)), round(15 * k), outline=(220, 222, 226), width=2, fill=(255, 255, 255))
+mid = (cx0 + cx1) // 2
+d.line([(mid, hy - round(9 * k)), (mid, hy + round(9 * k))], fill=(220, 222, 226), width=2)
+for j in (-1, 0, 1):
+    x = (cx0 + mid) // 2 + j * round(6 * k)
+    d.ellipse((x - 3, hy - 3, x + 3, hy + 3), fill=(40, 40, 40))
+x = (mid + cx1) // 2
+r = round(6 * k)
+d.line([(x - r, hy - r), (x + r, hy + r)], fill=(40, 40, 40), width=round(1.8 * k))
+d.line([(x - r, hy + r), (x + r, hy - r)], fill=(40, 40, 40), width=round(1.8 * k))
+d.line([(0, STATUS + HEADER - 1), (SW, STATUS + HEADER - 1)], fill=(232, 234, 237), width=1)
+
+# the screen (status bar, header, page) is pasted through the rounded screen shape so no corner pokes out
+screen = Image.new("RGB", (SW, SH), (255, 255, 255))
+screen.paste(top, (0, 0))
+screen_mask = hole.crop((SX, SY, SX + SW, SY + SH))
+
+rw, rh = probe(a.rec)
+enc = subprocess.Popen([FF, "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-",
+                        "-c:v", "libx264", "-preset", "slow", "-crf", "18", "-pix_fmt", "yuv420p", "-movflags", "+faststart", a.out],
+                       stdin=subprocess.PIPE)
+n = 0
+for f in frames(a.rec, rw, rh, a.start, (CW, CH)):
+    canvas = bgs[n % len(bgs)].convert("RGBA")
+    canvas.alpha_composite(shadow)
+    screen.paste(f, (0, STATUS + HEADER))
+    canvas.paste(screen, (SX, SY), screen_mask)
+    canvas.alpha_composite(body)
+    enc.stdin.write(canvas.convert("RGB").tobytes())
+    n += 1
+enc.stdin.close()
+enc.wait()
+print(a.out, n, "frames", round(n / FPS, 1), "s")

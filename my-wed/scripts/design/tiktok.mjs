@@ -20,7 +20,10 @@ const stops = JSON.parse(readFileSync(stopsFile, "utf8"));
 
 const dir = mkdtempSync(join(tmpdir(), `tiktok-${id}-`));
 const browser = await launch();
-const ctx = await browser.newContext({ viewport: { width: 405, height: 720 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true });
+// TIKTOK_VIEW=WxH and TIKTOK_DPR change the phone size (default 405x720 @3x, i.e. a 1080x1920 video), e.g. for a phone mockup
+const [VW, VH] = (process.env.TIKTOK_VIEW || "405x720").split("x").map(Number);
+const DPR = Number(process.env.TIKTOK_DPR || 3);
+const ctx = await browser.newContext({ viewport: { width: VW, height: VH }, deviceScaleFactor: DPR, isMobile: true, hasTouch: true });
 const page = await ctx.newPage();
 await serveIconFont(page);
 
@@ -97,6 +100,28 @@ const glideTo = (to, ms) =>
   );
 
 for (const s of stops) {
+  // { flow: ms }: one steady scroll from here to the bottom of the card over `ms`, easing in and out at the ends
+  if (s.flow) {
+    marks.push(now() - t0);
+    await page.evaluate(
+      `(async (ms) => {
+        const el = ${SCROLLER};
+        const from = el.scrollTop, to = el.scrollHeight - el.clientHeight, e = 0.08;
+        const t0 = performance.now();
+        // speed ramps up over the first e of the time and down over the last e, constant in between
+        const pos = (p) => (p < e ? (p * p) / (2 * e) : p > 1 - e ? 1 - e - ((1 - p) * (1 - p)) / (2 * e) : p - e / 2) / (1 - e);
+        await new Promise((done) => {
+          const step = (t) => {
+            const p = Math.min(1, (t - t0) / ms);
+            el.scrollTop = from + (to - from) * pos(p);
+            p < 1 ? requestAnimationFrame(step) : done();
+          };
+          requestAnimationFrame(step);
+        });
+      })(${s.flow})`,
+    );
+    continue;
+  }
   // { sections: ".tNN-sec", hold, glide }: walk every match top to bottom, one screen part at a time, never scrolling back up
   if (s.sections) {
     const count = await page.evaluate((sel) => document.querySelectorAll(sel).length, s.sections);
@@ -139,7 +164,7 @@ list.push(`file '${name(frames.length - 1)}'`);
 writeFileSync(join(dir, "list.txt"), list.join("\n"));
 execFileSync(ffmpeg, [
   "-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", join(dir, "list.txt"),
-  "-vf", "scale=1080:1920:flags=lanczos,fps=30,format=yuv420p",
+  "-vf", `scale=${2 * Math.round((VW * DPR) / 2)}:${2 * Math.round((VH * DPR) / 2)}:flags=lanczos,fps=30,format=yuv420p`,
   "-c:v", "libx264", "-preset", "slow", "-crf", "18", "-movflags", "+faststart", out,
 ]);
 rmSync(dir, { recursive: true, force: true });
