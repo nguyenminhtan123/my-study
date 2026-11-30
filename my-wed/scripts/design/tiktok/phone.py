@@ -1,5 +1,5 @@
 """Put a template recording inside an iPhone on a moving background, TikTok size (1080x1920).
-python phone.py <recording.mp4> <start s> <background.mp4|.jpg> <title> <out.mp4> [--blur 4] [--dim 0.25]
+python phone.py <recording.mp4> <start s> <background.mp4|.jpg> <title> <out.mp4> [--blur 4] [--dim 0.25] [--intro 2 --rise 0.9]
 
 The recording should be made at the phone's content size, e.g.
   TIKTOK_VIEW=393x761 TIKTOK_DPR=2 node scripts/design/tiktok.mjs t33 rec.mp4 stops.json
@@ -22,6 +22,8 @@ ap.add_argument("title")
 ap.add_argument("out")
 ap.add_argument("--blur", type=float, default=4)
 ap.add_argument("--dim", type=float, default=0.25)
+ap.add_argument("--intro", type=float, default=0, help="seconds of the background alone, sharp, before the phone rises in")
+ap.add_argument("--rise", type=float, default=0.9, help="seconds the phone takes to rise in while the background blurs")
 a = ap.parse_args()
 
 # phone geometry: an iPhone screen is 393x852 points
@@ -71,11 +73,13 @@ def cover(im):
 
 
 def backdrop(im):
-    im = cover(im).filter(ImageFilter.GaussianBlur(a.blur))
-    return Image.blend(im, Image.new("RGB", (W, H), (8, 12, 8)), a.dim)
+    """(sharp, blurred and dimmed) versions of one background frame"""
+    im = cover(im)
+    soft = Image.blend(im.filter(ImageFilter.GaussianBlur(a.blur)), Image.new("RGB", (W, H), (8, 12, 8)), a.dim)
+    return im, soft
 
 
-# background: a still image or a looping video, blurred and dimmed once
+# background: a still image or a looping video
 if a.bg.lower().endswith((".jpg", ".jpeg", ".png", ".webp")):
     bgs = [backdrop(Image.open(a.bg).convert("RGB"))]
 else:
@@ -140,14 +144,43 @@ rw, rh = probe(a.rec)
 enc = subprocess.Popen([FF, "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-",
                         "-c:v", "libx264", "-preset", "slow", "-crf", "18", "-pix_fmt", "yuv420p", "-movflags", "+faststart", a.out],
                        stdin=subprocess.PIPE)
-n = 0
-for f in frames(a.rec, rw, rh, a.start, (CW, CH)):
-    canvas = bgs[n % len(bgs)].convert("RGBA")
-    canvas.alpha_composite(shadow)
+
+
+def phone(f):
+    """the whole phone (shadow, screen showing page frame f, body) on a transparent layer"""
+    layer = shadow.copy()
     screen.paste(f, (0, STATUS + HEADER))
-    canvas.paste(screen, (SX, SY), screen_mask)
-    canvas.alpha_composite(body)
+    layer.paste(screen, (SX, SY), screen_mask)
+    layer.alpha_composite(body)
+    return layer
+
+
+def emit(n, layer, rise):
+    """rise: 0 = background alone and sharp, 1 = phone in place over the soft background"""
+    sharp, soft = bgs[n % len(bgs)]
+    canvas = (soft if rise >= 1 else Image.blend(sharp, soft, rise)).convert("RGBA")
+    if rise > 0:
+        e = 1 - (1 - rise) ** 3  # ease out
+        dy = round((1 - e) * (H - PY + 40))
+        if dy < H:
+            canvas.alpha_composite(layer.crop((0, 0, W, H - dy)), (0, dy))
     enc.stdin.write(canvas.convert("RGB").tobytes())
+
+
+n = 0
+rec = frames(a.rec, rw, rh, a.start, (CW, CH))
+first = phone(next(rec))
+lead_in, rise_n = round(a.intro * FPS), round(a.rise * FPS) if a.intro else 0
+for i in range(lead_in):
+    emit(n, first, 0)
+    n += 1
+for i in range(rise_n):
+    emit(n, first, (i + 1) / rise_n)
+    n += 1
+emit(n, first, 1)
+n += 1
+for f in rec:
+    emit(n, phone(f), 1)
     n += 1
 enc.stdin.close()
 enc.wait()
