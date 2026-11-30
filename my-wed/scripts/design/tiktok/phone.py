@@ -22,8 +22,10 @@ ap.add_argument("title")
 ap.add_argument("out")
 ap.add_argument("--blur", type=float, default=4)
 ap.add_argument("--dim", type=float, default=0.25)
+ap.add_argument("--tint", default="8,12,8", help="colour the background is blended toward by --dim (dark by default; a warm cream suits light pictures)")
 ap.add_argument("--intro", type=float, default=0, help="seconds of the background alone, sharp, before the phone rises in")
 ap.add_argument("--rise", type=float, default=0.9, help="seconds the phone takes to come in while the background blurs")
+ap.add_argument("--dy", type=int, default=28, help="move the phone down this many pixels (TikTok's search bar covers the very top)")
 ap.add_argument("--header", action="store_true", help="white title bar above the page instead of the full-screen Zalo look")
 ap.add_argument("--enter", choices=["fade", "slide"], default="fade", help="the phone fades in, or slides up from below")
 a = ap.parse_args()
@@ -33,7 +35,7 @@ SW = 780
 SH = round(SW * 852 / 393)
 BZ = 20  # bezel
 PW, PH = SW + 2 * BZ, SH + 2 * BZ
-PX, PY = (W - PW) // 2, (H - PH) // 2
+PX, PY = (W - PW) // 2, (H - PH) // 2 + a.dy
 SX, SY = PX + BZ, PY + BZ
 k = SW / 393
 STATUS, HEADER = (round(47 * k), round(44 * k)) if a.header else (0, 0)
@@ -77,7 +79,7 @@ def cover(im):
 def backdrop(im):
     """(sharp, blurred and dimmed) versions of one background frame"""
     im = cover(im)
-    soft = Image.blend(im.filter(ImageFilter.GaussianBlur(a.blur)), Image.new("RGB", (W, H), (8, 12, 8)), a.dim)
+    soft = Image.blend(im.filter(ImageFilter.GaussianBlur(a.blur)), Image.new("RGB", (W, H), tuple(int(v) for v in a.tint.split(","))), a.dim)
     return im, soft
 
 
