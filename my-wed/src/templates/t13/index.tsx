@@ -2,6 +2,7 @@ import { Page } from "zmp-ui";
 
 import "@/templates/_kit/kit.scss";
 import "@/templates/t13/styles.scss";
+import shells from "@/static/t13/shells.webp";
 import { WeddingData } from "@/core/types";
 import { Drifters, Reveal } from "@/templates/_kit/anim";
 import { dateParts } from "@/templates/_kit/date";
@@ -38,7 +39,10 @@ const Template13 = ({ data }: { data: WeddingData }) => {
       </section>
 
       <section className="t13-torn t13-torn-a">
-        <img src={photoSrc(data.photos.cover)} alt="" />
+        <div className="t13-paper">
+          <img src={photoSrc(data.photos.cover)} alt="" />
+        </div>
+        <img className="t13-shell" src={shells} alt="" />
       </section>
 
       <section className="t13-card">
@@ -62,10 +66,9 @@ const Template13 = ({ data }: { data: WeddingData }) => {
       </section>
 
       <section className="t13-torn t13-torn-b">
-        <img src={photoSrc(data.album[1])} alt="" />
-        <Reveal>
-          <p className="t13-over">Our love story</p>
-        </Reveal>
+        <div className="t13-paper">
+          <img src={photoSrc(data.album[1])} alt="" />
+        </div>
       </section>
 
       <section className="t13-cal">
@@ -77,8 +80,11 @@ const Template13 = ({ data }: { data: WeddingData }) => {
         </Reveal>
       </section>
 
-      <section className="t13-torn t13-torn-a">
-        <img src={photoSrc(data.album[0])} alt="" />
+      <section className="t13-torn t13-torn-a t13-torn-c">
+        <div className="t13-paper">
+          <img src={photoSrc(data.album[0])} alt="" />
+        </div>
+        <img className="t13-shell" src={shells} alt="" />
       </section>
 
       <section className="t13-time">

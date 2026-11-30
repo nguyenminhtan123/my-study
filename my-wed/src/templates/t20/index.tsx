@@ -3,8 +3,11 @@ import { Page } from "zmp-ui";
 import "@/templates/_kit/kit.scss";
 import "@/templates/t20/styles.scss";
 import { WeddingData } from "@/core/types";
-import cake from "@/static/t20-cake.webp";
-import cakeNight from "@/static/t20-cake-night.webp";
+import cakeHd from "@/static/t20-cake-hd.webp";
+import night from "@/static/t20/demo/lanterns.webp";
+import rings from "@/static/t20-rings.webp";
+import sugarRoses from "@/static/t20-sugar-roses.webp";
+import table from "@/static/t20-table.webp";
 import { Drifters, Reveal } from "@/templates/_kit/anim";
 import { dateParts } from "@/templates/_kit/date";
 import {
@@ -20,6 +23,15 @@ import {
   photoSrc,
 } from "@/templates/_kit/sections";
 
+// "ĐÓN KHÁCH" -> "Đón khách": the handwriting on the cake reads badly in capitals
+const sentence = (t: string) => {
+  const low = t.toLocaleLowerCase("vi");
+  return low.charAt(0).toLocaleUpperCase("vi") + low.slice(1);
+};
+
+// the middle of each tier's plain front in the cake photo, as a share of its height, top to bottom
+const CAKE_TIERS = [24.5, 42, 58.5, 75];
+
 const Template20 = ({ data }: { data: WeddingData }) => {
   const d = dateParts(data.weddingISO);
 
@@ -29,7 +41,7 @@ const Template20 = ({ data }: { data: WeddingData }) => {
 
       <section className="t20-hero">
         <div className="t20-cake">
-          <img src={cake} alt="" />
+          <img src={table} alt="" />
         </div>
         <div className="t20-hero-text">
           <p className="t20-small">Sweet beginning</p>
@@ -65,7 +77,7 @@ const Template20 = ({ data }: { data: WeddingData }) => {
       </section>
 
       <section className="t20-night">
-        <img src={cakeNight} alt="" />
+        <img src={night} alt="" />
         <Reveal>
           <div className="t20-glass">
             <p className="t20-small">Save the date</p>
@@ -100,18 +112,49 @@ const Template20 = ({ data }: { data: WeddingData }) => {
         <Reveal>
           <h2 className="t20-title t20-center">Chương trình</h2>
         </Reveal>
-        {/* the timeline stacked like the tiers of a cake, widest at the bottom */}
-        <div className="t20-tiers">
-          {data.timeline.map((s, i) => (
-            <Reveal key={s.time} variant="zoom" delay={i * 140}>
-              <div style={{ width: `${58 + i * 14}%` }}>
-                <b>{s.time}</b>
-                <span>{s.label}</span>
-              </div>
+        {/* the timeline written on the tiers of a real four-tier white cake photo; a program with another
+            number of steps gets the drawn cake instead, one tier per step */}
+        {data.timeline.length === CAKE_TIERS.length ? (
+          <Reveal variant="zoom">
+            <div className="t20-cakehd">
+              <img src={cakeHd} alt="" />
+              {data.timeline.map((s, i) => (
+                <div
+                  key={s.time}
+                  className="t20-cakehd-t"
+                  style={{ top: `${CAKE_TIERS[i]}%`, animationDelay: `${0.5 + i * 0.18}s` }}
+                >
+                  <b>{s.time}</b>
+                  <span>{sentence(s.label)}</span>
+                </div>
+              ))}
+            </div>
+          </Reveal>
+        ) : (
+          <>
+          {/* the timeline stacked like the tiers of a cake, widest at the bottom: sugar roses on top,
+              cream dripping over each tier, a row of piped pearls at its foot, on a cake stand */}
+          <div className="t20-tiers">
+            <Reveal variant="zoom">
+              <img className="t20-topper" src={sugarRoses} alt="" />
             </Reveal>
-          ))}
-          <div className="t20-stand" />
-        </div>
+            {data.timeline.map((s, i) => (
+              <Reveal key={s.time} variant="zoom" delay={i * 140}>
+                <div
+                  className={`t20-tier${i % 2 ? " t20-tier-mint" : ""}`}
+                  style={{ width: `${54 + (i * 40) / Math.max(1, data.timeline.length - 1)}%`, zIndex: 10 - i }}
+                >
+                  <b>{s.time}</b>
+                  <span>{s.label}</span>
+                </div>
+              </Reveal>
+            ))}
+            <div className="t20-stand">
+              <i />
+            </div>
+          </div>
+          </>
+        )}
       </section>
 
       <section className="t20-sec t20-mint">
@@ -148,7 +191,7 @@ const Template20 = ({ data }: { data: WeddingData }) => {
 
       <footer className="t20-foot">
         <div className="t20-cake t20-cake-sm">
-          <img src={cake} alt="" />
+          <img src={rings} alt="" />
         </div>
         <p className="t20-small">Thank you</p>
         <h2>

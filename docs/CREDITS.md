@@ -5,18 +5,25 @@ Các ảnh dưới đây có giấy phép **CC0 1.0** hoặc **Public Domain Mar
 | --- | --- | --- |
 | `my-wed/src/static/t15-lanterns.webp` | Mẫu 15 (ảnh chính, cuối trang) | CNY - red, red lanterns https://www.rawpixel.com/image/6075594/cny-red-red-lanterns (CC0 1.0) |
 | `my-wed/src/static/t15-damask.jpg` | Mẫu 15 (phong bì, dải gấm đỏ) | Red silk damask wallcovering của Picdrome Public Domain Pictures https://www.flickr.com/photos/65798313@N06/18960169295 (CC0 1.0) |
-| `my-wed/src/static/t16-lavender-rows.jpg` | Mẫu 16 (ảnh chính, địa điểm, cuối trang) | Lavender field background https://www.rawpixel.com/image/6035698/photo-image-background-flower-public-domain (CC0 1.0) |
-| `my-wed/src/static/t16-lavender-sprig.webp` | Mẫu 16 (dải ngăn cách) | Lavender field background https://www.rawpixel.com/image/6035950/photo-image-background-flower-public-domain (CC0 1.0) |
+| `my-wed/src/static/t16-aisle.webp` | Mẫu 16 (ảnh chính) | Lối đi lễ cưới dưới giàn tử đằng, do AI vẽ (FLUX.2 [klein] 4B, Apache 2.0, Cloudflare Workers AI của chủ repo) |
+| `my-wed/src/static/t16-reception.webp` | Mẫu 16 (địa điểm) | Bàn tiệc cưới hoa tím, do AI vẽ (FLUX.2 [klein] 4B, Apache 2.0, Cloudflare Workers AI của chủ repo) |
+| `my-wed/src/static/t16-bouquet.webp` | Mẫu 16 (cuối trang) | Bó hoa cưới tím, do AI vẽ (FLUX.2 [klein] 4B, Apache 2.0, Cloudflare Workers AI của chủ repo) |
+| `my-wed/src/static/t16-garland.webp` | Mẫu 16 (dải ngăn cách) | Vòng hoa tử đằng, do AI vẽ (FLUX.2 [klein] 4B, Apache 2.0, Cloudflare Workers AI của chủ repo) |
+| `my-wed/src/static/t16-garland-spill.webp` | Mẫu 16 (hoa tràn qua viền dải ngăn cách) | Vòng hoa tử đằng tách nền (rembg), do AI vẽ (FLUX.2 [klein] 4B, Apache 2.0, Cloudflare Workers AI của chủ repo) |
 | `my-wed/src/static/t22-champagne.webp` | Mẫu 22 (ảnh chính) | Free champagne sparkling wine image https://www.rawpixel.com/image/5927536/photo-image-new-year-public-domain-hand (CC0 1.0) |
 | `my-wed/src/static/t22-gold-bokeh.webp` | Mẫu 22 (nền đếm ngược, cuối trang) | Free bokeh image https://www.rawpixel.com/image/5911823/free-bokeh-image-public-domain-light-cc0-photo (CC0 1.0) |
 | `my-wed/src/static/t10-rings-box.webp` | Mẫu 10 (ảnh chính, cuối trang) | Wedding ring box (rawpixel) https://www.rawpixel.com/image/6030256/photo-image-background-public-domain-gold (CC0 1.0) |
 | `my-wed/src/static/t10-rings-gold.webp` | Mẫu 10 (nền ngày cưới; bản 600px) | Wedding Ring của Goran Vrakela (stocksnap) https://stocksnap.io/photo/wedding-ring-Z301VLPWCA (CC0 1.0) |
-| `my-wed/src/static/t17-bouquet.webp` | Mẫu 17 (ảnh chính, cuối trang) | Bridal bouquet background (rawpixel) https://www.rawpixel.com/image/6029615/photo-image-flower-public-domain-hand (CC0 1.0) |
-| `my-wed/src/static/t17-bouquet-roses.webp` | Mẫu 17 (nền đếm ngược; bản 600px) | Flower White của Terje Sollie (stocksnap) https://stocksnap.io/photo/flower-white-0IBJBQ5GWO (CC0 1.0) |
+| `my-wed/src/static/t17-bride.webp` | Mẫu 17 (ảnh chính) | Cô dâu cầm bó hoa hồng đào và cẩm tú cầu, không thấy mặt, do AI vẽ (FLUX.2 [klein] 4B, Apache 2.0, Cloudflare Workers AI của chủ repo) |
+| `my-wed/src/static/t17-rings.webp` | Mẫu 17 (nền đếm ngược) | Bó hoa cưới cạnh hộp nhẫn, do AI vẽ (FLUX.2 [klein] 4B, Apache 2.0, Cloudflare Workers AI của chủ repo) |
+| `my-wed/src/static/t17-veil.webp` | Mẫu 17 (cuối trang) | Bó hoa cưới trên khăn voan, do AI vẽ (FLUX.2 [klein] 4B, Apache 2.0, Cloudflare Workers AI của chủ repo) |
 | `my-wed/src/static/t19-reception.webp` | Mẫu 19 (ảnh chính, cuối trang) | Wedding Reception, Bangkok Thailand của pingjarupat (wordpress) https://wordpress.org/photos/photo/256693d10a/ (CC0 1.0) |
 | `my-wed/src/static/t19-candles.webp` | Mẫu 19 (nền ngày cưới) | Free light flower table (rawpixel) https://www.rawpixel.com/image/5912908/photo-image-flower-lights-public-domain (CC0 1.0) |
-| `my-wed/src/static/t20-cake.webp` | Mẫu 20 (ảnh chính, cuối trang) | wedding Cake của Amy Kekst F.O.O.D. (flickr) https://www.flickr.com/photos/142099288@N05/42416867761 (Public Domain Mark (phạm vi công cộng)) |
-| `my-wed/src/static/t20-cake-night.webp` | Mẫu 20 (nền ngày cưới) | Wedding Cake Decorated with Comestible Flowers của MyStockPhotos (flickr) https://www.flickr.com/photos/136375272@N05/48506493447 (CC0 1.0) |
+| `my-wed/src/static/t20-table.webp` | Mẫu 20 (ảnh chính) | Bàn tiệc cô dâu chú rể hoa hồng phấn, do AI vẽ (FLUX.2 [klein] 4B, Apache 2.0, Cloudflare Workers AI của chủ repo) |
+| `my-wed/src/static/t20-night.webp` | Mẫu 20 (nền ngày cưới) | Tiệc cưới buổi tối dưới đèn và nến, do AI vẽ (FLUX.2 [klein] 4B, Apache 2.0, Cloudflare Workers AI của chủ repo) |
+| `my-wed/src/static/t20-rings.webp` | Mẫu 20 (cuối trang) | Nhẫn cưới trên ruy băng hồng, do AI vẽ (FLUX.2 [klein] 4B, Apache 2.0, Cloudflare Workers AI của chủ repo) |
+| `my-wed/src/static/t20-cake-hd.webp` | Mẫu 20 (Chương trình viết trên 4 tầng bánh) | Bánh cưới 4 tầng trắng, hoa hồng phấn trên đỉnh, tách nền (rembg), do AI vẽ theo bản phác bố cục (FLUX.2 [klein] 4B, Apache 2.0, Cloudflare Workers AI của chủ repo) |
+| `my-wed/src/static/t20-sugar-roses.webp` | Mẫu 20 (hoa đường trên bánh vẽ, khi Chương trình không đủ 4 mốc) | Cụm hoa hồng đường tách nền (rembg), do AI vẽ (FLUX.2 [klein] 4B, Apache 2.0, Cloudflare Workers AI của chủ repo) |
 
 Ảnh đã được thu nhỏ và chuyển sang JPEG.
 
@@ -113,3 +120,82 @@ Toàn bộ tranh do AI vẽ (model FLUX.2 [klein] 4B của Black Forest Labs, gi
 ## Mẫu 14 · Lối vào lễ đường (`my-wed/design/t14/art/`, chép sang `src/static/t14/`)
 
 Cảnh lối vào qua các vòm hoa `gate-arches.webp`, chùm bóng bay `balloons.webp` (tách nền bằng `scripts/design/cutout.py`) do AI vẽ (lấy ý từ ảnh tham khảo chủ repo gửi, đổi bối cảnh; ảnh gốc không lưu) (model FLUX.2 [klein] 4B của Black Forest Labs, giấy phép **Apache 2.0**, chạy trên Cloudflare Workers AI của chủ repo). Dùng thương mại được, không bắt buộc ghi nguồn.
+
+## Mẫu 13 · Polaroid biển (`src/static/t13/`)
+
+`shells.webp`: cụm vỏ sò, ốc, sao biển và cỏ biển vẽ nét mực xanh navy, do AI vẽ (model FLUX.2 [klein] 4B của Black Forest Labs, giấy phép **Apache 2.0**, chạy trên Cloudflare Workers AI của chủ repo), nền trắng được bỏ theo độ đậm của nét. Dùng thương mại được, không bắt buộc ghi nguồn.
+
+## Mẫu 2 · Nắng đồng hoa: ảnh cưới mẫu (`my-wed/src/static/t33/demo/`)
+
+- `cover.webp` (ảnh mở đầu, cặp đôi trùm khăn voan trong rừng): chủ repo cho biết **đã mua bản quyền** bản không chữ ký (20/11/2026).
+- `album1-4.webp` (gallery) và `destiny.webp` (ảnh cuối thiệp, cặp đôi cúi chào; đã cắt bỏ nút giao diện của app trong ảnh chụp màn hình): chủ repo chọn từ Pinterest (ảnh chụp cưới của studio Hàn Quốc), **chưa có giấy phép sử dụng**; chủ repo quyết định dùng làm ảnh minh hoạ. Nếu tác giả yêu cầu gỡ thì thay bằng ảnh có quyền dùng.
+
+## Mẫu 4 · Lễ đường: ảnh cưới mẫu (`my-wed/src/static/t31/demo/`)
+
+`cover.webp` (ảnh mở đầu trong khung vòm), `album1-4.webp` (gallery; ảnh 4 đã cắt bỏ nút mũi tên của app) và `destiny.webp` (ảnh cuối thiệp): chủ repo chọn từ Pinterest (ảnh chụp cưới của studio Hàn Quốc), **chưa có giấy phép sử dụng**; chủ repo quyết định dùng làm ảnh minh hoạ. Nếu tác giả yêu cầu gỡ thì thay bằng ảnh có quyền dùng.
+
+## Mẫu 5 · Trầu cau: ảnh cưới mẫu (`my-wed/src/static/t03/demo/`)
+
+`cover.webp` và `album1-5.webp`: bộ 6 ảnh dâu rể mặc cổ phục Việt (áo tấc xanh than, giao lĩnh đỏ, nón quai thao) trong studio phông đỏ có hoa sen trắng, **chủ repo tự tạo bằng Google Gemini** (Nano Banana) theo bộ prompt mô tả concept; đã cắt bỏ phần viền của trình xem ảnh trong ảnh chụp màn hình. Ảnh do AI tạo; dấu ngôi sao SynthID của Gemini ở góc dưới nằm ngoài vùng cắt.
+
+## Mẫu 6 · Nhẫn cưới: ảnh cưới mẫu (`my-wed/src/static/t10/demo/`)
+
+`destiny.webp` và `album1-5.webp`: dâu rể trong studio ngà (váy satin, tuxedo đen), cận tay trao nhẫn, hộp nhẫn, **chủ repo tự tạo bằng Google Gemini**; 4 ảnh album 2-5 được cắt từ một ảnh lưới 4 ô.
+
+## Mẫu 7 · Đỏ rượu & kem: ảnh cưới mẫu (`my-wed/src/static/t11/demo/`)
+
+`couple.webp`, `album1-3.webp` và `envelope.webp` (nền phần Đếm ngược: phong bì sáp, hoa hồng, hai ly rượu): dâu rể trong lâu đài cổ (vest nhung đỏ rượu, váy ren kem), **chủ repo tự tạo bằng Google Gemini**; album 1-3 cắt từ ảnh ghép 2 khung.
+
+## Mẫu 8 · Hỷ đỏ: ảnh cưới mẫu (`my-wed/src/static/t15/demo/`)
+
+`couple.webp` và `album1,2,4,5.webp`: dâu rể mặc áo dài gấm xanh than, khăn xếp và áo nhật bình đỏ, khăn vấn xanh, **chủ repo tự tạo bằng Google Gemini** theo concept một ảnh mẫu (không dùng ảnh mẫu đó); cắt từ 3 ảnh ghép 2 khung.
+
+## Mẫu 9 · Tiệc cưới lung linh: ảnh cưới mẫu (`my-wed/src/static/t19/demo/`)
+
+`couple.webp`, `album1-4.webp` và `../table.webp` (nền phần Save the date: bàn tiệc nến và hồng phấn): tiệc cưới tối ngoài vườn dưới dây đèn, **chủ repo tự tạo bằng Google Gemini**; cắt từ 3 ảnh ghép 2 khung.
+
+## Mẫu 10 · Champagne: ảnh cưới mẫu (`my-wed/src/static/t22/`)
+
+`demo/destiny.webp`, `demo/album1-4.webp` và `toast.webp` (nền màn mở đầu: cận hai ly champagne cụng nhau): sảnh art-deco ban đêm, tuxedo nhung đen, váy sequin vàng, **chủ repo tự tạo bằng Google Gemini**; cắt từ 3 ảnh ghép 2 khung.
+
+## Mẫu 3 · Hoa hồng pastel: ảnh cưới mẫu (`my-wed/src/static/t32/demo/`)
+
+`cover.webp`, `destiny.webp` (có chữ ký studio "Bellure", giữ nguyên) và `album1-4.webp` (cắt từ một ảnh lưới 4 ô): ảnh cưới ngoài trời trời xanh cỏ xanh, chủ repo chọn từ Pinterest (ảnh studio Hàn Quốc), **chưa có giấy phép sử dụng**; chủ repo quyết định dùng làm ảnh minh hoạ. Nếu tác giả yêu cầu gỡ thì thay bằng ảnh có quyền dùng.
+
+## Mẫu 11 · Xanh cổ điển: ảnh cưới mẫu (`my-wed/src/static/t13/demo/`)
+
+`cover.webp` (cũng dùng làm ảnh cuối) và `album1-4.webp` (cắt từ một ảnh lưới 4 ô): ảnh cưới ở biển, chủ repo chọn từ Pinterest, **chưa có giấy phép sử dụng**; chủ repo quyết định dùng làm ảnh minh hoạ. Nếu tác giả yêu cầu gỡ thì thay bằng ảnh có quyền dùng.
+
+## Mẫu 13 · Oải hương: ảnh cưới mẫu (`my-wed/src/static/t16/demo/`)
+
+`destiny.webp` và `album1-4.webp`: ảnh cưới trên cánh đồng oải hương, chủ repo chọn từ Pinterest, **chưa có giấy phép sử dụng**; chủ repo quyết định dùng làm ảnh minh hoạ. Nếu tác giả yêu cầu gỡ thì thay bằng ảnh có quyền dùng.
+
+## Mẫu 15 · Bánh cưới: ảnh cưới mẫu (`my-wed/src/static/t20/demo/`)
+
+`destiny.webp` (cắt bánh), `album1-4.webp` (pháo bông que, cầu hôn dưới dây đèn: đã cắt bỏ nút mũi tên của app, dâu rể bên tiệc ngoài trời) và `lanterns.webp` (nền phần Save the date: tiệc dưới tán cây có đèn lồng): chủ repo chọn từ Pinterest, **chưa có giấy phép sử dụng**; chủ repo quyết định dùng làm ảnh minh hoạ. Nếu tác giả yêu cầu gỡ thì thay bằng ảnh có quyền dùng.
+
+## Mẫu 17 · Song Hỷ đỏ: ảnh cưới mẫu (`my-wed/src/static/t26/demo/`)
+
+`cover.webp`, `couple.webp`, `destiny.webp` và `album1-4.webp` (cắt từ một ảnh lưới 4 ô): ảnh cưới studio phông đỏ có chữ Hỷ, chủ repo chọn (có dấu chỉnh sửa bằng Gemini), **chưa có giấy phép sử dụng** ảnh gốc; chủ repo quyết định dùng làm ảnh minh hoạ. Nếu tác giả yêu cầu gỡ thì thay bằng ảnh có quyền dùng.
+
+## Mẫu 18 · Vườn Xanh: ảnh cưới mẫu (`my-wed/src/static/t27/demo/`)
+
+`cover.webp`, `destiny.webp`, `couple.webp`, `album1-4.webp` và `rings.webp` (nền khung vòm ngày cưới: nhẫn trên khúc gỗ giữa lá): ảnh cưới ngoài trời trên đồi cỏ và trong rừng, chủ repo chọn từ Pinterest, **chưa có giấy phép sử dụng**; chủ repo quyết định dùng làm ảnh minh hoạ. Nếu tác giả yêu cầu gỡ thì thay bằng ảnh có quyền dùng.
+
+## Mẫu 19 · Đèn lồng Hội An: ảnh cưới mẫu (`my-wed/src/static/t28/demo/`)
+
+`cover.webp`, `destiny.webp` và `album1-4.webp`: dâu rể mặc cổ phục (áo dài xanh than, khăn xếp; áo nhật bình đỏ, khăn vấn xanh) ở phố cổ Hội An lúc chạng vạng, **chủ repo tự tạo bằng Google Gemini**; cắt từ 3 ảnh ghép 2 khung.
+
+## Mẫu 20 · Sen hồng: ảnh cưới mẫu (`my-wed/src/static/t29/demo/`)
+
+`cover.webp`, `destiny.webp` và `album1-4.webp`: dâu rể áo dài hồng vẽ sen và áo dài kem bên đầm sen sương sớm, **chủ repo tự tạo bằng Google Gemini**; cắt từ 3 ảnh ghép 2 khung.
+
+## Mẫu 21 · Bình minh biển: ảnh cưới mẫu (`my-wed/src/static/t30/demo/`)
+
+`cover.webp`, `destiny.webp` và `album1-4.webp`: dâu rể trên bãi biển lúc bình minh (váy voan ngà, vest linen màu cát), **chủ repo tự tạo bằng Google Gemini**; cắt từ 3 ảnh ghép 2 khung.
+
+## Ảnh nền được phóng to bằng AI (27/11/2026)
+
+`t31/aisle.webp` (Mẫu 4), `t19/table.webp` (Mẫu 9), `t22/toast.webp` (Mẫu 10), `t30/hero.webp` (Mẫu 21): phóng to 4 lần bằng Real-ESRGAN x4plus (giấy phép BSD-3-Clause, chạy ONNX trên máy) rồi thu về khoảng 1800 px, để không vỡ khi phủ toàn màn hình điện thoại. Nội dung và nguồn ảnh giữ như ghi ở trên.
+
+`t19-reception.webp` (Mẫu 9, nền màn mở đầu và cuối thiệp): tiệc cưới tối dưới tán lá và đèn dây, **chủ repo tự tạo bằng Google Gemini** (khổ 9:16), phóng to 4 lần bằng Real-ESRGAN.
