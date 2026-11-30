@@ -1,5 +1,5 @@
 """Put a template recording inside an iPhone on a moving background, TikTok size (1080x1920).
-python phone.py <recording.mp4> <start s> <background.mp4|.jpg> <title> <out.mp4> [--blur 4] [--dim 0.25] [--intro 2 --rise 0.9]
+python phone.py <recording.mp4> <start s> <background.mp4|.jpg> <title> <out.mp4> [--blur 4] [--dim 0.25] [--intro 2 --rise 0.9 --enter fade|slide]
 
 The recording should be made at the phone's content size, e.g.
   TIKTOK_VIEW=393x761 TIKTOK_DPR=2 node scripts/design/tiktok.mjs t33 rec.mp4 stops.json
@@ -23,7 +23,8 @@ ap.add_argument("out")
 ap.add_argument("--blur", type=float, default=4)
 ap.add_argument("--dim", type=float, default=0.25)
 ap.add_argument("--intro", type=float, default=0, help="seconds of the background alone, sharp, before the phone rises in")
-ap.add_argument("--rise", type=float, default=0.9, help="seconds the phone takes to rise in while the background blurs")
+ap.add_argument("--rise", type=float, default=0.9, help="seconds the phone takes to come in while the background blurs")
+ap.add_argument("--enter", choices=["fade", "slide"], default="fade", help="the phone fades in, or slides up from below")
 a = ap.parse_args()
 
 # phone geometry: an iPhone screen is 393x852 points
@@ -161,9 +162,15 @@ def emit(n, layer, rise):
     canvas = (soft if rise >= 1 else Image.blend(sharp, soft, rise)).convert("RGBA")
     if rise > 0:
         e = 1 - (1 - rise) ** 3  # ease out
-        dy = round((1 - e) * (H - PY + 40))
-        if dy < H:
-            canvas.alpha_composite(layer.crop((0, 0, W, H - dy)), (0, dy))
+        if a.enter == "fade":
+            if e < 1:
+                layer = layer.copy()
+                layer.putalpha(layer.getchannel("A").point(lambda v: round(v * e)))
+            canvas.alpha_composite(layer)
+        else:
+            dy = round((1 - e) * (H - PY + 40))
+            if dy < H:
+                canvas.alpha_composite(layer.crop((0, 0, W, H - dy)), (0, dy))
     enc.stdin.write(canvas.convert("RGB").tobytes())
 
 
