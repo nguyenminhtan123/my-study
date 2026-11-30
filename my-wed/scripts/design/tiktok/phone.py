@@ -1,9 +1,9 @@
 """Put a template recording inside an iPhone on a moving background, TikTok size (1080x1920).
 python phone.py <recording.mp4> <start s> <background.mp4|.jpg> <title> <out.mp4> [--blur 4] [--dim 0.25] [--intro 2 --rise 0.9 --enter fade|slide]
 
-The recording should be made at the phone's content size, e.g.
-  TIKTOK_VIEW=393x761 TIKTOK_DPR=2 node scripts/design/tiktok.mjs t33 rec.mp4 stops.json
-(393 wide, 852 tall minus the status bar and the Zalo header). The background loops for as long as the recording runs."""
+By default the page fills the whole screen as in Zalo: white status bar text and the Zalo "••• ✕" capsule float over it.
+Record at the full screen size:  TIKTOK_VIEW=393x852 TIKTOK_DPR=2 node scripts/design/tiktok.mjs t33 rec.mp4 stops.json
+With --header a white title bar (with <title>) sits above the page instead; record at 393x761 then. The background loops for as long as the recording runs."""
 import argparse
 import subprocess
 
@@ -24,6 +24,7 @@ ap.add_argument("--blur", type=float, default=4)
 ap.add_argument("--dim", type=float, default=0.25)
 ap.add_argument("--intro", type=float, default=0, help="seconds of the background alone, sharp, before the phone rises in")
 ap.add_argument("--rise", type=float, default=0.9, help="seconds the phone takes to come in while the background blurs")
+ap.add_argument("--header", action="store_true", help="white title bar above the page instead of the full-screen Zalo look")
 ap.add_argument("--enter", choices=["fade", "slide"], default="fade", help="the phone fades in, or slides up from below")
 a = ap.parse_args()
 
@@ -35,7 +36,7 @@ PW, PH = SW + 2 * BZ, SH + 2 * BZ
 PX, PY = (W - PW) // 2, (H - PH) // 2
 SX, SY = PX + BZ, PY + BZ
 k = SW / 393
-STATUS, HEADER = round(47 * k), round(44 * k)
+STATUS, HEADER = (round(47 * k), round(44 * k)) if a.header else (0, 0)
 CW, CH = SW, SH - STATUS - HEADER
 
 
@@ -107,39 +108,73 @@ d = ImageDraw.Draw(body)
 iw, ih = round(124 * k), round(36 * k)
 d.rounded_rectangle((SX + (SW - iw) // 2, SY + round(11 * k), SX + (SW + iw) // 2, SY + round(11 * k) + ih), ih // 2, fill=(0, 0, 0, 255))
 
-# status bar and the Zalo mini app header (white, title centred, back arrow, the capsule on the right)
-top = Image.new("RGB", (SW, STATUS + HEADER), (255, 255, 255))
-d = ImageDraw.Draw(top)
-ft = ImageFont.truetype(SEMI, round(16 * k))
-d.text((round(42 * k), round(17 * k)), "10:32", font=ft, fill=(0, 0, 0))
-bx = SW - round(40 * k)
-d.rounded_rectangle((bx - round(24 * k), round(19 * k), bx, round(30 * k)), round(3 * k), outline=(0, 0, 0), width=2)
-d.rectangle((bx - round(22 * k), round(21 * k), bx - round(6 * k), round(28 * k)), fill=(0, 0, 0))
-for i in range(4):
-    x = bx - round((60 - i * 5) * k)
-    d.rectangle((x, round((29 - 3 * i) * k), x + round(3 * k), round(30 * k)), fill=(0, 0, 0))
-hy = STATUS + HEADER // 2
-d.line([(round(22 * k), hy - round(8 * k)), (round(14 * k), hy), (round(22 * k), hy + round(8 * k))], fill=(30, 30, 30), width=round(2.2 * k))
-fh = ImageFont.truetype(BOLD, round(16 * k))
-tw = d.textlength(a.title, font=fh)
-d.text(((SW - tw) / 2, hy - round(10 * k)), a.title, font=fh, fill=(20, 20, 20))
-cx0, cx1 = SW - round(96 * k), SW - round(12 * k)
-d.rounded_rectangle((cx0, hy - round(15 * k), cx1, hy + round(15 * k)), round(15 * k), outline=(220, 222, 226), width=2, fill=(255, 255, 255))
-mid = (cx0 + cx1) // 2
-d.line([(mid, hy - round(9 * k)), (mid, hy + round(9 * k))], fill=(220, 222, 226), width=2)
-for j in (-1, 0, 1):
-    x = (cx0 + mid) // 2 + j * round(6 * k)
-    d.ellipse((x - 3, hy - 3, x + 3, hy + 3), fill=(40, 40, 40))
-x = (mid + cx1) // 2
-r = round(6 * k)
-d.line([(x - r, hy - r), (x + r, hy + r)], fill=(40, 40, 40), width=round(1.8 * k))
-d.line([(x - r, hy + r), (x + r, hy - r)], fill=(40, 40, 40), width=round(1.8 * k))
-d.line([(0, STATUS + HEADER - 1), (SW, STATUS + HEADER - 1)], fill=(232, 234, 237), width=1)
+def status(d, col):
+    """clock, signal bars, 5G and battery across the top of the screen"""
+    ft = ImageFont.truetype(SEMI, round(16 * k))
+    d.text((round(42 * k), round(17 * k)), "11:13", font=ft, fill=col)
+    bx = SW - round(36 * k)
+    d.rounded_rectangle((bx - round(25 * k), round(19 * k), bx, round(31 * k)), round(3.5 * k), outline=col, width=2)
+    d.rounded_rectangle((bx - round(23 * k), round(21 * k), bx - round(5 * k), round(29 * k)), round(2 * k), fill=col)
+    d.rectangle((bx + 2, round(23 * k), bx + round(2.5 * k), round(27 * k)), fill=col)
+    fs = ImageFont.truetype(SEMI, round(13 * k))
+    d.text((bx - round(49 * k), round(18.5 * k)), "5G", font=fs, fill=col)
+    for i in range(4):
+        x = bx - round((72 - i * 5) * k)
+        d.rounded_rectangle((x, round((28 - 2.6 * i) * k), x + round(3 * k), round(31 * k)), 1, fill=col)
 
-# the screen (status bar, header, page) is pasted through the rounded screen shape so no corner pokes out
-screen = Image.new("RGB", (SW, SH), (255, 255, 255))
-screen.paste(top, (0, 0))
+
 screen_mask = hole.crop((SX, SY, SX + SW, SY + SH))
+if a.header:
+    # status bar and the Zalo mini app header (white, title centred, back arrow, the capsule on the right)
+    top = Image.new("RGB", (SW, STATUS + HEADER), (255, 255, 255))
+    d = ImageDraw.Draw(top)
+    status(d, (0, 0, 0))
+    hy = STATUS + HEADER // 2
+    d.line([(round(22 * k), hy - round(8 * k)), (round(14 * k), hy), (round(22 * k), hy + round(8 * k))], fill=(30, 30, 30), width=round(2.2 * k))
+    fh = ImageFont.truetype(BOLD, round(16 * k))
+    tw = d.textlength(a.title, font=fh)
+    d.text(((SW - tw) / 2, hy - round(10 * k)), a.title, font=fh, fill=(20, 20, 20))
+    cx0, cx1 = SW - round(96 * k), SW - round(12 * k)
+    d.rounded_rectangle((cx0, hy - round(15 * k), cx1, hy + round(15 * k)), round(15 * k), outline=(220, 222, 226), width=2, fill=(255, 255, 255))
+    mid = (cx0 + cx1) // 2
+    d.line([(mid, hy - round(9 * k)), (mid, hy + round(9 * k))], fill=(220, 222, 226), width=2)
+    for j in (-1, 0, 1):
+        x = (cx0 + mid) // 2 + j * round(6 * k)
+        d.ellipse((x - 3, hy - 3, x + 3, hy + 3), fill=(40, 40, 40))
+    x = (mid + cx1) // 2
+    r = round(6 * k)
+    d.line([(x - r, hy - r), (x + r, hy + r)], fill=(40, 40, 40), width=round(1.8 * k))
+    d.line([(x - r, hy + r), (x + r, hy - r)], fill=(40, 40, 40), width=round(1.8 * k))
+    d.line([(0, STATUS + HEADER - 1), (SW, STATUS + HEADER - 1)], fill=(232, 234, 237), width=1)
+    overlay = Image.new("RGBA", (SW, SH), (0, 0, 0, 0))
+    overlay.paste(top, (0, 0))
+else:
+    # full-screen page as Zalo shows it: status text and the translucent capsule float over the page; like iOS they
+    # turn dark over a light page (two overlays, picked per frame from the brightness behind them)
+    def zalo(fg, glass, edge):
+        ov = Image.new("RGBA", (SW, SH), (0, 0, 0, 0))
+        status(ImageDraw.Draw(ov), fg)
+        pill = Image.new("RGBA", (SW, SH), (0, 0, 0, 0))
+        d = ImageDraw.Draw(pill)
+        hy = round(76 * k)
+        cx0, cx1 = SW - round(95 * k), SW - round(9 * k)
+        d.rounded_rectangle((cx0, hy - round(16 * k), cx1, hy + round(16 * k)), round(16 * k), fill=glass, outline=edge, width=2)
+        mid = (cx0 + cx1) // 2
+        d.line([(mid, hy - round(10 * k)), (mid, hy + round(10 * k))], fill=edge, width=2)
+        for j in (-1, 0, 1):
+            x = (cx0 + mid) // 2 + j * round(7 * k)
+            d.ellipse((x - 4, hy - 4, x + 4, hy + 4), fill=fg)
+        x = (mid + cx1) // 2
+        r = round(6.5 * k)
+        d.line([(x - r, hy - r), (x + r, hy + r)], fill=fg, width=round(2 * k))
+        d.line([(x - r, hy + r), (x + r, hy - r)], fill=fg, width=round(2 * k))
+        ov.alpha_composite(pill)
+        return ov
+
+    over_dark = zalo((255, 255, 255, 255), (30, 30, 30, 70), (255, 255, 255, 110))
+    over_light = zalo((17, 17, 17, 255), (255, 255, 255, 150), (0, 0, 0, 40))
+    overlay = None
+screen = Image.new("RGBA", (SW, SH), (255, 255, 255, 255))
 
 rw, rh = probe(a.rec)
 enc = subprocess.Popen([FF, "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-",
@@ -150,8 +185,14 @@ enc = subprocess.Popen([FF, "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "
 def phone(f):
     """the whole phone (shadow, screen showing page frame f, body) on a transparent layer"""
     layer = shadow.copy()
-    screen.paste(f, (0, STATUS + HEADER))
-    layer.paste(screen, (SX, SY), screen_mask)
+    shot = screen.copy()
+    shot.paste(f, (0, STATUS + HEADER))
+    if overlay is not None:
+        shot.alpha_composite(overlay)
+    else:
+        band = f.crop((0, 0, CW, round(100 * k))).convert("L").resize((1, 1), Image.BOX).getpixel((0, 0))
+        shot.alpha_composite(over_light if band > 150 else over_dark)
+    layer.paste(shot, (SX, SY), screen_mask)
     layer.alpha_composite(body)
     return layer
 
