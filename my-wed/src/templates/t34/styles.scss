@@ -1,0 +1,489 @@
+// Template 34: Ô cửa vòm. Plain ivory paper, nothing drawn on it: every photo is seen through an arch cut in the
+// paper, with big numbers in the paper's own colour standing on the foot of the arch. Big bold numbers (Be Vietnam
+// Pro) carry each section; Fahkwang for the words. Approved mockup: design/t34/mockup.html.
+
+.t34-root {
+  --paper: #f9f4ea;
+  --ink: #4b3428;
+  --soft: #8a6f5f;
+  --accent: #c4704e;
+  --line: rgba(75, 52, 40, 0.22);
+  --num: "Be Vietnam Pro", system-ui, sans-serif;
+  --text: "Fahkwang", "Be Vietnam Pro", sans-serif;
+  // the kit and the waiting screen read these
+  --k-bg: var(--paper);
+  --k-ink: var(--ink);
+  --k-muted: var(--soft);
+  --k-accent: var(--accent);
+  --k-line: var(--line);
+  --k-card: transparent;
+  --k-display: var(--text);
+  --k-script: var(--text);
+  --k-body: var(--text);
+  --caps: var(--num);
+  padding: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--text);
+  font-size: 16px;
+  line-height: 1.55;
+  text-align: center;
+  overflow-x: hidden;
+
+  :where(h1, h2, h3, p) {
+    margin: 0;
+    font-weight: 300;
+  }
+  img {
+    display: block;
+    max-width: none;
+  }
+}
+// iPhone: the waiting screen ends in "Mở thiệp"; the tap lets the cover follow the phone's tilt
+.t34-root.t34-ios {
+  --k-tap: 1;
+}
+
+// ---------- reveal on scroll ----------
+.t34-root [data-anim] {
+  opacity: 0;
+  transition:
+    opacity 0.9s ease,
+    transform 1s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.t34-root [data-anim="up"] {
+  transform: translateY(24px);
+}
+.t34-root [data-anim="zoom"] {
+  transform: scale(0.95);
+}
+.t34-root [data-anim].t34-in {
+  opacity: 1;
+  transform: none;
+}
+
+// ---------- type ----------
+.t34-caps {
+  font: 500 10.5px/1.4 var(--num);
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+  color: var(--soft);
+}
+.t34-accent {
+  color: var(--accent);
+}
+.t34-lead {
+  margin-top: 8px;
+  font: 300 14px/1.7 var(--text);
+  color: var(--soft);
+}
+.t34-small {
+  font-size: 12.5px;
+}
+.t34-rule {
+  display: block;
+  width: 36px;
+  height: 1px;
+  margin: 30px auto;
+  background: var(--line);
+}
+
+// ---------- the motif: an arch cut in the paper, the number standing on its foot ----------
+.t34-win {
+  position: relative;
+  margin: 0 auto;
+}
+.t34-hole {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: 999px 999px 0 0;
+
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  // a hint of the paper's thickness at the cut, over the photo
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    box-shadow: inset 0 3px 10px rgba(60, 40, 25, 0.28);
+    pointer-events: none;
+  }
+}
+.t34-num {
+  position: absolute;
+  left: 50%;
+  bottom: -0.2em;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  font: 700 var(--size, 95px) / 1 var(--num);
+  letter-spacing: -0.04em;
+  color: var(--paper);
+  pointer-events: none;
+}
+
+// ---------- cover ----------
+.t34-cover {
+  position: relative;
+  min-height: 100vh;
+  padding: 86px 20px 80px;
+  box-sizing: border-box;
+}
+.t34-cover-win {
+  width: min(314px, 82vw);
+  height: min(392px, 50vh);
+  margin-top: 22px;
+  --size: min(95px, 25vw);
+}
+.t34-names {
+  margin-top: 56px;
+  font: 300 30px/1.25 var(--text);
+  letter-spacing: 0.04em;
+
+  i {
+    display: block;
+    font: 400 11px/2.4 var(--num);
+    font-style: normal;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--soft);
+  }
+}
+.t34-hint {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 30px;
+}
+// the cover comes in on its own: label, window, names, one after the other
+.t34-rise {
+  animation: t34-rise 1.1s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+.t34-cover .t34-rise:nth-child(2) {
+  animation-delay: 0.15s;
+}
+.t34-cover .t34-rise:nth-child(3) {
+  animation-delay: 0.35s;
+}
+@keyframes t34-rise {
+  from {
+    opacity: 0;
+    transform: translateY(22px);
+  }
+}
+
+// ---------- sections ----------
+.t34-sec {
+  padding: 70px 20px;
+}
+
+// families and invitation
+.t34-fams {
+  display: grid;
+  grid-template-columns: 1fr 1px 1fr;
+  gap: 12px;
+  margin: 26px 0 0;
+  font: 300 13px/1.7 var(--text);
+
+  b {
+    display: block;
+    margin-bottom: 10px;
+  }
+  span {
+    display: block;
+  }
+  i {
+    background: var(--line);
+  }
+}
+.t34-big {
+  font: 300 34px/1.15 var(--text);
+  margin-bottom: 6px;
+}
+.t34-amp {
+  margin: 14px 0;
+  font: 300 22px var(--text);
+}
+.t34-guest {
+  margin: 10px 0 2px;
+  font: 400 28px/1.3 var(--text);
+  color: var(--accent);
+}
+
+// date and venue
+.t34-huge {
+  margin-top: 22px;
+  font: 700 120px/0.9 var(--num);
+  letter-spacing: -0.05em;
+}
+.t34-dline {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 14px;
+  margin-top: 26px;
+  font: 400 13px var(--num);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+
+  b {
+    font: 700 40px var(--num);
+    letter-spacing: -0.03em;
+  }
+  i {
+    width: 1px;
+    height: 26px;
+    background: var(--line);
+  }
+}
+.t34-lunar {
+  display: block;
+  opacity: 1;
+  font-style: normal;
+  font-size: 12.5px;
+}
+.t34-venue {
+  margin: 16px -8px 0;
+  font: 300 24px/1.3 var(--text);
+  text-wrap: balance;
+}
+.t34-address {
+  margin: 6px 30px 0;
+}
+// "Chỉ đường" as an underlined word, not a button
+.t34-link .k-actions {
+  margin-top: 14px;
+
+  button {
+    padding: 0 0 3px;
+    border: 0;
+    border-bottom: 1px solid var(--accent);
+    border-radius: 0;
+    font: 500 12px var(--num);
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+  svg {
+    display: none;
+  }
+}
+
+// album
+.t34-album {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 26px 18px;
+  margin-top: 28px;
+
+  .t34-win {
+    width: 100%;
+    height: 230px;
+    --size: 58px;
+  }
+  .t34-wide {
+    grid-column: 1 / -1;
+
+    .t34-win {
+      width: 78%;
+      height: 260px;
+    }
+  }
+  .t34-low {
+    margin-top: 44px;
+  }
+}
+
+// countdown, calendar, programme
+.t34-when {
+  .k-count {
+    display: flex;
+    justify-content: center;
+    gap: 18px;
+    margin-top: 18px;
+
+    div + div {
+      border: 0;
+    }
+    b {
+      font: 700 46px/1 var(--num);
+      letter-spacing: -0.03em;
+      color: var(--ink);
+    }
+    span {
+      margin-top: 8px;
+      font: 400 10px var(--num);
+      letter-spacing: 0.25em;
+      color: var(--soft);
+    }
+  }
+  .k-cal {
+    margin: 20px 14px 0;
+    padding: 0;
+    box-shadow: none;
+  }
+  .k-cal-month {
+    display: none;
+  }
+  .k-cal-grid {
+    gap: 10px 0;
+    font: 400 13px var(--num);
+    color: var(--ink);
+  }
+  .k-cal-dow {
+    font: 400 10px var(--num);
+    letter-spacing: 0.1em;
+    color: var(--soft);
+  }
+  .k-cal-day {
+    height: 30px;
+  }
+  // the wedding day: a small arch, the same window again
+  .k-cal-hit {
+    color: var(--paper);
+
+    &::before {
+      width: 30px;
+      height: 34px;
+      border-radius: 99px 99px 3px 3px;
+      clip-path: none;
+      background: var(--accent);
+      animation: none;
+    }
+    b {
+      font-weight: 700;
+    }
+  }
+}
+.t34-prog {
+  margin: 30px 34px 0;
+
+  div {
+    display: flex;
+    align-items: baseline;
+    gap: 18px;
+    padding: 11px 0;
+    border-bottom: 1px solid var(--line);
+    text-align: left;
+    font: 300 15px var(--text);
+  }
+  b {
+    width: 70px;
+    font: 700 22px var(--num);
+    letter-spacing: -0.02em;
+  }
+}
+
+// RSVP: lines, not boxes
+.t34-rsvp {
+  .k-form {
+    text-align: left;
+
+    h3 {
+      text-align: center;
+      font: 500 10.5px/1.4 var(--num);
+      letter-spacing: 0.32em;
+      text-transform: uppercase;
+      color: var(--accent);
+    }
+    p {
+      text-align: center;
+      font: 300 14px/1.7 var(--text);
+      color: var(--soft);
+    }
+    input,
+    textarea,
+    select {
+      padding: 12px 2px 8px;
+      border: 0;
+      border-bottom: 1px solid var(--line);
+      border-radius: 0;
+      font: 300 14px var(--text);
+    }
+  }
+  .k-chips {
+    justify-content: flex-start;
+    gap: 22px;
+
+    button {
+      padding: 0 0 3px;
+      border: 0;
+      border-bottom: 1px solid transparent;
+      border-radius: 0;
+      font: 400 13px var(--num);
+    }
+    button.on {
+      background: transparent;
+      color: var(--accent);
+      border-bottom-color: var(--accent);
+    }
+  }
+  .k-submit {
+    align-self: center;
+    width: 220px;
+    margin-top: 18px;
+    padding: 14px 0;
+    background: var(--ink);
+    color: var(--paper);
+    font: 500 12px var(--num);
+    letter-spacing: 0.28em;
+  }
+}
+
+// gift
+.t34-gift {
+  padding-top: 20px;
+
+  .k-gift {
+    margin-top: 18px;
+  }
+  .k-chips button {
+    border-color: var(--line);
+    font: 400 12px var(--num);
+  }
+  .k-chips button.on {
+    border-color: var(--ink);
+    background: var(--ink);
+    color: var(--paper);
+  }
+  .k-gift-card {
+    border: 0;
+    border-top: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+
+    span,
+    em {
+      font-family: var(--num);
+    }
+    b {
+      font-family: var(--num);
+      font-weight: 700;
+    }
+    button {
+      border-color: var(--accent);
+      font: 500 11px var(--num);
+      letter-spacing: 0.14em;
+    }
+  }
+}
+
+// thanks
+.t34-thanks {
+  padding-bottom: 90px;
+
+  .t34-lead {
+    margin-top: 58px;
+  }
+}
+.t34-thanks-win {
+  width: 250px;
+  height: 360px;
+  --size: 64px;
+}
+.t34-sign {
+  margin-top: 26px;
+}
