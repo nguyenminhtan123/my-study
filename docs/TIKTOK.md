@@ -7,7 +7,7 @@ Quy trình chủ repo đã chốt. Mỗi mẫu cần 3 thứ: **video**, **ảnh
 Chạy trong `my-wed`, dev server phải đang chạy (`zmp start -nF -P 3100`):
 
 ```
-scripts/design/tiktok/make.sh <tNN> "<tên mẫu cho caption>" <thư mục ra> [nền] [giây bắt đầu] [intro ms]
+scripts/design/tiktok/make.sh <tNN> "<tên mẫu cho caption>" <thư mục ra> [nền] [intro ms] [holds json]
 ```
 
 Ví dụ: `scripts/design/tiktok/make.sh t28 "mẫu đèn lồng Hội An" out/`
