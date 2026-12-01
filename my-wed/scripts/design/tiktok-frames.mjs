@@ -65,6 +65,7 @@ const CLOCK = () => {
     rafs = rafs.filter((r) => r.id !== i);
   };
   const started = new WeakMap();
+  const over = new WeakSet();
   window.__tick = (dt) => {
     const end = vt + dt;
     for (;;) {
@@ -90,15 +91,22 @@ const CLOCK = () => {
         console.error(e);
       }
     });
-    // CSS animations and transitions: each runs from the virtual moment it first appeared
+    // CSS animations and transitions, and element.animate(): each runs from the virtual moment it first appeared.
+    // One that reaches its end is finished for real, so its "finish"/"animationend" fires (Mẫu 3 removes its burst
+    // petals there; held paused past the end they would freeze on the screen)
     document.getAnimations().forEach((a) => {
+      if (over.has(a)) return;
       let s = started.get(a);
       if (s === undefined) {
         s = vt - (a.currentTime || 0);
         started.set(a, s);
         a.pause();
       }
-      a.currentTime = vt - s;
+      const end = a.effect ? a.effect.getComputedTiming().endTime : Infinity;
+      if (Number.isFinite(end) && vt - s >= end) {
+        over.add(a);
+        a.finish();
+      } else a.currentTime = vt - s;
     });
   };
 };
