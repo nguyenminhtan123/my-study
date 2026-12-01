@@ -16,7 +16,12 @@ import {
   photoSrc,
   useGuestName,
 } from "@/templates/_kit/sections";
-import { SpatialPhoto } from "@/templates/_kit/spatial";
+import demoCover from "@/static/t34/demo/cover.webp";
+import layerCouple from "@/static/t34/demo/couple.webp";
+import layerFar from "@/static/t34/demo/far.webp";
+import layerFront from "@/static/t34/demo/front.webp";
+import layerMid from "@/static/t34/demo/mid.webp";
+import { SpatialLayer, SpatialPhoto } from "@/templates/_kit/spatial";
 
 // Template 34: Ô cửa vòm. Plain ivory paper; every photo is seen through an arch cut in it, with big numbers in
 // the paper's own colour standing on the foot of the arch (the date on the cover, 01 02 03 in the album, "Cảm ơn"
@@ -28,6 +33,19 @@ const IOS =
   typeof navigator !== "undefined" &&
   (/iPhone|iPad|iPod/.test(navigator.userAgent) ||
     (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1));
+
+// The demo cover is split into depth layers (garden far and near, the couple, flowers in front); a couple's own
+// photo is one layer. Behind the window everything moves against the tilt, the far garden most; the flowers in
+// front move with it.
+const coverLayers = (photo: PhotoSlot): SpatialLayer[] =>
+  photoSrc(photo) === demoCover
+    ? [
+        { src: layerFar, depth: -40 },
+        { src: layerMid, depth: -26 },
+        { src: layerCouple, depth: -10 },
+        { src: layerFront, depth: 14 },
+      ]
+    : [{ src: photoSrc(photo), depth: -34 }];
 
 /** A photo seen through an arch cut in the paper; `num` stands on its foot in the paper's colour. */
 const Window = ({
@@ -48,7 +66,7 @@ const Window = ({
       {tilt ? (
         // the photo lies behind the paper: it moves against the tilt, and the cut's inner wall shows on the side
         // the guest looks from (the shadow follows --tilt-x / --tilt-y)
-        <SpatialPhoto layers={[{ src: photoSrc(photo), depth: -34 }]} maxTilt={12} style={{ width: "100%", height: "100%" }}>
+        <SpatialPhoto layers={coverLayers(photo)} maxTilt={12} style={{ width: "100%", height: "100%" }}>
           <i className="t34-wall" />
         </SpatialPhoto>
       ) : (
