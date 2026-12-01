@@ -149,8 +149,8 @@ const Template33 = ({ data }: { data: WeddingData }) => {
               ratio={928 / 1143}
               style={{ width: "100%", height: "100%", borderRadius: 13 }}
               layers={[
-                { src: spatialBg, depth: 14 },
-                { src: spatialCouple, depth: 0 },
+                { src: spatialBg, depth: 26 },
+                { src: spatialCouple, depth: -5 },
               ]}
             />
           </div>

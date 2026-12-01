@@ -29,7 +29,7 @@ const clamp = (v: number) => Math.max(-1, Math.min(1, v));
 export function SpatialPhoto({
   layers,
   ratio = 3 / 4,
-  maxTilt = 18,
+  maxTilt = 15,
   className = "",
   style,
   debug = false,
@@ -79,10 +79,9 @@ export function SpatialPhoto({
       if (dbg.current) dbg.current.textContent = `tilt  γ ${e.gamma?.toFixed(1)}  β ${e.beta?.toFixed(1)}`;
       if (e.beta == null || e.gamma == null) return;
       heard = true;
-      // the way the guest holds the phone when the photo appears is "level"; it follows slowly if they shift
+      // the way the guest holds the phone at the first reading is "level". It does not drift after that: a level
+      // that follows the hand makes the picture lag and swing back the wrong way when the tilt reverses
       if (!base) base = { b: e.beta, g: e.gamma };
-      base.b += (e.beta - base.b) * 0.01;
-      base.g += (e.gamma - base.g) * 0.01;
       target.current = { x: clamp((e.gamma - base.g) / maxTilt), y: clamp((e.beta - base.b) / maxTilt) };
       touched.current = performance.now();
     };
@@ -140,8 +139,10 @@ export function SpatialPhoto({
         x = Math.sin(s * 0.9) * 0.6;
         y = Math.sin(s * 0.6) * 0.25;
       }
-      cur.x += (x - cur.x) * 0.1;
-      cur.y += (y - cur.y) * 0.1;
+      // tilt follows almost at once (just enough smoothing to hide sensor jitter); dragging and the sway glide
+      const k = mode === "tilt" ? 0.5 : 0.18;
+      cur.x += (x - cur.x) * k;
+      cur.y += (y - cur.y) * k;
       const w = box.current?.clientWidth || 300;
       layers.forEach((l, i) => {
         const img = imgs.current[i];
