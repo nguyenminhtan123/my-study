@@ -3,6 +3,7 @@ import { CSSProperties, useEffect, useLayoutEffect, useRef, useState } from "rea
 import butterfly from "@/static/t33/butterfly.webp";
 import { cornerBl, cornerTr } from "@/components/meadow-corners";
 import meadowPoster from "@/static/t33/meadow-poster.webp";
+import { askTilt } from "@/templates/_kit/spatial";
 
 // How long a guest may wait at most, and how long the screen stays at least (no flash when cached).
 const MAX_WAIT = 8000;
@@ -303,6 +304,8 @@ const Preloader = ({ names }: { names: [string, string] }) => {
       v.muted = true;
       v.play().catch(() => {});
     });
+    // a photo that follows the phone's tilt: iPhone asks for the tilt here, in the same tap
+    if (page.querySelector(".k-spatial")) askTilt();
     setPhase("leave");
   };
 
