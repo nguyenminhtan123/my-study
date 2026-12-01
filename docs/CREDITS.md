@@ -196,7 +196,7 @@ Cảnh lối vào qua các vòm hoa `gate-arches.webp`, chùm bóng bay `balloon
 
 ## Mẫu 22 · Ô cửa vòm (t34)
 
-Không có tranh vẽ: hoạ tiết duy nhất là ô vòm khoét giấy và chữ số, dựng bằng CSS. Ảnh bìa mẫu (`my-wed/src/static/t34/demo/`): ảnh vườn do chủ repo tự tạo bằng Gemini, nâng độ phân giải bằng Real-ESRGAN, bản đồ độ sâu tạo bằng Depth Anything V2 (Apache 2.0) qua `my-wed/scripts/design/depth.py`. Album và ảnh cuối dùng lại bộ ảnh của Mẫu 2 (`my-wed/src/static/t33/demo/`, chủ repo đã mua bản quyền).
+Không có tranh vẽ: hoạ tiết duy nhất là ô vòm khoét giấy và chữ số, dựng bằng CSS. Ảnh bìa mẫu (`my-wed/src/static/t34/demo/`): ảnh vườn do chủ repo tự tạo bằng Gemini cùng các bản chỉnh từ chính ảnh đó (vườn không người, hoa tiền cảnh trên nền xanh), nâng độ phân giải bằng Real-ESRGAN, tách dâu rể bằng rembg (isnet + u2net_human_seg) thành 3 lớp: nền, dâu rể, hoa phía trước. Album và ảnh cuối dùng lại bộ ảnh của Mẫu 2 (`my-wed/src/static/t33/demo/`, chủ repo đã mua bản quyền).
 
 ## Ảnh nền được phóng to bằng AI (27/11/2026)
 
