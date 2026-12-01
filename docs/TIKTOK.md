@@ -12,6 +12,9 @@ scripts/design/tiktok/make.sh <tNN> "<tên mẫu cho caption>" <thư mục ra> [
 
 Ví dụ: `scripts/design/tiktok/make.sh t28 "mẫu đèn lồng Hội An" out/`
 
+Mẫu có hiệu ứng cần xem lâu thì thêm thời gian dừng cho phần đó, ví dụ Mẫu 3 dừng ở vòng hoa quanh ngày cưới:
+`scripts/design/tiktok/make.sh t32 "mẫu hoa hồng pastel" out/ "" 5000 '{".t32-when": 3800}'`
+
 Lệnh trả về 3 file:
 - `tNN-video.mp4`
 - `tNN-cover.jpg`
@@ -29,6 +32,7 @@ Python cần Pillow; đặt `PYTHON=` nếu dùng venv.
   - Không có đoạn mở đầu của mẫu: video bắt đầu khi trang bìa đã hiện đủ.
   - Kéo **từng đoạn** (chế độ `sections` của `tiktok.mjs`), không kéo trôi liền một mạch.
   - Kết thúc giữ thêm ở lời cảm ơn.
+- **Quay từng khung một** (`tiktok-frames.mjs`): trang chạy theo đồng hồ ảo, mỗi khung tua đúng 1/30 giây rồi chụp, nên video mượt dù máy chậm. Cách quay theo thời gian thật cũ (`tiktok.mjs`) bị rớt khung khi cuộn, video giật.
 - **Vị trí điện thoại:** hạ đỉnh xuống khoảng 28 px và thu nhỏ, đáy giữ nguyên (`--dy`), để thanh tìm kiếm của TikTok không che.
 - **Không có nhạc:** chủ repo tự gắn nhạc trend khi đăng.
 
