@@ -33,14 +33,14 @@ const IOS =
   (/iPhone|iPad|iPod/.test(navigator.userAgent) ||
     (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1));
 
-// The demo cover in three layers, like a paper card with a garden behind its window: soft flowers in front and the
-// couple stay still, only the garden behind them slides (against the tilt). A couple's own photo is one layer
+// The demo cover in three layers, like a paper card with a greenhouse behind its window: soft branches and bushes
+// in front stay still, the couple slides a little and the greenhouse behind more (against the tilt). A couple's own photo is one layer
 // that slides the same way.
 const coverLayers = (photo: PhotoSlot): SpatialLayer[] =>
   photoSrc(photo) === demoCover
     ? [
         { src: layerBack, depth: -30 },
-        { src: layerCouple, depth: 0 },
+        { src: layerCouple, depth: -10 },
         { src: layerFront, depth: 0 },
       ]
     : [{ src: photoSrc(photo), depth: -30 }];
