@@ -32,6 +32,7 @@ export function SpatialPhoto({
   maxTilt = 18,
   className = "",
   style,
+  debug = false,
 }: {
   layers: SpatialLayer[];
   /** width / height of the photo */
@@ -40,7 +41,10 @@ export function SpatialPhoto({
   maxTilt?: number;
   className?: string;
   style?: CSSProperties;
+  /** show the mode and the raw tilt in a corner, for testing on a real phone */
+  debug?: boolean;
 }) {
+  const dbg = useRef<HTMLSpanElement>(null);
   const box = useRef<HTMLDivElement>(null);
   const imgs = useRef<(HTMLImageElement | null)[]>([]);
   const target = useRef({ x: 0, y: 0 }); // where the layers want to be, -1..1
@@ -72,6 +76,7 @@ export function SpatialPhoto({
     let base: { b: number; g: number } | null = null;
     let heard = false;
     const onTilt = (e: DeviceOrientationEvent) => {
+      if (dbg.current) dbg.current.textContent = `tilt  γ ${e.gamma?.toFixed(1)}  β ${e.beta?.toFixed(1)}`;
       if (e.beta == null || e.gamma == null) return;
       heard = true;
       // the way the guest holds the phone when the photo appears is "level"; it follows slowly if they shift
@@ -158,6 +163,14 @@ export function SpatialPhoto({
       onClick={mode === "ask" ? askPermission : undefined}
       style={{ position: "relative", overflow: "hidden", aspectRatio: String(ratio), touchAction: mode === "drag" ? "pan-y" : undefined, ...style }}
     >
+      {debug && (
+        <span
+          ref={dbg}
+          style={{ position: "absolute", left: 6, top: 6, zIndex: 9, padding: "2px 6px", borderRadius: 6, font: "11px/1.4 monospace", color: "#fff", background: "rgba(0,0,0,.55)" }}
+        >
+          {mode}
+        </span>
+      )}
       {layers.map((l, i) => (
         <img
           key={l.src}

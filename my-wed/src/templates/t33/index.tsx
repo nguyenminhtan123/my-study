@@ -9,6 +9,9 @@ import butterfly from "@/static/t33/butterfly.webp";
 import cosmos from "@/static/t33/cosmos.webp";
 import gift from "@/static/t33/gift.webp";
 import meadowPoster from "@/static/t33/meadow-poster.webp";
+import spatialBg from "@/static/t33/spatial/bg.webp";
+import spatialCouple from "@/static/t33/spatial/couple.webp";
+import { SpatialPhoto } from "@/templates/_kit/spatial";
 import { dateParts } from "@/templates/_kit/date";
 import {
   CalendarCard,
@@ -139,7 +142,18 @@ const Template33 = ({ data }: { data: WeddingData }) => {
         {/* ---------- opening: the video alone, then the photo lands, then the names write in ---------- */}
         <section className="t33-cover">
           <p className="t33-kicker">Thiệp mời cưới</p>
-          <Glass photo={photos.cover} className="t33-cover-glass" />
+          {/* TEST (branch spatial-test): the cover photo in layers that follow the phone's tilt */}
+          <div className="t33-glass t33-cover-glass">
+            <SpatialPhoto
+              debug
+              ratio={928 / 1143}
+              style={{ width: "100%", height: "100%", borderRadius: 13 }}
+              layers={[
+                { src: spatialBg, depth: 14 },
+                { src: spatialCouple, depth: 0 },
+              ]}
+            />
+          </div>
           <h1 className="t33-names" style={{ fontSize: `${nameSize}px` }}>
             <span className="t33-n1">{data.groom}</span>
             <span className="t33-n2">

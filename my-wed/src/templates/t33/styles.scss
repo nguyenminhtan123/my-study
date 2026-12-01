@@ -820,3 +820,8 @@ $pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' widt
   -webkit-mask-image: linear-gradient(transparent, #000 55%);
   mask-image: linear-gradient(transparent, #000 55%);
 }
+
+// TEST (branch spatial-test): the layers slide, so they keep square corners; the frame rounds them
+.t33-glass .k-spatial img {
+  border-radius: 0;
+}
