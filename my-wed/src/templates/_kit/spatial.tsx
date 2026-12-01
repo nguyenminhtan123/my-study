@@ -12,8 +12,10 @@
 //     { src: bg, depth: 26 },     // background: moves with the tilt
 //     { src: couple, depth: -5 }, // the couple, cut out: barely moves, the other way
 //   ]} />
+// A photo seen through a window should move AGAINST the tilt (negative depth), like the view through a real window
+// or the iPhone wallpaper: tilt right and more of the scene's left side comes into view.
 
-import { CSSProperties, useEffect, useRef, useState } from "react";
+import { CSSProperties, ReactNode, useEffect, useRef, useState } from "react";
 
 export type SpatialLayer = {
   src: string;
@@ -52,6 +54,7 @@ export function SpatialPhoto({
   className = "",
   style,
   debug = false,
+  children,
 }: {
   layers: SpatialLayer[];
   /** width / height of the photo */
@@ -62,6 +65,8 @@ export function SpatialPhoto({
   style?: CSSProperties;
   /** show the mode and the raw tilt in a corner, for testing on a real phone */
   debug?: boolean;
+  /** drawn over the layers; the tilt is on the box as --tilt-x / --tilt-y (-1..1) for things like a moving edge shadow */
+  children?: ReactNode;
 }) {
   const dbg = useRef<HTMLSpanElement>(null);
   const box = useRef<HTMLDivElement>(null);
@@ -71,6 +76,8 @@ export function SpatialPhoto({
 
   // place every layer for a tilt of (x, y), each grown just enough that its edges never show when it slides
   const place = (x: number, y: number) => {
+    box.current?.style.setProperty("--tilt-x", x.toFixed(3));
+    box.current?.style.setProperty("--tilt-y", y.toFixed(3));
     const w = box.current?.clientWidth || 300;
     layers.forEach((l, i) => {
       const img = imgs.current[i];
@@ -152,6 +159,7 @@ export function SpatialPhoto({
           style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover", willChange: "transform", userSelect: "none", pointerEvents: "none" }}
         />
       ))}
+      {children}
     </div>
   );
 }

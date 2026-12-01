@@ -46,7 +46,11 @@ const Window = ({
   <div className={`t34-win ${className}`} style={style}>
     <div className="t34-hole">
       {tilt ? (
-        <SpatialPhoto layers={[{ src: photoSrc(photo), depth: 22 }]} style={{ width: "100%", height: "100%" }} />
+        // the photo lies behind the paper: it moves against the tilt, and the cut's inner wall shows on the side
+        // the guest looks from (the shadow follows --tilt-x / --tilt-y)
+        <SpatialPhoto layers={[{ src: photoSrc(photo), depth: -34 }]} maxTilt={12} style={{ width: "100%", height: "100%" }}>
+          <i className="t34-wall" />
+        </SpatialPhoto>
       ) : (
         <img src={photoSrc(photo)} alt={photo.label} />
       )}

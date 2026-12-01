@@ -114,6 +114,22 @@
     pointer-events: none;
   }
 }
+// the cover's window: its inner wall, a shadow that slides to the side the guest is looking from as the phone tilts
+.t34-cover-win .t34-hole::after {
+  display: none;
+}
+.t34-wall {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  border-radius: 999px 999px 0 0;
+  pointer-events: none;
+  // the wall in shadow on the side the guest looks from, and a thin lit rim of paper on the other side
+  box-shadow:
+    inset calc(var(--tilt-x, 0) * 18px) calc(5px + var(--tilt-y, 0) * 12px) 16px rgba(40, 24, 14, 0.6),
+    inset calc(var(--tilt-x, 0) * 6px) calc(2px + var(--tilt-y, 0) * 4px) 3px rgba(40, 24, 14, 0.35),
+    inset calc(var(--tilt-x, 0) * -3px) calc(var(--tilt-y, 0) * -2px) 2px rgba(255, 248, 236, 0.35);
+}
 .t34-num {
   position: absolute;
   left: 50%;
