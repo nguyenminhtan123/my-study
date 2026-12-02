@@ -30,10 +30,10 @@ await serveIconFont(page);
 await page.goto(`${APP}/`);
 await page.addStyleTag({
   content: `.gl-music{display:none!important}
-  .gd-tap{position:fixed;z-index:99999;width:54px;height:54px;margin:-27px 0 0 -27px;border-radius:50%;pointer-events:none;
-    background:rgba(255,255,255,.45);border:3px solid #fff;box-shadow:0 0 0 6px rgba(214,106,140,.45),0 4px 14px rgba(0,0,0,.25);
-    animation:gd-tap .9s ease-out both}
-  @keyframes gd-tap{0%{transform:scale(.4);opacity:0}25%{transform:scale(1);opacity:1}60%{transform:scale(.85);opacity:1}100%{transform:scale(1.25);opacity:0}}`,
+  .gd-tap{position:fixed;z-index:99999;width:76px;height:76px;margin:-38px 0 0 -38px;border-radius:50%;pointer-events:none;
+    background:rgba(255,255,255,.35);border:5px solid #fff;box-shadow:0 0 0 9px rgba(214,70,120,.75),0 0 0 22px rgba(214,70,120,.25),0 6px 18px rgba(0,0,0,.3);
+    animation:gd-tap 1.4s ease-out both}
+  @keyframes gd-tap{0%{transform:scale(.4);opacity:0}15%{transform:scale(1);opacity:1}45%{transform:scale(1.1)}60%{transform:scale(.8);opacity:1}100%{transform:scale(1.2);opacity:0}}`,
 });
 const tick = (ms) => page.evaluate((ms) => window.__tick(ms), ms);
 // let the gallery load, about real speed, not recorded
@@ -75,9 +75,9 @@ const tap = async (sel) => {
     c.style.left = `${x}px`;
     c.style.top = `${y}px`;
     document.body.appendChild(c);
-    setTimeout(() => c.remove(), 900);
+    setTimeout(() => c.remove(), 1400);
   }, [x, y]);
-  await hold(300);
+  await hold(800);
   await page.mouse.click(x, y);
   await hold(600);
 };
