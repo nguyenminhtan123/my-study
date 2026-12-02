@@ -83,6 +83,7 @@
   </div>
   <p class="names">Đức Minh<i>và</i>Khánh Linh</p>
 </div>
+<script type="application/json" id="anchors">{"arch": {"ax": 0.3009, "ay": 0.868, "oh": 0.8666, "aspect": 1.2468}, "gate": {"ax": 0.2487, "ay": 0.8745, "oh": 0.8702, "aspect": 1.3243}, "lamp": {"ax": 0.6138, "ay": 0.9872, "oh": 0.9791, "aspect": 0.3596}, "couple": {"ax": 0.3371, "ay": 0.9141, "oh": 0.9122, "aspect": 1.2653}}</script>
 <script>
   const v = new URLSearchParams(location.search).get("v") || "a";
   const hole = document.getElementById("hole");
@@ -102,6 +103,50 @@
       hole.lastChild.style.filter += ` brightness(${1 - i * 0.07})`;
       if (i === 3) add("couple", -300, "<i></i><i></i>");
     }
+  } else if (v === "g") {
+    // G: photographs only, nothing drawn. Every piece is one of the owner's Gemini pictures (design/t34/depth/),
+    // keyed with its own shadow; the code only places them in 3D and adds the evening haze by distance (a filter on
+    // the picture itself). anchors.json: where each piece's feet are in its picture and how tall the piece is in it.
+    hole.style.setProperty("--eye", "240px");
+    const P = 420, CX = 157, CY = 176, GROUND = 392, FAR = 1500, M = 112; // M px = 1 metre
+    const k = (d) => (P + d) / P;
+    const el = (css) => {
+      const e = document.createElement("div");
+      e.style.cssText = css;
+      hole.appendChild(e);
+      return e;
+    };
+    const haze = (d, extra = "") => {
+      const h = Math.min(1, d / FAR);
+      return `filter:saturate(${1 - 0.3 * h}) contrast(${1 - 0.35 * h}) brightness(${1 + 0.12 * h}) sepia(${0.1 + 0.15 * h}) ${extra}`;
+    };
+    fetch("depth/anchors.json").then((r) => r.json()).catch(() => null).then((A) => {
+      A = A || JSON.parse(document.getElementById("anchors").textContent);
+      // a piece standing with its feet at (x, ground) d px back, `metres` tall
+      const stand = (name, x, d, metres, flip = false) => {
+        const a = A[name];
+        const h = (metres * M) / a.oh;
+        const w = h * a.aspect;
+        const ax = flip ? 1 - a.ax : a.ax;
+        el(`left:${CX + x - ax * w}px;top:${GROUND - a.ay * h}px;width:${w}px;height:${h}px;transform:translateZ(${-d}px)${flip ? " scaleX(-1)" : ""};background:url(depth/${name}.webp) center/100% 100% no-repeat;${haze(d)}`);
+      };
+      el(`left:${CX - 950 * k(FAR)}px;top:${CY - 215 * k(FAR)}px;width:${1900 * k(FAR)}px;height:${628 * k(FAR)}px;transform:translateZ(${-FAR}px);background:url(depth/land.webp) center/100% 100%;filter:blur(.8px)`);
+      // the lawn and the runner, photographed from above, laid on the ground
+      el(`left:${CX - 900}px;top:${GROUND - FAR}px;width:1800px;height:${FAR}px;transform-origin:50% 100%;transform:rotateX(90deg);background:url(depth/lawn.webp) 0 0/240px 240px;filter:sepia(.45) hue-rotate(-12deg) saturate(1.05) brightness(1.12) contrast(.92);
+        -webkit-mask:linear-gradient(transparent, #000 30%);mask:linear-gradient(transparent, #000 30%)`);
+      el(`left:${CX - 95}px;top:${GROUND - FAR}px;width:190px;height:${FAR}px;transform-origin:50% 100%;transform:rotateX(90deg) translateZ(1px);background:url(depth/runner.webp) 0 0/190px auto repeat-y;filter:sepia(.3) brightness(1.02);
+        -webkit-mask:linear-gradient(90deg,transparent 4%,#000 14%,#000 86%,transparent 96%),linear-gradient(transparent,#000 25%);-webkit-mask-composite:source-in;mask:linear-gradient(90deg,transparent 4%,#000 14%,#000 86%,transparent 96%),linear-gradient(transparent,#000 25%);mask-composite:intersect`);
+      for (let i = 6; i >= 1; i--) {
+        const d = i * 190;
+        if (i === 3) stand("couple", 0, d + 40, 1.7);
+        stand("lamp", -140, d - 60, 1.25, true);
+        stand("lamp", 140, d - 60, 1.25);
+        stand("arch", 0, d, 2.45);
+      }
+      stand("gate", -285, 170, 2.5);
+      el(`left:${CX + 275 - 111}px;top:${GROUND - 160}px;width:223px;height:160px;transform:translateZ(-160px);background:url(depth/table.webp) center bottom/contain no-repeat;${haze(160)}`);
+      el(`left:${CX - 270}px;top:-14px;width:540px;height:128px;transform:translateZ(-40px);background:url(depth/garland.webp) center top/100% auto no-repeat;filter:blur(.6px)`);
+    });
   } else if (v === "f") {
     // F: E made to look like one photograph: things fade into the evening haze with distance (aerial perspective),
     // everything touches the ground with a soft shadow, the arches are lit from behind like the sky, a little blur
