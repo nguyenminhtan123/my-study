@@ -27,6 +27,7 @@ ap.add_argument("--intro", type=float, default=0, help="seconds of the backgroun
 ap.add_argument("--rise", type=float, default=0.9, help="seconds the phone takes to come in while the background blurs")
 ap.add_argument("--dy", type=int, default=28, help="lower the phone's top by this many pixels and shrink it to keep its bottom (TikTok's search bar covers the very top)")
 ap.add_argument("--header", action="store_true", help="white title bar above the page instead of the full-screen Zalo look")
+ap.add_argument("--pill-from", type=float, default=0, help="seconds into the recording before the Zalo capsule is drawn (a real Zalo recording before then has its own)")
 ap.add_argument("--enter", choices=["fade", "slide"], default="fade", help="the phone fades in, or slides up from below")
 a = ap.parse_args()
 
@@ -160,9 +161,11 @@ if a.header:
 else:
     # full-screen page as Zalo shows it: status text and the translucent capsule float over the page; like iOS they
     # turn dark over a light page (two overlays, picked per frame from the brightness behind them)
-    def zalo(fg, glass, edge):
+    def zalo(fg, glass, edge, capsule=True):
         ov = Image.new("RGBA", (SW, SH), (0, 0, 0, 0))
         status(ImageDraw.Draw(ov), fg)
+        if not capsule:
+            return ov
         pill = Image.new("RGBA", (SW, SH), (0, 0, 0, 0))
         d = ImageDraw.Draw(pill)
         hy = round(76 * k)
@@ -182,6 +185,8 @@ else:
 
     over_dark = zalo((255, 255, 255, 255), (30, 30, 30, 70), (255, 255, 255, 110))
     over_light = zalo((17, 17, 17, 255), (255, 255, 255, 150), (0, 0, 0, 40))
+    bare_dark = zalo((255, 255, 255, 255), None, None, False)
+    bare_light = zalo((17, 17, 17, 255), None, None, False)
     overlay = None
 screen = Image.new("RGBA", (SW, SH), (255, 255, 255, 255))
 
@@ -191,7 +196,7 @@ enc = subprocess.Popen([FF, "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "
                        stdin=subprocess.PIPE)
 
 
-def phone(f):
+def phone(f, t=1e9):
     """the whole phone (shadow, screen showing page frame f, body) on a transparent layer"""
     layer = shadow.copy()
     shot = screen.copy()
@@ -200,7 +205,8 @@ def phone(f):
         shot.alpha_composite(overlay)
     else:
         band = f.crop((0, 0, CW, round(100 * k))).convert("L").resize((1, 1), Image.BOX).getpixel((0, 0))
-        shot.alpha_composite(over_light if band > 150 else over_dark)
+        pill = t >= a.pill_from
+        shot.alpha_composite((over_light if pill else bare_light) if band > 150 else (over_dark if pill else bare_dark))
     layer.paste(shot, (SX, SY), screen_mask)
     layer.alpha_composite(body)
     return layer
@@ -226,7 +232,7 @@ def emit(n, layer, rise):
 
 n = 0
 rec = frames(a.rec, rw, rh, a.start, (CW, CH))
-first = phone(next(rec))
+first = phone(next(rec), 0)
 lead_in, rise_n = round(a.intro * FPS), round(a.rise * FPS) if a.intro else 0
 for i in range(lead_in):
     emit(n, first, 0)
@@ -236,8 +242,8 @@ for i in range(rise_n):
     n += 1
 emit(n, first, 1)
 n += 1
-for f in rec:
-    emit(n, phone(f), 1)
+for j, f in enumerate(rec, 1):
+    emit(n, phone(f, j / FPS), 1)
     n += 1
 enc.stdin.close()
 enc.wait()
