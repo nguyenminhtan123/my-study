@@ -102,6 +102,70 @@
       hole.lastChild.style.filter += ` brightness(${1 - i * 0.07})`;
       if (i === 3) add("couple", -300, "<i></i><i></i>");
     }
+  } else if (v === "f") {
+    // F: E made to look like one photograph: things fade into the evening haze with distance (aerial perspective),
+    // everything touches the ground with a soft shadow, the arches are lit from behind like the sky, a little blur
+    // on the near garland and the far hills (depth of field), the sun's glow, one warm grade, vignette and grain.
+    // Pictures in design/t34/depth/; arch.webp / lamp.webp replace the drawn arch and lamp post when they exist.
+    hole.style.background = "linear-gradient(#aebbd3, #f0c7a6 70%)";
+    hole.style.setProperty("--eye", "240px");
+    const P = 420, CX = 157, CY = 176, GROUND = 392, FAR = 1500;
+    const k = (d) => (P + d) / P;
+    const el = (css, html = "") => {
+      const e = document.createElement("div");
+      e.style.cssText = css;
+      e.innerHTML = html;
+      hole.appendChild(e);
+      return e;
+    };
+    // the evening haze at depth d: lighter, softer, less colour
+    const haze = (d) => {
+      const h = Math.min(1, d / FAR);
+      return `filter:saturate(${1 - 0.35 * h}) contrast(${1 - 0.4 * h}) brightness(${1 + 0.18 * h}) sepia(${0.12 + 0.18 * h})`;
+    };
+    // something standing on the ground at depth d, with its contact shadow
+    const stand = (x, w, h, d, css, html = "", shadow = 1) => {
+      if (shadow) el(`left:${CX + x - w * 0.55}px;top:${GROUND - 9}px;width:${w * 1.1}px;height:16px;transform:translateZ(${-d + 1}px);border-radius:50%;background:radial-gradient(closest-side,rgba(30,22,10,${0.45 * shadow}),transparent);`);
+      return el(`left:${CX + x - w / 2}px;top:${GROUND - h}px;width:${w}px;height:${h}px;transform:translateZ(${-d}px);${haze(d)};${css}`, html);
+    };
+    // far: the landscape, a little soft
+    el(`left:${CX - 700 * k(FAR)}px;top:${CY - 132 * k(FAR)}px;width:${1400 * k(FAR)}px;height:${462 * k(FAR)}px;transform:translateZ(${-FAR}px);background:url(depth/land.webp) center/100% 100%;filter:blur(1px) saturate(.9)`);
+    // the sun's glow where the sun is in the picture
+    el(`left:${CX - 300 * k(FAR - 10)}px;top:${CY - 150 * k(FAR - 10)}px;width:${320 * k(FAR - 10)}px;height:${320 * k(FAR - 10)}px;transform:translateZ(${-(FAR - 10)}px);border-radius:50%;mix-blend-mode:screen;background:radial-gradient(closest-side,rgba(255,236,200,.85),rgba(255,200,150,.35) 40%,transparent)`);
+    // the ground: grass going back, hazier far away; the aisle runner, soft-edged, petals on it
+    el(`left:${CX - 900}px;top:${GROUND - FAR}px;width:1800px;height:${FAR}px;transform-origin:50% 100%;transform:rotateX(90deg);
+      background:
+        linear-gradient(rgba(244,206,176,.75), rgba(244,206,176,.25) 35%, transparent 70%),
+        radial-gradient(circle at 50% 0, rgba(255,230,190,.5), transparent 40%),
+        url(depth/grass.webp) 0 0/900px auto`);
+    el(`left:${CX - 56}px;top:${GROUND - FAR}px;width:112px;height:${FAR}px;transform-origin:50% 100%;transform:rotateX(90deg) translateZ(1px);
+      background:
+        radial-gradient(circle, rgba(232,160,175,.9) 0 2px, transparent 2.5px) 0 0/37px 53px,
+        radial-gradient(circle, rgba(250,250,245,.9) 0 1.5px, transparent 2px) 18px 26px/41px 47px,
+        linear-gradient(rgba(250,232,214,.9), rgba(246,240,230,.97) 60%, #efe6d8);
+      -webkit-mask: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+              mask: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent)`);
+    // a pale haze over the far distance, just above the ground
+    el(`left:${CX - 700 * k(1100)}px;top:${CY - 60 * k(1100)}px;width:${1400 * k(1100)}px;height:${120 * k(1100)}px;transform:translateZ(-1100px);background:linear-gradient(transparent, rgba(248,214,186,.45) 60%, transparent)`);
+    const ARCH = `url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 230 300'><defs><linearGradient id='g' x1='0' x2='1'><stop offset='0' stop-color='%23f6e4cc'/><stop offset='.09' stop-color='%23d8cbb8'/><stop offset='.5' stop-color='%23c9bba6'/><stop offset='1' stop-color='%23b6a891'/></linearGradient><linearGradient id='v' y1='0' y2='1' x1='0' x2='0'><stop offset='0' stop-color='%23fff' stop-opacity='.18'/><stop offset='1' stop-color='%23000' stop-opacity='.12'/></linearGradient></defs><path fill-rule='evenodd' fill='url(%23g)' d='M0 300V115A115 115 0 0 1 230 115V300H206V115A91 91 0 0 0 24 115V300Z'/><path fill-rule='evenodd' fill='url(%23v)' d='M0 300V115A115 115 0 0 1 230 115V300H206V115A91 91 0 0 0 24 115V300Z'/><path d='M1.5 300V115A113.5 113.5 0 0 1 120 1.5' fill='none' stroke='%23fff3dc' stroke-width='2.5' stroke-opacity='.9'/></svg>") center/100% 100%`;
+    for (let i = 6; i >= 1; i--) {
+      const d = i * 190;
+      if (i === 3) stand(0, 150, 186, d + 40, "background:url(depth/couple.webp) center bottom/contain no-repeat;filter:sepia(.18) brightness(.95) saturate(.95)", "", 0.8);
+      for (const s of [-1, 1]) {
+        stand(s * 122, 5, 112, d - 60, "background:linear-gradient(90deg,#6b5843,#3c3024);border-radius:2px", "", 0.4);
+        el(`left:${CX + s * 122 - 24}px;top:${GROUND - 112 - 24}px;width:48px;height:48px;transform:translateZ(${-(d - 61)}px);border-radius:50%;mix-blend-mode:screen;background:radial-gradient(closest-side,#fff8e0,rgba(255,206,120,.75) 25%,rgba(255,170,90,.25) 55%,transparent)`);
+      }
+      for (const s of [-1, 1]) el(`left:${CX + s * 115 - 22}px;top:${GROUND - 8}px;width:44px;height:14px;transform:translateZ(${-d + 1}px);border-radius:50%;background:radial-gradient(closest-side,rgba(30,22,10,.4),transparent)`);
+      stand(0, 230, 300, d, `background:${ARCH}`, "", 0);
+    }
+    stand(-275, 160, 240, 160, "background:url(depth/gate.webp) center bottom/contain no-repeat;filter:sepia(.15) brightness(.93)");
+    stand(275, 223, 160, 160, "background:url(depth/table.webp) center bottom/contain no-repeat;filter:sepia(.12) brightness(.95)");
+    // near: the garland, just out of focus
+    el(`left:${CX - 270}px;top:-14px;width:540px;height:128px;transform:translateZ(-40px);background:url(depth/garland.webp) center top/100% auto no-repeat;filter:blur(.7px) sepia(.1) brightness(.96)`);
+    // one grade over everything: warm light from the sun's side, a vignette, fine grain
+    el(`inset:0;width:auto;height:auto;mix-blend-mode:soft-light;background:linear-gradient(105deg, rgba(255,190,120,.55), rgba(120,90,140,.25))`);
+    el(`inset:0;width:auto;height:auto;background:radial-gradient(ellipse 80% 70% at 45% 45%, transparent 55%, rgba(40,25,20,.35))`);
+    el(`inset:0;width:auto;height:auto;opacity:.09;mix-blend-mode:overlay;background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='160' height='160' filter='url(%23n)'/></svg>")`);
   } else if (v === "d" || v === "e") {
     // e: the same scene with the owner's Gemini pictures (design/t34/depth/) in place of the stand-ins
     const real = v === "e";
