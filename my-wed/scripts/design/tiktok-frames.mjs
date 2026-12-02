@@ -6,7 +6,8 @@
 // Run: node scripts/design/tiktok-frames.mjs <tNN> <out.mp4> <plan.json>
 // plan: { "intro": ms on the opening before scrolling, "sections": ".tNN-sec, .tNN-thanks", "glide": ms, "hold": ms,
 //         "holds": { "<selector>": ms, ... } (a longer stop on the sections that match), "end": ms held on the last }
-// Env: TIKTOK_VIEW=WxH, TIKTOK_DPR (default 405x720 @3), TIKTOK_CSS (extra CSS, e.g. to hide the gift box).
+// Env: TIKTOK_VIEW=WxH, TIKTOK_DPR (default 405x720 @3), TIKTOK_CSS (extra CSS, e.g. to hide the gift box),
+// TIKTOK_HIDE_ADDRESS=1 (hide street addresses), TIKTOK_NOW (an ISO date the page believes it is, so a demo card's countdown is not all zeros once its date has passed).
 // Writes <out>.json: { "intro": s } (the second the scrolling starts).
 import { execFileSync } from "node:child_process";
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -31,12 +32,29 @@ const DPR = Number(process.env.TIKTOK_DPR || 3);
 const dir = mkdtempSync(join(tmpdir(), `frames-${id}-`));
 const browser = await launch();
 const ctx = await browser.newContext({ viewport: { width: VW, height: VH }, deviceScaleFactor: DPR, isMobile: true, hasTouch: true });
+if (process.env.TIKTOK_NOW) await ctx.addInitScript(`window.__VCLOCK_BASE = ${Date.parse(process.env.TIKTOK_NOW)}`);
 await ctx.addInitScript(CLOCK);
 const page = await ctx.newPage();
 await serveIconFont(page);
 await page.goto(`${APP}/template/${id}`);
 await page.addStyleTag({ content: HIDE_CHROME });
 if (process.env.TIKTOK_CSS) await page.addStyleTag({ content: process.env.TIKTOK_CSS });
+// TIKTOK_HIDE_ADDRESS=1: hide every line that reads like a street address (TikTok removes videos showing one), whatever
+// class the template gives it: the innermost element with a number and a word such as Đường, Phường, Quận
+if (process.env.TIKTOK_HIDE_ADDRESS)
+  await page.evaluate(() => {
+    const addr = (el) => {
+      const t = el.textContent || "";
+      return t.length < 160 && /\d/.test(t) && /(Đường|Phường|Quận|Huyện|Phố|Xã|Ấp|Thôn|P\.\s?\d|Q\.\s?\d)/.test(t);
+    };
+    // the innermost element holding the address, not the card around it
+    const hide = () =>
+      document.querySelectorAll("p, span, div, address, small, li").forEach((el) => {
+        if (addr(el) && ![...el.children].some(addr)) el.style.setProperty("visibility", "hidden", "important");
+      });
+    hide();
+    new MutationObserver(hide).observe(document.body, { childList: true, subtree: true });
+  });
 
 // let the page load and the waiting screen leave, on the virtual clock at about real speed (not recorded)
 const tick = (ms) => page.evaluate((ms) => window.__tick(ms), ms);

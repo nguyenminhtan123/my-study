@@ -4,7 +4,7 @@
 export const CLOCK = () => {
   let vt = 0;
   const RealDate = Date;
-  const base = RealDate.now();
+  const base = window.__VCLOCK_BASE ?? RealDate.now(); // TIKTOK_NOW: the recording's date (demo countdowns)
   performance.now = () => vt;
   class VDate extends RealDate {
     constructor(...a) {

@@ -17,7 +17,9 @@ tmp=$(mktemp -d)
 
 # 1. record the card at an iPhone's full screen, section by section, frame by frame on a virtual clock (smooth on
 #    any machine); hide what TikTok removes as personal data (bank account and QR in the gift box, the street address)
-echo "{\"intro\":$intro,\"sections\":\".$id-sec, .$id-thanks\",\"hold\":1000,\"glide\":1100,\"end\":1500,\"holds\":$holds}" > "$tmp/plan.json"
+echo "{\"intro\":$intro,\"sections\":\".$id-sec, .$id-thanks, .$id-foot, footer\",\"hold\":1000,\"glide\":1100,\"end\":1500,\"holds\":$holds}" > "$tmp/plan.json"
+# the page thinks it is a date before every demo wedding, so the countdowns run (demo dates are in late 2026)
+TIKTOK_NOW=${TIKTOK_NOW:-2026-09-18T09:00:00+07:00} TIKTOK_HIDE_ADDRESS=1 \
 TIKTOK_CSS='section:has(.k-gift),.k-gift,[class*="-address"]{display:none!important}' \
   TIKTOK_VIEW=393x852 TIKTOK_DPR=2 node scripts/design/tiktok-frames.mjs "$id" "$tmp/rec.mp4" "$tmp/plan.json"
 
