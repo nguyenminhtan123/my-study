@@ -4,6 +4,8 @@
      inner walls show on the far side, near things shift more than far ones.
      ?v=a  a corridor of paper arches going back, the photo at its end
      ?v=b  a room: walls and floor with lines, three cards at three depths
+     ?v=c  a wide world behind a small window: no inner walls, layers far wider than the window, things beyond its edges
+           that only show when tilting
      --tx / --ty on :root (-1..1) are the tilt; a phone's deviceorientation sets them, the recorder sets them directly. -->
 <html lang="vi">
 <head>
@@ -20,7 +22,7 @@
     position: absolute; inset: 0; overflow: hidden; border-radius: 999px 999px 0 0; background: #2b2520;
     perspective: 420px;
     /* the eye: moves with the tilt (left tilt, eye to the right: the left wall shows) */
-    perspective-origin: calc(50% - var(--tx) * 170px) calc(45% - var(--ty) * 120px);
+    perspective-origin: calc(50% - var(--tx) * var(--eye, 170px)) calc(45% - var(--ty) * 120px);
   }
   .hole > * { position: absolute; left: 0; top: 0; width: var(--W); height: var(--H); box-sizing: border-box; }
   /* the paper's own cut edge, a soft shadow inside the rim */
@@ -98,6 +100,37 @@
       hole.lastChild.style.filter += ` brightness(${1 - i * 0.07})`;
       if (i === 3) add("couple", -300, "<i></i><i></i>");
     }
+  } else if (v === "c") {
+    // C: a wide world behind a small window. Each thing is placed where it shows when the phone is held level
+    // (x, y from the window's centre, w, h in px as seen) and at a depth d; things beyond the window's edges hide
+    // behind the paper until the phone tilts.
+    hole.style.background = "#cfe0e6";
+    hole.style.setProperty("--eye", "240px");
+    const P = 420, CX = 157, CY = 176;
+    const put = (x, y, w, h, d, css, label = "") => {
+      const k = (P + d) / P;
+      const el = document.createElement("div");
+      el.style.cssText = `left:${CX + x * k}px;top:${CY + y * k}px;width:${w * k}px;height:${h * k}px;transform:translateZ(${-d}px);${css}`;
+      if (label) el.innerHTML = `<b style="position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);text-align:center;font:700 ${11 * k}px system-ui;letter-spacing:.08em;color:#fff;text-shadow:0 1px 3px #0006">${label}</b>`;
+      hole.appendChild(el);
+    };
+    // far: sky, sun and hills, three windows wide
+    put(-520, -260, 1040, 520, 1100, "background:linear-gradient(#bcd7e2,#f3ead6 55%,#e9d9b8 70%)");
+    put(-60, -150, 90, 90, 1100, "border-radius:50%;background:radial-gradient(#fffbe8,#ffe7a6 55%,transparent 70%)");
+    put(-520, 20, 1040, 260, 900, "border-radius:50% 50% 0 0/30% 30% 0 0;background:linear-gradient(#a9bf92,#7f9a6a)");
+    // middle: a row of trees, the far edges only show at an angle
+    put(-480, -40, 260, 260, 650, "border-radius:50%;background:radial-gradient(#5f7d4f,#3f5a36)", "← CÂY TRÁI");
+    put(220, -60, 260, 280, 650, "border-radius:50%;background:radial-gradient(#5f7d4f,#3f5a36)", "CÂY PHẢI →");
+    put(-520, 70, 1040, 200, 600, "background:linear-gradient(#93ad78,#6f8c5a)");
+    // the couple in the middle
+    put(-34, 0, 30, 110, 380, "border-radius:15px 15px 3px 3px;background:#3e3a36");
+    put(4, -8, 32, 118, 380, "border-radius:16px 16px 3px 3px;background:#f7f2ea;box-shadow:0 0 0 1px #0001");
+    // surprises just beyond the window's edges: only seen when tilting
+    put(-330, -20, 150, 190, 260, "border-radius:75px 75px 8px 8px;background:radial-gradient(#f2b8c6,#d9849b)", "CỔNG HOA<br>(nghiêng trái)");
+    put(185, -120, 130, 240, 260, "border-radius:10px;background:linear-gradient(#f5d38a,#e0a95a)", "ĐÈN LỒNG<br>(nghiêng phải)");
+    // near: a hanging garland right behind the paper, wider than the window
+    put(-300, -200, 600, 70, 60, "border-radius:0 0 50% 50%;background:radial-gradient(ellipse at top,#b9a3dd,#8d73b8)");
+    // a soft wall of the paper's thickness
   } else {
     add("photo", undefined, '<i class="sun"></i>');
     add("wall wl"); add("wall wr"); add("floor"); add("ceil");
