@@ -1,0 +1,120 @@
+<!doctype html>
+<!-- Mẫu 22 cover, depth dummies (no real photos): the arch window opens on a real 3D space behind the paper, drawn
+     with CSS perspective. The viewer's eye is the perspective origin, so tilting the phone moves the eye and the
+     inner walls show on the far side, near things shift more than far ones.
+     ?v=a  a corridor of paper arches going back, the photo at its end
+     ?v=b  a room: walls and floor with lines, three cards at three depths
+     --tx / --ty on :root (-1..1) are the tilt; a phone's deviceorientation sets them, the recorder sets them directly. -->
+<html lang="vi">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Mẫu 22 depth dummy</title>
+<style>
+  :root { --tx: 0; --ty: 0; --paper: #f9f4ea; --ink: #6b5a48; --W: 314px; --H: 392px; --D: 640px; }
+  html, body { margin: 0; background: var(--paper); font-family: system-ui, sans-serif; }
+  .card { padding: 70px 0 40px; display: flex; flex-direction: column; align-items: center; }
+  .caps { font: 600 11px/1 system-ui; letter-spacing: .3em; color: var(--ink); text-transform: uppercase; margin: 0 0 22px; }
+  .win { position: relative; width: var(--W); height: var(--H); }
+  .hole {
+    position: absolute; inset: 0; overflow: hidden; border-radius: 999px 999px 0 0; background: #2b2520;
+    perspective: 420px;
+    /* the eye: moves with the tilt (left tilt, eye to the right: the left wall shows) */
+    perspective-origin: calc(50% - var(--tx) * 170px) calc(45% - var(--ty) * 120px);
+  }
+  .hole > * { position: absolute; left: 0; top: 0; width: var(--W); height: var(--H); box-sizing: border-box; }
+  /* the paper's own cut edge, a soft shadow inside the rim */
+  .rim { inset: 0; border-radius: 999px 999px 0 0; box-shadow: inset 0 4px 12px rgba(40, 24, 14, .45); z-index: 9; pointer-events: none; }
+  .num { position: absolute; left: 50%; bottom: -.2em; transform: translateX(-50%); font: 700 95px/1 Georgia, serif;
+    letter-spacing: -.04em; color: var(--paper); white-space: nowrap; z-index: 10; }
+  .names { margin-top: 56px; font: 300 30px/1.25 Georgia, serif; color: #3c3026; text-align: center; }
+  .names i { display: block; font-size: 18px; margin: 4px 0; }
+
+  /* ---------- shared: the back picture (stand-in for the photo) ---------- */
+  .photo { transform: translateZ(calc(var(--D) * -1));
+    background: linear-gradient(#cfe3e8 0%, #e9eedd 46%, #9fb38a 47%, #6f8a5c 100%); }
+  .photo::after { content: "ẢNH Ở XA"; position: absolute; left: 0; right: 0; top: 40%; text-align: center;
+    font: 700 16px system-ui; letter-spacing: .2em; color: rgba(255, 255, 255, .85); }
+  .sun { position: absolute; left: 50%; top: 22%; width: 70px; height: 70px; margin-left: -35px; border-radius: 50%;
+    background: radial-gradient(#fffbe8, #ffe9b0 60%, transparent 70%); }
+
+  /* ---------- A: corridor of arches ---------- */
+  .arch { background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 314 392'><path fill-rule='evenodd' fill='%23f3ecdf' d='M0 0H314V392H0Z M34 392V157A123 123 0 0 1 280 157V392Z'/></svg>") center / 100% 100%;
+    filter: drop-shadow(0 0 14px rgba(40, 24, 14, .55)); }
+  .couple { display: flex; align-items: flex-end; justify-content: center; gap: 6px; }
+  .couple i { display: block; width: 46px; height: 150px; border-radius: 23px 23px 4px 4px; background: #3e3a36; }
+  .couple i + i { height: 170px; background: #f6f2ea; box-shadow: 0 0 0 1px rgba(0, 0, 0, .08); }
+
+  /* A's corridor walls: plain paper, darker the deeper */
+  .pw { background: linear-gradient(90deg, #efe6d6, #b9ab95); }
+  .pw.wr { background: linear-gradient(-90deg, #efe6d6, #b9ab95); }
+  .pf.floor { background: linear-gradient(#a99a83, #e6dccb); }
+  .pc.ceil { background: linear-gradient(#efe7da, #cfc2ad); }
+
+  /* ---------- B: a room ---------- */
+  .wall { background:
+      repeating-linear-gradient(90deg, rgba(90, 70, 50, .22) 0 1px, transparent 1px 64px),
+      linear-gradient(90deg, #e9dfcf, #cdbfa9); }
+  .wl { width: var(--D); transform-origin: 0 50%; transform: rotateY(90deg); }
+  .wr { width: var(--D); left: auto; right: 0; transform-origin: 100% 50%; transform: rotateY(-90deg);
+    background: repeating-linear-gradient(90deg, rgba(90, 70, 50, .22) 0 1px, transparent 1px 64px), linear-gradient(-90deg, #e9dfcf, #cdbfa9); }
+  .floor { height: var(--D); top: auto; bottom: 0; transform-origin: 50% 100%; transform: rotateX(90deg);
+    background: repeating-linear-gradient(0deg, rgba(90, 70, 50, .25) 0 1px, transparent 1px 64px),
+      repeating-linear-gradient(90deg, rgba(90, 70, 50, .18) 0 1px, transparent 1px 52px), linear-gradient(#bfae95, #e2d6c3); }
+  .ceil { height: var(--D); transform-origin: 50% 0; transform: rotateX(-90deg); background: linear-gradient(#efe7da, #d9cdb9); }
+  .tag { display: flex; align-items: center; justify-content: center; border-radius: 10px; color: #fff;
+    font: 700 14px system-ui; letter-spacing: .1em; box-shadow: 0 10px 24px rgba(0, 0, 0, .3); }
+  .t1 { width: 150px; height: 190px; left: 82px; top: 150px; transform: translateZ(-120px); background: #b77b6b; }
+  .t2 { width: 150px; height: 190px; left: 40px; top: 140px; transform: translateZ(-330px); background: #7d8f6a; }
+  .t3 { width: 150px; height: 190px; left: 150px; top: 130px; transform: translateZ(-520px); background: #6a7c96; }
+</style>
+</head>
+<body>
+<div class="card">
+  <p class="caps">The wedding of</p>
+  <div class="win">
+    <div class="hole" id="hole"></div>
+    <i class="rim" style="position:absolute"></i>
+    <span class="num">26.12</span>
+  </div>
+  <p class="names">Đức Minh<i>và</i>Khánh Linh</p>
+</div>
+<script>
+  const v = new URLSearchParams(location.search).get("v") || "a";
+  const hole = document.getElementById("hole");
+  const add = (cls, z, html = "") => {
+    const el = document.createElement("div");
+    el.className = cls;
+    if (z !== undefined) el.style.transform = `translateZ(${z}px)`;
+    el.innerHTML = html;
+    hole.appendChild(el);
+  };
+  if (v === "a") {
+    add("photo", undefined, '<i class="sun"></i>');
+    add("pw wl"); add("pw wr"); add("pf floor"); add("pc ceil");
+    // arches from far to near; each one darker the further it is
+    for (let i = 5; i >= 1; i--) {
+      add("arch", -i * 110);
+      hole.lastChild.style.filter += ` brightness(${1 - i * 0.07})`;
+      if (i === 3) add("couple", -300, "<i></i><i></i>");
+    }
+  } else {
+    add("photo", undefined, '<i class="sun"></i>');
+    add("wall wl"); add("wall wr"); add("floor"); add("ceil");
+    add("tag t3", undefined, "XA");
+    add("tag t2", undefined, "GIỮA");
+    add("tag t1", undefined, "GẦN");
+  }
+  // a phone: the tilt sets --tx/--ty (level = how it was held at the start)
+  let lvl;
+  addEventListener("deviceorientation", (e) => {
+    if (e.gamma == null) return;
+    lvl ??= { g: e.gamma, b: e.beta };
+    const c = (x) => Math.max(-1, Math.min(1, x / 15));
+    document.documentElement.style.setProperty("--tx", c(e.gamma - lvl.g));
+    document.documentElement.style.setProperty("--ty", c(e.beta - lvl.b));
+  });
+  document.body.addEventListener("click", () => window.DeviceOrientationEvent?.requestPermission?.());
+</script>
+</body>
+</html>
