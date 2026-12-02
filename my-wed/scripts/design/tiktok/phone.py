@@ -192,7 +192,7 @@ screen = Image.new("RGBA", (SW, SH), (255, 255, 255, 255))
 
 rw, rh = probe(a.rec)
 enc = subprocess.Popen([FF, "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-",
-                        "-c:v", "libx264", "-preset", "slow", "-crf", "18", "-pix_fmt", "yuv420p", "-movflags", "+faststart", a.out],
+                        "-c:v", "libx264", "-preset", "slow", "-crf", "12", "-pix_fmt", "yuv420p", "-movflags", "+faststart", a.out],
                        stdin=subprocess.PIPE)
 
 
