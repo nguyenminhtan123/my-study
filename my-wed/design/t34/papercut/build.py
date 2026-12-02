@@ -20,7 +20,7 @@ def sparkle(a):
     return cv2.inpaint(a, m, 9, cv2.INPAINT_TELEA)
 
 
-def layer(name, recolor=None, hue=False):
+def layer(name, recolor=None, hue=False, solid_below=None):
     a = sparkle(np.asarray(Image.open(f"{src}/{name}.png").convert("RGB")).copy()).astype(float)
     r, g, b = a[..., 0], a[..., 1], a[..., 2]
     alpha = np.clip(1 - ((g - np.maximum(r, b)) - 40) / 90, 0, 1)
@@ -30,6 +30,9 @@ def layer(name, recolor=None, hue=False):
         # and only the hills themselves: the biggest piece (the faint ring round them goes)
         n_, lab, st, _ = cv2.connectedComponentsWithStats((alpha > 0.5).astype(np.uint8))
         alpha *= cv2.dilate((lab == 1 + int(np.argmax(st[1:, cv2.CC_STAT_AREA]))).astype(np.uint8), np.ones((5, 5), np.uint8))
+    if solid_below:  # the dark ground at the foot of the opening came out as a green wash: it is paper
+        rows = np.arange(a.shape[0])[:, None]
+        alpha = np.where((rows > solid_below) & (a.max(axis=2) < 170), 1, alpha)
     a[..., 1] = np.minimum(g, np.maximum(r, b) + 8)
     if recolor is not None:  # a solid silhouette: its paper texture must not read as see-through
         alpha = np.clip((alpha - 0.15) / 0.5, 0, 1)
@@ -41,7 +44,7 @@ def layer(name, recolor=None, hue=False):
     print(name)
 
 
-layer("1-frame")
+layer("1-frame", solid_below=1000)
 layer("2-rings")
 layer("3-couple", recolor=(58, 34, 48))
 layer("4-eiffel", recolor=(74, 46, 84))
@@ -83,9 +86,53 @@ for n in ORDER:
     cover = 1 - (1 - cover) * (1 - al)
     print("matched", n, int(sel.sum()))
 
+# paper does not stop short: the hills and the town carry on sideways to the box's walls (under the frame), so tilting
+# never shows a cut edge; a row is carried on only where the paper already reaches the side it is cut at
+def carry_on(name, left_at, right_at):
+    im = np.asarray(Image.open(f"{out}/{name}.webp").convert("RGBA")).copy()
+    al = im[..., 3]
+    for y in range(im.shape[0]):
+        xs = np.where(al[y] > 200)[0]
+        if not len(xs):
+            continue
+        if xs[0] <= left_at:
+            im[y, : xs[0] + 1] = im[y, min(xs[0] + 2, im.shape[1] - 1)]
+        if xs[-1] >= right_at:
+            im[y, xs[-1]:] = im[y, max(xs[-1] - 2, 0)]
+    Image.fromarray(im, "RGBA").save(f"{out}/{name}.webp", quality=90, method=6)
+
+
+carry_on("6-hills", 140, 628)
+carry_on("5-city", 70, 700)
+
+# the ring of leaves is several sheets of paper in one picture: split it by tone into separate sheets, outermost
+# (darkest, nearest) first; each sheet also reaches out under the ones in front of it, in its own colour
+im = np.asarray(Image.open(f"{out}/2-rings.webp").convert("RGBA")).astype(float)
+rgb, al = im[..., :3], im[..., 3] / 255
+on = al > 0.5
+L = rgb.mean(axis=2)
+K = 3
+_, lab, cent = cv2.kmeans(L[on].astype(np.float32).reshape(-1, 1), K, None, (cv2.TERM_CRITERIA_EPS + cv2.TERM_CRITERIA_MAX_ITER, 50, 0.5), 5, cv2.KMEANS_PP_CENTERS)
+order = np.argsort(cent.ravel())  # darkest first: the outermost sheet
+band = np.full(L.shape, -1, int)
+band[on] = np.argsort(order)[lab.ravel()]
+band = cv2.medianBlur(np.where(band < 0, 255, band).astype(np.uint8), 5).astype(int)
+band[~on] = -1
+band[band == 255] = -1
+for i in range(K):
+    mine = band == i
+    col = np.median(rgb[mine], axis=0)
+    reach = (band >= 0) & (band <= i)  # this sheet and everything in front of it
+    out_rgb = np.where(mine[..., None], rgb, col)
+    a2 = np.where(reach, np.maximum(al, 0.0), 0)
+    a2 = cv2.GaussianBlur(a2, (0, 0), 0.6)
+    Image.fromarray(np.dstack([out_rgb, a2 * 255]).astype(np.uint8), "RGBA").save(f"{out}/2-rings-{i + 1}.webp", quality=90, method=6)
+    print("ring sheet", i + 1, int(mine.sum()))
+
+
 # every layer cut to the box's inside (the front frame's outer edge), so nothing outside the box ever shows
 BOX = (24, 120, 747, 1240)
-for n in ["1-frame", "2-rings", "3-couple", "4-eiffel", "5-city", "6-hills", "7-sky"]:
+for n in ["1-frame", "2-rings-1", "2-rings-2", "2-rings-3", "3-couple", "4-eiffel", "5-city", "6-hills", "7-sky"]:
     Image.open(f"{out}/{n}.webp").crop(BOX).save(f"{out}/{n}.webp", quality=90, method=6)
 
 # the sky reaches 15% past the box on every side (its edges carried on), so tilting never shows its edge and the moon
