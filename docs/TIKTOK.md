@@ -15,6 +15,10 @@ Ví dụ: `scripts/design/tiktok/make.sh t28 "mẫu đèn lồng Hội An" out/`
 Mẫu có hiệu ứng cần xem lâu thì thêm thời gian dừng cho phần đó, ví dụ Mẫu 3 dừng ở vòng hoa quanh ngày cưới:
 `scripts/design/tiktok/make.sh t32 "mẫu hoa hồng pastel" out/ "" 5000 '{".t32-when": 3800}'`
 
+Mẫu 13 dừng ở lịch trình (đường cong vẽ dần, các mốc giờ hiện lần lượt) cho chạy xong:
+`scripts/design/tiktok/make.sh t16 "mẫu oải hương" out/ src/static/t16-aisle.webp 7000 '{".t16-sec:has(.k-wind-wrap)": 4200}'`
+Mẫu nào dùng lịch trình uốn lượn (`WindingTimeline`) cũng thêm mục dừng này.
+
 Lệnh trả về 3 file:
 - `tNN-video.mp4`
 - `tNN-cover.jpg`
