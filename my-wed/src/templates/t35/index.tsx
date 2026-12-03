@@ -26,7 +26,7 @@ import frames from "@/static/t35/frames.webp";
 // Template 35: Dâu rể hồi bé. After the owner's reference card: crumpled ivory paper, a big wine-red title, a brown
 // line under a subtitle, "Ngày & Giờ" in script, light round names either side of a watercolour heart sticker, and
 // the couple drawn in watercolour holding up gold frames in front of their faces, their childhood photos in the frames. Retro accents: a
-// film camera's orange date in the photos' corners, a red rubber stamp, typewriter text, kraft tape on the album.
+// film camera's orange date in the photos' corners, a red rubber stamp, kraft tape on the album.
 // Approved mockup: design/t35/mockup.html.
 
 /** the red rubber stamp: "NGÀY ẤY · BÂY GIỜ" round the edge, the wedding date in the middle, unevenly inked */

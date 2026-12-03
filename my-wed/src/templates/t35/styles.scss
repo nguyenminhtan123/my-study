@@ -1,7 +1,7 @@
 // Template 35: Dâu rể hồi bé. Crumpled ivory paper, a big wine-red Playfair title, a brown bar, Great Vibes for the
-// section titles, Quicksand for the names (as the reference), Cousine typewriter for the small text, the couple as
-// children cut out as a sticker. Retro: film date stamps, a red rubber stamp, kraft tape.
-// Approved mockup: design/t35/mockup.html (tokens copied unchanged).
+// section titles, Playfair italic for the names, Lora for the small text (the owner picked this set over the mockup's
+// Quicksand and Cousine typewriter), the drawn couple holding their childhood photos up in gold frames.
+// Retro: film date stamps and a red rubber stamp in Cousine, kraft tape. First mockup: design/t35/mockup.html.
 
 .t35-root {
   --bg: #f7f3ec;
@@ -15,8 +15,10 @@
   --title: "Playfair Display", Georgia, serif;
   --serif: "Cormorant Garamond", Georgia, serif;
   --script: "Great Vibes", cursive;
-  --round: "Quicksand", system-ui, sans-serif;
-  --type: "Cousine", "Courier New", monospace;
+  --round: "Playfair Display", Georgia, serif;
+  --type: "Lora", Georgia, serif;
+  // the film date and the rubber stamp keep a typewriter face
+  --mono: "Cousine", "Courier New", monospace;
   // the kit and the waiting screen read these
   --k-bg: var(--bg);
   --k-ink: var(--brown);
@@ -87,7 +89,7 @@
   right: 14px;
   bottom: 12px;
   z-index: 3;
-  font: 700 15px/1 var(--type);
+  font: 700 15px/1 var(--mono);
   letter-spacing: 0.06em;
   color: var(--film);
   text-shadow:
@@ -103,7 +105,7 @@
   opacity: 0.82;
 
   text {
-    font-family: var(--type);
+    font-family: var(--mono);
     font-weight: 700;
     fill: currentColor;
   }
@@ -150,7 +152,7 @@
   margin: 30px 18px 0;
 
   span {
-    font: 300 30px/1.1 var(--round);
+    font: italic 400 30px/1.1 var(--round);
     color: var(--brown);
     overflow-wrap: anywhere;
   }
