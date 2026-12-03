@@ -1,0 +1,207 @@
+<!doctype html>
+<!--
+  Mẫu t35 · Dâu rể hồi bé. Follows the owner's reference card: crumpled ivory paper, a big wine-red serif title, a
+  brown line under a subtitle, "Ngày & Giờ" in script, light round names either side of a watercolour heart sticker,
+  and the couple as children cut out with a white sticker edge, standing on the bottom edge of the screen.
+  Every photo is a sticker: cut out (the childhood photo) or a rectangle (the album), white edge, soft shadow, tilted.
+  The childhood photo here is design/t35/_local/kids.webp, a review stand-in that is not committed (git-ignored);
+  the template's demo uses a generated one.
+  Render: node scripts/design/mockup.mjs design/t35/mockup.html <out.jpg>
+-->
+<html lang="vi">
+  <head>
+    <meta charset="utf-8" />
+    <link rel="stylesheet" href="../../node_modules/@fontsource/playfair-display/latin-400.css" />
+    <link rel="stylesheet" href="../../node_modules/@fontsource/playfair-display/vietnamese-400.css" />
+    <link rel="stylesheet" href="../../node_modules/@fontsource/cormorant-garamond/latin-500.css" />
+    <link rel="stylesheet" href="../../node_modules/@fontsource/cormorant-garamond/vietnamese-500.css" />
+    <link rel="stylesheet" href="../../node_modules/@fontsource/cormorant-garamond/latin-400-italic.css" />
+    <link rel="stylesheet" href="../../node_modules/@fontsource/cormorant-garamond/vietnamese-400-italic.css" />
+    <link rel="stylesheet" href="../../node_modules/@fontsource/great-vibes/latin-400.css" />
+    <link rel="stylesheet" href="../../node_modules/@fontsource/great-vibes/vietnamese-400.css" />
+    <link rel="stylesheet" href="../../node_modules/@fontsource/quicksand/latin-300.css" />
+    <link rel="stylesheet" href="../../node_modules/@fontsource/quicksand/vietnamese-300.css" />
+    <link rel="stylesheet" href="../../node_modules/@fontsource/quicksand/latin-500.css" />
+    <link rel="stylesheet" href="../../node_modules/@fontsource/quicksand/vietnamese-500.css" />
+    <style>
+      :root {
+        --bg: #f7f3ec;
+        --wine: #8e1430;
+        --brown: #5c3a26;
+        --soft: #8a6a58;
+        --line: #4a2617;
+        --title: "Playfair Display", Georgia, serif;
+        --serif: "Cormorant Garamond", Georgia, serif;
+        --script: "Great Vibes", cursive;
+        --round: "Quicksand", system-ui, sans-serif;
+      }
+      body { margin: 0; background: #ddd7cf; }
+      .board { display: flex; gap: 18px; width: max-content; padding: 18px; background: #ddd7cf; }
+      .screen {
+        position: relative; width: 390px; height: 844px; overflow: hidden; text-align: center;
+        background: var(--bg) url(art/paper.jpg) center / cover; color: var(--brown); font-family: var(--serif);
+      }
+      .label { position: absolute; left: 8px; top: 6px; z-index: 9; padding: 2px 8px; border-radius: 99px;
+        background: rgba(0, 0, 0, .55); color: #fff; font: 500 11px var(--round); }
+      .title { margin: 0; font: 400 64px/1 var(--title); color: var(--wine); letter-spacing: .01em; }
+      .sub { margin: 18px 0 0; font: 500 23px/1.2 var(--serif); color: var(--soft); }
+      .bar { width: 148px; height: 6px; margin: 16px auto 0; border-radius: 6px; background: var(--line); }
+      .script { margin: 0; font: 34px/1.1 var(--script); color: var(--brown); }
+      .light { font: 300 19px/1.45 var(--round); color: var(--brown); }
+      .caps { font: 500 10px/1 var(--round); letter-spacing: .3em; text-transform: uppercase; color: var(--soft); }
+      /* names either side of the heart; a long name takes its own room, the heart stays in the middle */
+      .names { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 12px; margin: 30px 18px 0; }
+      .names span { font: 300 30px/1.1 var(--round); color: var(--brown); }
+      .names .g { text-align: right; transform: translateY(-8px); } .names .b { text-align: left; transform: translateY(10px); }
+      .heart { width: 58px; transform: rotate(-4deg); }
+      .kids { position: absolute; left: 50%; bottom: -14px; width: 360px; transform: translateX(-47%); }
+      .divider { display: block; width: 260px; margin: 24px auto; }
+      .sticker { display: block; background: #fcfaf6; padding: 7px; box-shadow: 0 6px 14px rgba(70, 35, 25, .22); }
+      .sticker img { display: block; width: 100%; height: 100%; object-fit: cover; }
+      .dline { display: flex; align-items: center; justify-content: center; gap: 14px; margin: 14px 0 6px; }
+      .dline span { font: 500 11px var(--round); letter-spacing: .25em; text-transform: uppercase; color: var(--soft); }
+      .dline b { font: 400 62px/1 var(--title); color: var(--wine); padding: 0 16px; border-left: 1px solid #b9a294; border-right: 1px solid #b9a294; }
+      .link { display: inline-block; margin-top: 12px; padding-bottom: 2px; border-bottom: 1px solid var(--wine);
+        font: 500 12px var(--round); letter-spacing: .22em; text-transform: uppercase; color: var(--wine); }
+      .cal { display: grid; grid-template-columns: repeat(7, 34px); gap: 4px 6px; justify-content: center; margin-top: 10px; }
+      .cal i { font: 300 14px/28px var(--round); font-style: normal; color: var(--brown); }
+      .cal i.h { font-weight: 500; color: var(--wine); opacity: .7; font-size: 10px; letter-spacing: .1em; }
+      .cal i.day { position: relative; z-index: 0; isolation: isolate; color: #fff; font-weight: 500; }
+      .cal i.day::before { content: ""; position: absolute; inset: -4px -1px; z-index: -1; background: url(art/heart.webp) center / contain no-repeat; }
+      .count { display: flex; justify-content: center; gap: 22px; margin-top: 14px; }
+      .count b { display: block; font: 400 34px/1 var(--title); color: var(--wine); }
+      .count small { font: 500 9px var(--round); letter-spacing: .25em; color: var(--soft); }
+      .prog { margin: 12px auto 0; width: 260px; text-align: left; }
+      .prog div { display: flex; gap: 16px; padding: 7px 0; border-bottom: 1px dashed #c9b6aa; font: 300 16px var(--round); }
+      .prog b { width: 54px; font: 400 18px var(--title); color: var(--wine); }
+      .field { width: 290px; margin: 10px auto 0; padding: 11px 14px; text-align: left; border: 1px solid #cdbbaf; border-radius: 10px;
+        background: rgba(255, 255, 255, .55); font: 300 14px var(--round); color: #9a8478; box-sizing: border-box; }
+      .btn { width: 290px; margin: 14px auto 0; padding: 13px 0; border-radius: 99px; background: var(--wine); color: #fff;
+        font: 500 12px var(--round); letter-spacing: .25em; }
+    </style>
+  </head>
+  <body>
+    <div class="board">
+      <!-- 1 · the intro: a crumpled sheet with the heart sticker; a tap smooths it out -->
+      <section class="screen" style="background: #efe8dc url(art/paper.jpg) center / 260%">
+        <span class="label">1 · Mở đầu (giấy nhàu)</span>
+        <p class="caps" style="margin-top: 250px">Thiệp mời cưới</p>
+        <p class="title" style="font-size: 44px; margin-top: 18px">Minh Khôi</p>
+        <p class="script" style="margin: 2px 0">&amp;</p>
+        <p class="title" style="font-size: 44px">Thu Hà</p>
+        <img src="art/heart.webp" style="width: 96px; margin-top: 34px; transform: rotate(-6deg)" />
+        <p class="light" style="margin-top: 26px; font-size: 14px; letter-spacing: .2em">CHẠM ĐỂ MỞ THIỆP</p>
+      </section>
+
+      <!-- 2 · the first screen, as in the reference -->
+      <section class="screen">
+        <span class="label">2 · Màn hình đầu</span>
+        <p class="title" style="margin-top: 46px">Đám Cưới</p>
+        <p class="sub">Cùng chung vui với chúng mình</p>
+        <div class="bar"></div>
+        <p class="script" style="margin-top: 26px">Ngày &amp; Giờ</p>
+        <p class="light" style="margin: 6px 0 0">26.12.2026<br />Thứ Bảy · 17:30</p>
+        <div class="names"><span class="g">Minh Khôi</span><img class="heart" src="art/heart.webp" /><span class="b">Thu Hà</span></div>
+        <img class="kids" src="_local/kids.webp" />
+      </section>
+
+      <!-- 3 · families, names, invitation -->
+      <section class="screen">
+        <span class="label">3 · Hai họ & lời mời</span>
+        <p class="caps" style="margin-top: 60px">Trân trọng báo tin lễ thành hôn</p>
+        <div style="display: flex; justify-content: center; gap: 34px; margin-top: 22px; font: 500 16px/1.5 var(--serif)">
+          <div><p class="caps" style="margin: 0 0 6px; color: var(--wine)">Nhà trai</p>Ông Nguyễn Văn Hùng<br />Bà Trần Thị Mai</div>
+          <div><p class="caps" style="margin: 0 0 6px; color: var(--wine)">Nhà gái</p>Ông Lê Minh Đức<br />Bà Phạm Thị Hoa</div>
+        </div>
+        <img class="divider" src="art/divider.webp" />
+        <p class="title" style="font-size: 46px">Minh Khôi</p>
+        <p class="caps" style="margin-top: 8px">Chú rể</p>
+        <img src="art/heart.webp" style="width: 44px; margin: 14px 0" />
+        <p class="title" style="font-size: 46px">Thu Hà</p>
+        <p class="caps" style="margin-top: 8px">Cô dâu</p>
+        <img class="divider" src="art/divider.webp" />
+        <p class="caps">Trân trọng kính mời</p>
+        <p class="script" style="font-size: 42px; color: var(--wine); margin-top: 6px">Chị Ngọc</p>
+        <p class="light" style="font-size: 15px; margin-top: 4px">tới dự buổi tiệc chung vui<br />cùng gia đình chúng mình</p>
+      </section>
+
+      <!-- 4 · date and venue -->
+      <section class="screen">
+        <span class="label">4 · Ngày giờ & địa điểm</span>
+        <p class="script" style="margin-top: 70px">Ngày &amp; Giờ</p>
+        <p class="light" style="margin-top: 8px; font-size: 16px">Tiệc cưới lúc 17:30</p>
+        <div class="dline"><span>Thứ Bảy</span><b>26</b><span>Tháng 12</span></div>
+        <p class="light" style="font-size: 15px">Năm 2026<br /><i style="font: italic 400 15px var(--serif)">(tức ngày 7 tháng 11 năm Bính Ngọ)</i></p>
+        <img class="divider" src="art/divider.webp" />
+        <p class="script">Địa điểm</p>
+        <p class="title" style="font-size: 30px; margin-top: 12px">Nhà hàng Hoa Sen</p>
+        <p class="light" style="font-size: 15px; margin-top: 6px">Sảnh Ngọc Lan, tầng 2</p>
+        <span class="link">Chỉ đường</span>
+        <img src="art/heart.webp" style="position: absolute; right: -16px; bottom: 120px; width: 120px; transform: rotate(14deg)" />
+        <img src="art/heart.webp" style="position: absolute; left: -22px; bottom: 34px; width: 80px; transform: rotate(-12deg)" />
+      </section>
+
+      <!-- 5 · album: then and now, every photo a sticker -->
+      <section class="screen">
+        <span class="label">5 · Ngày ấy & bây giờ</span>
+        <p class="script" style="margin-top: 50px">Ngày ấy · Bây giờ</p>
+        <div style="position: relative; height: 330px; margin-top: 10px">
+          <img src="_local/kids.webp" style="position: absolute; left: 4px; top: 22px; width: 190px; transform: rotate(-5deg)" />
+          <i class="sticker" style="position: absolute; right: 18px; top: 40px; width: 170px; height: 230px; transform: rotate(4deg)"><img src="../../src/static/t13/demo/cover.webp" /></i>
+          <img src="art/heart.webp" style="position: absolute; left: 172px; top: 4px; width: 50px; transform: rotate(8deg)" />
+        </div>
+        <p class="light" style="font-size: 15px; margin: 0 40px">“Từ hai đứa trẻ chung xóm<br />tới ngày về chung một nhà”</p>
+        <div style="position: relative; height: 300px; margin-top: 18px">
+          <i class="sticker" style="position: absolute; left: 22px; top: 6px; width: 160px; height: 210px; transform: rotate(-3deg)"><img src="../../src/static/t13/demo/album1.webp" /></i>
+          <i class="sticker" style="position: absolute; right: 20px; top: 40px; width: 160px; height: 210px; transform: rotate(3deg)"><img src="../../src/static/t13/demo/album2.webp" /></i>
+        </div>
+      </section>
+
+      <!-- 6 · calendar, countdown, programme -->
+      <section class="screen">
+        <span class="label">6 · Lịch, đếm ngược, lịch trình</span>
+        <p class="script" style="margin-top: 50px">Tháng 12 · 2026</p>
+        <div class="cal">
+          <i class="h">T2</i><i class="h">T3</i><i class="h">T4</i><i class="h">T5</i><i class="h">T6</i><i class="h">T7</i><i class="h">CN</i>
+          <i></i><i>1</i><i>2</i><i>3</i><i>4</i><i>5</i><i>6</i>
+          <i>7</i><i>8</i><i>9</i><i>10</i><i>11</i><i>12</i><i>13</i>
+          <i>14</i><i>15</i><i>16</i><i>17</i><i>18</i><i>19</i><i>20</i>
+          <i>21</i><i>22</i><i>23</i><i>24</i><i>25</i><i class="day">26</i><i>27</i>
+          <i>28</i><i>29</i><i>30</i><i>31</i>
+        </div>
+        <p class="caps" style="margin-top: 22px">Còn</p>
+        <div class="count"><div><b>23</b><small>NGÀY</small></div><div><b>08</b><small>GIỜ</small></div><div><b>41</b><small>PHÚT</small></div><div><b>17</b><small>GIÂY</small></div></div>
+        <img class="divider" src="art/divider.webp" />
+        <p class="script">Lịch trình</p>
+        <div class="prog">
+          <div><b>17:00</b>Đón khách</div><div><b>17:30</b>Lễ cưới</div><div><b>18:00</b>Khai tiệc</div><div><b>19:30</b>Tiệc nhạc</div>
+        </div>
+      </section>
+
+      <!-- 7 · RSVP and gift -->
+      <section class="screen">
+        <span class="label">7 · Xác nhận & mừng cưới</span>
+        <p class="script" style="margin-top: 46px">Xác nhận tham dự</p>
+        <p class="light" style="font-size: 14px; margin: 8px 40px 0">Bạn báo giúp chúng mình trước ngày 20/12 nhé</p>
+        <div class="field">Tên của bạn</div>
+        <div class="field">Lời nhắn gửi cô dâu chú rể</div>
+        <div class="btn">GỬI XÁC NHẬN</div>
+        <img class="divider" src="art/divider.webp" />
+        <p class="script">Mừng cưới</p>
+        <img src="art/gift.webp" style="width: 150px; margin-top: 12px" />
+        <p class="light" style="font-size: 14px; margin: 6px 0 0">Gửi quà mừng tới cô dâu chú rể</p>
+        <span class="link">Xem thông tin</span>
+      </section>
+
+      <!-- 8 · thanks, the hearts arc as the footer -->
+      <section class="screen">
+        <span class="label">8 · Lời cảm ơn</span>
+        <img src="art/hearts.webp" style="width: 290px; margin-top: 80px" />
+        <p class="title" style="font-size: 52px; margin-top: 8px">Cảm ơn</p>
+        <p class="light" style="font-size: 16px; margin: 12px 40px 0">vì đã là một phần trong câu chuyện<br />của hai đứa trẻ ngày ấy</p>
+        <div class="names" style="margin-top: 24px"><span class="g" style="font-size: 26px">Minh Khôi</span><img class="heart" src="art/heart.webp" style="width: 46px" /><span class="b" style="font-size: 26px">Thu Hà</span></div>
+        <img class="kids" src="_local/kids.webp" style="width: 260px; bottom: -10px" />
+      </section>
+    </div>
+  </body>
+</html>

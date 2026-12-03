@@ -1,2 +1,5 @@
 .vercel
 __pycache__/
+
+# photos used only for review mockups (not ours to publish)
+my-wed/design/t35/_local/
