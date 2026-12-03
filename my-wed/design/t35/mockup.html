@@ -23,6 +23,9 @@
     <link rel="stylesheet" href="../../node_modules/@fontsource/quicksand/vietnamese-300.css" />
     <link rel="stylesheet" href="../../node_modules/@fontsource/quicksand/latin-500.css" />
     <link rel="stylesheet" href="../../node_modules/@fontsource/quicksand/vietnamese-500.css" />
+    <link rel="stylesheet" href="../../node_modules/@fontsource/cousine/latin-400.css" />
+    <link rel="stylesheet" href="../../node_modules/@fontsource/cousine/vietnamese-400.css" />
+    <link rel="stylesheet" href="../../node_modules/@fontsource/cousine/latin-700.css" />
     <style>
       :root {
         --bg: #f7f3ec;
@@ -34,6 +37,9 @@
         --serif: "Cormorant Garamond", Georgia, serif;
         --script: "Great Vibes", cursive;
         --round: "Quicksand", system-ui, sans-serif;
+        --type: "Cousine", "Courier New", monospace; /* typewriter, with Vietnamese */
+        --film: #ff9a3c; /* a film camera's date stamp */
+        --ink-red: #b3142e; /* the rubber stamp */
       }
       body { margin: 0; background: #ddd7cf; }
       .board { display: flex; gap: 18px; width: max-content; padding: 18px; background: #ddd7cf; }
@@ -47,8 +53,8 @@
       .sub { margin: 18px 0 0; font: 500 23px/1.2 var(--serif); color: var(--soft); }
       .bar { width: 148px; height: 6px; margin: 16px auto 0; border-radius: 6px; background: var(--line); }
       .script { margin: 0; font: 34px/1.1 var(--script); color: var(--brown); }
-      .light { font: 300 19px/1.45 var(--round); color: var(--brown); }
-      .caps { font: 500 10px/1 var(--round); letter-spacing: .3em; text-transform: uppercase; color: var(--soft); }
+      .light { font: 400 15px/1.6 var(--type); color: var(--brown); }
+      .caps { font: 400 10px/1 var(--type); letter-spacing: .25em; text-transform: uppercase; color: var(--soft); }
       /* names either side of the heart; a long name takes its own room, the heart stays in the middle */
       .names { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 12px; margin: 30px 18px 0; }
       .names span { font: 300 30px/1.1 var(--round); color: var(--brown); }
@@ -56,13 +62,13 @@
       .heart { width: 58px; transform: rotate(-4deg); }
       .kids { position: absolute; left: 50%; bottom: -14px; width: 360px; transform: translateX(-47%); }
       .divider { display: block; width: 260px; margin: 24px auto; }
-      .sticker { display: block; background: #fcfaf6; padding: 7px; box-shadow: 0 6px 14px rgba(70, 35, 25, .22); }
+      .sticker { position: relative; display: block; background: #fcfaf6; padding: 7px; box-shadow: 0 6px 14px rgba(70, 35, 25, .22); }
       .sticker img { display: block; width: 100%; height: 100%; object-fit: cover; }
       .dline { display: flex; align-items: center; justify-content: center; gap: 14px; margin: 14px 0 6px; }
       .dline span { font: 500 11px var(--round); letter-spacing: .25em; text-transform: uppercase; color: var(--soft); }
       .dline b { font: 400 62px/1 var(--title); color: var(--wine); padding: 0 16px; border-left: 1px solid #b9a294; border-right: 1px solid #b9a294; }
       .link { display: inline-block; margin-top: 12px; padding-bottom: 2px; border-bottom: 1px solid var(--wine);
-        font: 500 12px var(--round); letter-spacing: .22em; text-transform: uppercase; color: var(--wine); }
+        font: 400 12px var(--type); letter-spacing: .2em; text-transform: uppercase; color: var(--wine); }
       .cal { display: grid; grid-template-columns: repeat(7, 34px); gap: 4px 6px; justify-content: center; margin-top: 10px; }
       .cal i { font: 300 14px/28px var(--round); font-style: normal; color: var(--brown); }
       .cal i.h { font-weight: 500; color: var(--wine); opacity: .7; font-size: 10px; letter-spacing: .1em; }
@@ -72,15 +78,40 @@
       .count b { display: block; font: 400 34px/1 var(--title); color: var(--wine); }
       .count small { font: 500 9px var(--round); letter-spacing: .25em; color: var(--soft); }
       .prog { margin: 12px auto 0; width: 260px; text-align: left; }
-      .prog div { display: flex; gap: 16px; padding: 7px 0; border-bottom: 1px dashed #c9b6aa; font: 300 16px var(--round); }
+      .prog div { display: flex; gap: 16px; padding: 7px 0; border-bottom: 1px dashed #c9b6aa; font: 400 14px var(--type); }
       .prog b { width: 54px; font: 400 18px var(--title); color: var(--wine); }
+      /* retro: the film camera's orange date in a photo's corner */
+      .fdate { position: absolute; right: 14px; bottom: 12px; z-index: 3; font: 700 15px/1 var(--type); letter-spacing: .06em;
+        color: var(--film); text-shadow: 0 0 2px #ff6a00, 0 0 8px rgba(255, 110, 20, .7); white-space: nowrap; }
+      /* retro: a red rubber stamp, unevenly inked */
+      .stamp { position: absolute; z-index: 4; color: var(--ink-red); opacity: .82; filter: url(#inked); }
+      /* retro: kraft paper tape over a photo's corner */
+      .tape { position: absolute; z-index: 4; width: 84px; height: 26px; background: linear-gradient(rgba(206, 172, 124, .86), rgba(190, 152, 104, .86));
+        clip-path: polygon(0 8%, 6% 0, 12% 10%, 18% 0, 82% 0, 88% 10%, 94% 0, 100% 8%, 100% 92%, 94% 100%, 88% 90%, 82% 100%, 18% 100%, 12% 90%, 6% 100%, 0 92%);
+        box-shadow: 0 1px 2px rgba(60, 30, 10, .15); }
       .field { width: 290px; margin: 10px auto 0; padding: 11px 14px; text-align: left; border: 1px solid #cdbbaf; border-radius: 10px;
-        background: rgba(255, 255, 255, .55); font: 300 14px var(--round); color: #9a8478; box-sizing: border-box; }
+        background: rgba(255, 255, 255, .55); font: 400 13px var(--type); color: #9a8478; box-sizing: border-box; }
       .btn { width: 290px; margin: 14px auto 0; padding: 13px 0; border-radius: 99px; background: var(--wine); color: #fff;
         font: 500 12px var(--round); letter-spacing: .25em; }
     </style>
   </head>
   <body>
+<svg width="0" height="0" style="position:absolute"><defs>
+      <filter id="inked" x="-10%" y="-10%" width="120%" height="120%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="4" result="n" />
+        <feComponentTransfer in="n" result="holes"><feFuncA type="discrete" tableValues="1 1 1 0 1 1 0 1" /></feComponentTransfer>
+        <feComposite in="SourceGraphic" in2="holes" operator="in" result="spotty" />
+        <feTurbulence type="fractalNoise" baseFrequency="0.04" numOctaves="2" seed="9" result="w" />
+        <feDisplacementMap in="spotty" in2="w" scale="3" />
+      </filter>
+      <symbol id="stamp" viewBox="0 0 120 120">
+        <path id="ring" d="M60 60 m-41 0 a41 41 0 1 1 82 0 a41 41 0 1 1 -82 0" fill="none" />
+        <circle cx="60" cy="60" r="56" fill="none" stroke="currentColor" stroke-width="3.5" />
+        <circle cx="60" cy="60" r="30" fill="none" stroke="currentColor" stroke-width="1.6" />
+        <text font-family="Cousine, monospace" font-weight="700" font-size="11.5" letter-spacing="2.2" fill="currentColor"><textPath href="#ring">NGÀY ẤY · BÂY GIỜ · NGÀY ẤY · BÂY GIỜ ·</textPath></text>
+        <text x="60" y="58" text-anchor="middle" font-family="Cousine, monospace" font-weight="700" font-size="15" fill="currentColor">26·12</text>
+        <text x="60" y="74" text-anchor="middle" font-family="Cousine, monospace" font-weight="700" font-size="12" fill="currentColor">2026</text>
+      </symbol></defs></svg>
     <div class="board">
       <!-- 1 · the intro: a crumpled sheet with the heart sticker; a tap smooths it out -->
       <section class="screen" style="background: #efe8dc url(art/paper.jpg) center / 260%">
@@ -103,6 +134,8 @@
         <p class="light" style="margin: 6px 0 0">26.12.2026<br />Thứ Bảy · 17:30</p>
         <div class="names"><span class="g">Minh Khôi</span><img class="heart" src="art/heart.webp" /><span class="b">Thu Hà</span></div>
         <img class="kids" src="_local/kids.webp" />
+        <svg class="stamp" style="right: 20px; top: 218px; width: 96px; height: 96px; transform: rotate(-14deg)"><use href="#stamp" /></svg>
+        <span class="fdate" style="right: auto; left: 74px; bottom: 34px">'98 6 1</span>
       </section>
 
       <!-- 3 · families, names, invitation -->
@@ -147,13 +180,17 @@
         <p class="script" style="margin-top: 50px">Ngày ấy · Bây giờ</p>
         <div style="position: relative; height: 330px; margin-top: 10px">
           <img src="_local/kids.webp" style="position: absolute; left: 4px; top: 22px; width: 190px; transform: rotate(-5deg)" />
-          <i class="sticker" style="position: absolute; right: 18px; top: 40px; width: 170px; height: 230px; transform: rotate(4deg)"><img src="../../src/static/t13/demo/cover.webp" /></i>
+          <span class="fdate" style="left: 42px; right: auto; bottom: 104px; font-size: 13px; transform: rotate(-5deg)">'98 6 1</span>
+          <i class="sticker" style="position: absolute; right: 18px; top: 40px; width: 170px; height: 230px; transform: rotate(4deg)"><img src="../../src/static/t13/demo/cover.webp" /><span class="fdate">'26 12 26</span></i>
+          <span class="tape" style="right: 112px; top: 30px; transform: rotate(-28deg)"></span>
           <img src="art/heart.webp" style="position: absolute; left: 172px; top: 4px; width: 50px; transform: rotate(8deg)" />
         </div>
         <p class="light" style="font-size: 15px; margin: 0 40px">“Từ hai đứa trẻ chung xóm<br />tới ngày về chung một nhà”</p>
         <div style="position: relative; height: 300px; margin-top: 18px">
-          <i class="sticker" style="position: absolute; left: 22px; top: 6px; width: 160px; height: 210px; transform: rotate(-3deg)"><img src="../../src/static/t13/demo/album1.webp" /></i>
-          <i class="sticker" style="position: absolute; right: 20px; top: 40px; width: 160px; height: 210px; transform: rotate(3deg)"><img src="../../src/static/t13/demo/album2.webp" /></i>
+          <i class="sticker" style="position: absolute; left: 22px; top: 6px; width: 160px; height: 210px; transform: rotate(-3deg)"><img src="../../src/static/t13/demo/album1.webp" /><span class="fdate">'26 10 03</span></i>
+          <span class="tape" style="left: 8px; top: 0; transform: rotate(-38deg)"></span>
+          <i class="sticker" style="position: absolute; right: 20px; top: 40px; width: 160px; height: 210px; transform: rotate(3deg)"><img src="../../src/static/t13/demo/album2.webp" /><span class="fdate">'26 10 03</span></i>
+          <span class="tape" style="right: 6px; top: 32px; transform: rotate(36deg)"></span>
         </div>
       </section>
 
@@ -161,6 +198,7 @@
       <section class="screen">
         <span class="label">6 · Lịch, đếm ngược, lịch trình</span>
         <p class="script" style="margin-top: 50px">Tháng 12 · 2026</p>
+        <svg class="stamp" style="right: 10px; top: 30px; width: 84px; height: 84px; transform: rotate(12deg)"><use href="#stamp" /></svg>
         <div class="cal">
           <i class="h">T2</i><i class="h">T3</i><i class="h">T4</i><i class="h">T5</i><i class="h">T6</i><i class="h">T7</i><i class="h">CN</i>
           <i></i><i>1</i><i>2</i><i>3</i><i>4</i><i>5</i><i>6</i>
