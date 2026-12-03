@@ -97,7 +97,7 @@ const Frames = ({ kids, className = "" }: { kids: PhotoSlot[]; className?: strin
     {kids.map((p, i) => (
       <div
         key={p.key}
-        className="t35-hole"
+        className="t35-hole t35-dev"
         style={{
           left: `${HOLES[i].left}%`,
           top: `${HOLES[i].top}%`,
@@ -248,10 +248,10 @@ const Template35 = ({ data }: { data: WeddingData }) => {
         </Reveal>
         <div className="t35-then">
           <Reveal variant="left" className="t35-then-g">
-            <Print photo={kids[0]} date={filmThen} tilt={-6} tape="l" />
+            <Print photo={kids[0]} date={filmThen} tilt={-6} tape="l" className="t35-dev" />
           </Reveal>
           <Reveal variant="right" className="t35-then-b">
-            <Print photo={kids[1]} date={filmThen} tilt={5} tape="r" />
+            <Print photo={kids[1]} date={filmThen} tilt={5} tape="r" className="t35-dev" />
           </Reveal>
           <img className="t35-then-heart" src={heart} alt="" />
           <Reveal variant="up" className="t35-then-now">
@@ -333,7 +333,7 @@ const Template35 = ({ data }: { data: WeddingData }) => {
           </div>
         </Reveal>
         <Reveal variant="up" className="t35-end">
-          <Print photo={photos.thanks ?? photos.destiny} date={filmThen} tilt={-3} tape="r" className="t35-instax" />
+          <Print photo={photos.thanks ?? photos.destiny} date={filmThen} tilt={-3} tape="r" className="t35-instax t35-dev t35-dev-slow" />
         </Reveal>
       </footer>
     </Page>
