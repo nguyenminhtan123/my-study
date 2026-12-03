@@ -6,6 +6,8 @@
 # opened cover. intro: how long the opening plays before the scrolling starts (default 7000); the video starts 1.5 s
 # before that, on the finished cover. holds: a longer stop on some sections, e.g. '{".t32-when": 3800}' to watch
 # Mẫu 3's bouquet turn into the heart of roses round the date.
+# HIDE_GIFT=".k-gift": hide only the gift box, not its whole section (Mẫu 11 has its "Thank you" in there).
+# SECTIONS="<selector>": the stops, for a template whose sections are not .tNN-sec (e.g. Mẫu 11: ".t13-root > section").
 set -euo pipefail
 id=$1; name=$2; out=$3; bg=${4:-}; intro=${5:-7000}; holds=${6:-"{}"}
 start=$(python3 -c "print(max(0, $intro / 1000 - 1.5))")
@@ -17,10 +19,11 @@ tmp=$(mktemp -d)
 
 # 1. record the card at an iPhone's full screen, section by section, frame by frame on a virtual clock (smooth on
 #    any machine); hide what TikTok removes as personal data (bank account and QR in the gift box, the street address)
-echo "{\"intro\":$intro,\"sections\":\".$id-sec, .$id-thanks, .$id-foot, footer\",\"hold\":1000,\"glide\":1100,\"end\":1500,\"holds\":$holds}" > "$tmp/plan.json"
+sections=${SECTIONS:-".$id-sec, .$id-thanks, .$id-foot, footer"}
+echo "{\"intro\":$intro,\"sections\":\"$sections\",\"hold\":1000,\"glide\":1100,\"end\":1500,\"holds\":$holds}" > "$tmp/plan.json"
 # the page thinks it is a date before every demo wedding, so the countdowns run (demo dates are in late 2026)
 TIKTOK_NOW=${TIKTOK_NOW:-2026-09-18T09:00:00+07:00} TIKTOK_HIDE_ADDRESS=1 \
-TIKTOK_CSS='section:has(.k-gift),.k-gift,[class*="-address"]{display:none!important}' \
+TIKTOK_CSS="${HIDE_GIFT:-section:has(.k-gift)},.k-gift,[class*=\"-addr\"]{display:none!important}" \
   TIKTOK_VIEW=393x852 TIKTOK_DPR=2 node scripts/design/tiktok-frames.mjs "$id" "$tmp/rec.mp4" "$tmp/plan.json"
 
 # 2. background: the given scene, or the opened cover itself

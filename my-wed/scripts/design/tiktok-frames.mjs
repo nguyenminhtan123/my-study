@@ -40,12 +40,13 @@ await page.goto(`${APP}/template/${id}`);
 await page.addStyleTag({ content: HIDE_CHROME });
 if (process.env.TIKTOK_CSS) await page.addStyleTag({ content: process.env.TIKTOK_CSS });
 // TIKTOK_HIDE_ADDRESS=1: hide every line that reads like a street address (TikTok removes videos showing one), whatever
-// class the template gives it: the innermost element with a number and a word such as Đường, Phường, Quận
+// class the template gives it: the innermost element with a number and a word such as Đường, Phường, Quận, a city's
+// name, or that starts with "Số 1"
 if (process.env.TIKTOK_HIDE_ADDRESS)
   await page.evaluate(() => {
     const addr = (el) => {
       const t = el.textContent || "";
-      return t.length < 160 && /\d/.test(t) && /(Đường|Phường|Quận|Huyện|Phố|Xã|Ấp|Thôn|P\.\s?\d|Q\.\s?\d)/.test(t);
+      return t.length < 160 && /\d/.test(t) && /(Đường|Phường|Quận|Huyện|Phố|Xã|Ấp|Thôn|P\.\s?\d|Q\.\s?\d|^\s*Số\s*\d|Hà Nội|Hồ Chí Minh|TP\.|Thành phố|Tỉnh|Đà Nẵng|Đà Lạt|Huế|Cần Thơ|Hải Phòng|Nha Trang|Vũng Tàu|Lâm Đồng)/.test(t);
     };
     // the innermost element holding the address, not the card around it
     const hide = () =>
