@@ -1,142 +1,110 @@
-"""Mẫu 22 paper-cut light box, from the owner's Gemini set (a master picture and its layers on green): key each layer,
-paint out Gemini's sparkle, give the couple and the tower the master's plum paper colour (they came out green-tinted).
-python -I build.py <in dir> <out dir>"""
+"""Mẫu 22 paper-cut light box, 8 sheets from the owner's Gemini set: every sheet covers the whole box (only its own
+opening cut out), so tilting never shows a gap. This keys each sheet (green screen), paints out Gemini's sparkle,
+places the tower (made landscape) and lowers the hills (made too high) to where the master picture has them, matches
+each sheet's colours to the master (one colour fit + a smooth light gradient, flat like paper), cuts everything to the
+box, and lets the sky carry on 15% past it.
+python -I build.py <in dir: 1-frame.png … 8-sky.png, master.png> <out dir>"""
 import sys
+
 import cv2
 import numpy as np
 from PIL import Image
 
 src, out = sys.argv[1:3]
+W, H = 768, 1376
+SHEETS = ["1-frame", "2-ring-a", "3-ring-b", "4-couple", "5-city", "6-eiffel", "7-hills", "8-sky"]  # front to back
 
 
-def sparkle(a):
+def load(name):
+    a = np.asarray(Image.open(f"{src}/{name}.png").convert("RGB")).copy()
     h, w = a.shape[:2]
-    y0, x0 = int(h * 0.85), int(w * 0.75)
-    reg = a[y0:, x0:].astype(float)
-    sub = (reg.max(axis=2) - reg.min(axis=2) < 60) & (reg.mean(axis=2) > 150)
-    m = np.zeros((h, w), np.uint8)
-    m[y0:, x0:] = sub.astype(np.uint8) * 255
-    m = cv2.dilate(m, np.ones((11, 11), np.uint8))
+    m = np.zeros((h, w), np.uint8)  # Gemini's sparkle: always at the same place near the bottom-right corner
+    cv2.circle(m, (round(w * 0.844), round(h * 0.912)), round(min(w, h) * 0.04), 255, -1)
     return cv2.inpaint(a, m, 9, cv2.INPAINT_TELEA)
 
 
-def layer(name, recolor=None, hue=False, solid_below=None):
-    a = sparkle(np.asarray(Image.open(f"{src}/{name}.png").convert("RGB")).copy()).astype(float)
+def key(a, solid=False):
+    a = a.astype(float)
     r, g, b = a[..., 0], a[..., 1], a[..., 2]
     alpha = np.clip(1 - ((g - np.maximum(r, b)) - 40) / 90, 0, 1)
-    if hue:  # pale greens (a ghost ring) go too
-        gi = (g - np.maximum(r, b)) / (g + 40)
-        alpha = np.minimum(alpha, np.clip((0.06 - gi) / 0.04, 0, 1))
-        # and only the hills themselves: the biggest piece (the faint ring round them goes)
-        n_, lab, st, _ = cv2.connectedComponentsWithStats((alpha > 0.5).astype(np.uint8))
-        alpha *= cv2.dilate((lab == 1 + int(np.argmax(st[1:, cv2.CC_STAT_AREA]))).astype(np.uint8), np.ones((5, 5), np.uint8))
-    if solid_below:  # the dark ground at the foot of the opening came out as a green wash: it is paper
-        rows = np.arange(a.shape[0])[:, None]
-        alpha = np.where((rows > solid_below) & (a.max(axis=2) < 170), 1, alpha)
-    a[..., 1] = np.minimum(g, np.maximum(r, b) + 8)
-    if recolor is not None:  # a solid silhouette: its paper texture must not read as see-through
+    if solid:  # a silhouette: its paper texture must not read as see-through
         alpha = np.clip((alpha - 0.15) / 0.5, 0, 1)
-    if recolor is not None:  # flat paper: the target colour, keeping a little of the paper's own texture
-        lum = a.mean(axis=2, keepdims=True)
-        a = np.array(recolor, float) * (0.85 + 0.3 * (lum / max(lum.mean(), 1) - 1))
-    alpha = cv2.GaussianBlur(alpha, (0, 0), 0.6)
-    Image.fromarray(np.dstack([np.clip(a, 0, 255), alpha * 255]).astype(np.uint8), "RGBA").save(f"{out}/{name}.webp", quality=90, method=6)
-    print(name)
+    alpha *= np.clip(1 - ((g - np.maximum(r, b)) / (g + 40) - 0.08) / 0.06, 0, 1)  # nothing greenish is paper here
+    a[..., 1] = np.minimum(g, np.maximum(r, b) + 8)
+    # edges: the paper's own colour just inside them, not the green screen's spill
+    edge = ((alpha > 0.02) & (alpha < 0.97)).astype(np.uint8) * 255
+    a = cv2.inpaint(a.astype(np.uint8), cv2.dilate(edge, np.ones((3, 3), np.uint8)), 3, cv2.INPAINT_TELEA).astype(float)
+    return np.dstack([a, cv2.GaussianBlur(alpha, (0, 0), 0.6) * 255])
 
 
-layer("1-frame", solid_below=1000)
-layer("2-rings")
-layer("3-couple", recolor=(58, 34, 48))
-layer("4-eiffel", recolor=(74, 46, 84))
-layer("5-city")
-layer("6-hills", hue=True)
-Image.fromarray(sparkle(np.asarray(Image.open(f"{src}/7-sky.png").convert("RGB")).copy())).save(f"{out}/7-sky.webp", quality=90, method=6)
-Image.fromarray(sparkle(np.asarray(Image.open(f"{src}/master.png").convert("RGB")).copy())).save(f"{out}/master.webp", quality=88, method=6)
+layers = {}
+for n in ["1-frame", "2-ring-a", "3-ring-b", "5-city"]:
+    layers[n] = key(load(n))
+layers["4-couple"] = key(load("4-couple"), solid=True)
+# the couple came out bigger than in the master: shrink them (not the ground strip) standing where they stood
+cp = layers["4-couple"]
+GROUND_Y = 1032  # the top of the ground strip in the picture
+fig = cp[:GROUND_Y].copy()
+cols = np.where((fig[..., 3] > 200).any(axis=0))[0]
+cx = (cols[0] + cols[-1]) / 2
+k = 0.72
+small = cv2.resize(fig, (round(W * k), round(GROUND_Y * k)), interpolation=cv2.INTER_AREA)
+top = np.zeros((GROUND_Y, W, 4))
+ox, oy = round(cx - cx * k), GROUND_Y - small.shape[0]
+top[oy:, ox : ox + small.shape[1]] = small[:, : W - ox]
+cp[:GROUND_Y] = top
+layers["8-sky"] = np.dstack([load("8-sky").astype(float), np.full((H, W), 255.0)])
 
-# colours taken from the master, kept clean like flat paper: each layer gets one colour fit to the master where it is
-# the front-most thing, plus a very smooth light gradient (a quadratic in x and y: brighter towards the lamp), never
-# colours copied from the master's pixels (those carry other layers' glow and shadows and smudge the paper)
-ORDER = ["1-frame", "2-rings", "3-couple", "5-city", "4-eiffel", "6-hills"]  # front to back; the sky keeps its own colours
-# (it is already the master's sky, and a fit seen only through the opening runs wild below the hills)
-M = np.asarray(Image.open(f"{out}/master.webp").convert("RGB")).astype(float)
-hh, ww = M.shape[:2]
-yy, xx = np.mgrid[:hh, :ww]
-X0, Y0 = xx / ww - 0.5, yy / hh - 0.5
+# the tower came out landscape: scale it so its tip and first platform sit where the master has them, centred
+t = key(load("6-eiffel"), solid=True)
+s = (760 - 340) / (515 - 18)
+t = cv2.resize(t, (round(t.shape[1] * s), round(t.shape[0] * s)), interpolation=cv2.INTER_AREA)
+x0, y0 = round(384 - 688 * s), round(340 - 18 * s)
+img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+img.paste(Image.fromarray(np.clip(t, 0, 255).astype(np.uint8), "RGBA"), (x0, y0))
+canvas = np.asarray(img).astype(float).copy()
+canvas[round(y0 + 650 * s) :] = 0  # Gemini's straight pillars under the arch go: the town hides the tower's foot
+layers["6-eiffel"] = canvas
+
+# the hills came out too high (they would hide the moon): lowered so their highest ridge is where the master's is
+hl = key(load("7-hills"))
+top = np.where((hl[..., 3] > 200).any(axis=1))[0][0]
+dy = 590 - top
+low = np.zeros_like(hl)
+low[dy:] = hl[: H - dy]
+layers["7-hills"] = low
+
+# colours from the master, kept flat like paper: per sheet one colour fit where it is the front-most thing in the
+# master, plus a smooth quadratic light gradient (brighter towards the lamp); the sky keeps its own colours
+M = np.asarray(Image.open(f"{src}/master.png").convert("RGB")).astype(float)
+yy, xx = np.mgrid[:H, :W]
+X0, Y0 = xx / W - 0.5, yy / H - 0.5
 POLY = np.stack([np.ones_like(X0), X0, Y0, X0 * X0, X0 * Y0, Y0 * Y0], axis=-1)
-
-cover = np.zeros(M.shape[:2])
-for n in ORDER:
-    im = np.asarray(Image.open(f"{out}/{n}.webp").convert("RGBA")).astype(float)
-    rgb, al = im[..., :3], im[..., 3] / 255
-    if n != "7-sky":  # edges: the colour of the paper just inside them, not the green screen's spill
-        edge = ((al > 0.02) & (al < 0.97)).astype(np.uint8) * 255
-        rgb = cv2.inpaint(rgb.astype(np.uint8), cv2.dilate(edge, np.ones((3, 3), np.uint8)), 3, cv2.INPAINT_TELEA).astype(float)
-    vis = al * (1 - cover)
-    sel = cv2.erode((vis > 0.9).astype(np.uint8), np.ones((7, 7), np.uint8)) > 0  # away from edges and their halos
-    if n == "7-sky":  # only the sky seen through the opening (in the frame's leaf gaps the master is dark paper)
-        sel &= ((xx - ww * 0.5) / (ww * 0.3)) ** 2 + ((yy - hh * 0.45) / (hh * 0.3)) ** 2 < 1
-    X = np.c_[rgb[sel], np.ones(sel.sum())]
-    A, *_ = np.linalg.lstsq(X, M[sel], rcond=None)
-    fit = (np.c_[rgb.reshape(-1, 3), np.ones(hh * ww)] @ A).reshape(rgb.shape)
-    # the light across the layer: a smooth quadratic fitted to what is left
-    terms = POLY[..., [0, 2, 5]] if n == "7-sky" else POLY  # the sky: top-to-bottom only (no glare at its sides)
-    B, *_ = np.linalg.lstsq(terms[sel], (M - fit)[sel], rcond=None)
-    fit = np.clip(fit + terms @ B, 0, 255)
-    Image.fromarray(np.dstack([fit, al * 255]).astype(np.uint8), "RGBA").save(f"{out}/{n}.webp", quality=90, method=6)
+cover = np.zeros((H, W))
+SILHOUETTE = np.array([50, 31, 43], float)  # the master's couple and tower: dark plum paper
+for n in SHEETS[:-1]:
+    rgb, al = layers[n][..., :3], layers[n][..., 3] / 255
+    sel = cv2.erode(((al * (1 - cover)) > 0.9).astype(np.uint8), np.ones((7, 7), np.uint8)) > 0
+    if n in ("4-couple", "6-eiffel"):  # drawn in another pose than the master: one flat colour, its own texture
+        lum = rgb.mean(axis=2, keepdims=True)
+        layers[n][..., :3] = SILHOUETTE * (0.9 + 0.2 * (lum / max(lum[al > 0.5].mean(), 1) - 1))
+    elif sel.sum() < 15000:  # only a thin rim shows: shift its colour to the master's there, nothing more
+        layers[n][..., :3] = np.clip(rgb + (M[sel].mean(axis=0) - rgb[sel].mean(axis=0)), 0, 255)
+    else:
+        A, *_ = np.linalg.lstsq(np.c_[rgb[sel], np.ones(sel.sum())], M[sel], rcond=None)
+        fit = (np.c_[rgb.reshape(-1, 3), np.ones(H * W)] @ A).reshape(rgb.shape)
+        B, *_ = np.linalg.lstsq(POLY[sel], (M - fit)[sel], rcond=None)
+        layers[n][..., :3] = np.clip(fit + POLY @ B, 0, 255)
     cover = 1 - (1 - cover) * (1 - al)
     print("matched", n, int(sel.sum()))
 
-# paper does not stop short: the hills and the town carry on sideways to the box's walls (under the frame), so tilting
-# never shows a cut edge; a row is carried on only where the paper already reaches the side it is cut at
-def carry_on(name, left_at, right_at):
-    im = np.asarray(Image.open(f"{out}/{name}.webp").convert("RGBA")).copy()
-    al = im[..., 3]
-    for y in range(im.shape[0]):
-        xs = np.where(al[y] > 200)[0]
-        if not len(xs):
-            continue
-        if xs[0] <= left_at:
-            im[y, : xs[0] + 1] = im[y, min(xs[0] + 2, im.shape[1] - 1)]
-        if xs[-1] >= right_at:
-            im[y, xs[-1]:] = im[y, max(xs[-1] - 2, 0)]
-    Image.fromarray(im, "RGBA").save(f"{out}/{name}.webp", quality=90, method=6)
-
-
-carry_on("6-hills", 140, 628)
-carry_on("5-city", 70, 700)
-
-# the ring of leaves is several sheets of paper in one picture: split it by tone into separate sheets, outermost
-# (darkest, nearest) first; each sheet also reaches out under the ones in front of it, in its own colour
-im = np.asarray(Image.open(f"{out}/2-rings.webp").convert("RGBA")).astype(float)
-rgb, al = im[..., :3], im[..., 3] / 255
-on = al > 0.5
-L = rgb.mean(axis=2)
-K = 3
-_, lab, cent = cv2.kmeans(L[on].astype(np.float32).reshape(-1, 1), K, None, (cv2.TERM_CRITERIA_EPS + cv2.TERM_CRITERIA_MAX_ITER, 50, 0.5), 5, cv2.KMEANS_PP_CENTERS)
-order = np.argsort(cent.ravel())  # darkest first: the outermost sheet
-band = np.full(L.shape, -1, int)
-band[on] = np.argsort(order)[lab.ravel()]
-band = cv2.medianBlur(np.where(band < 0, 255, band).astype(np.uint8), 5).astype(int)
-band[~on] = -1
-band[band == 255] = -1
-for i in range(K):
-    mine = band == i
-    col = np.median(rgb[mine], axis=0)
-    reach = (band >= 0) & (band <= i)  # this sheet and everything in front of it
-    out_rgb = np.where(mine[..., None], rgb, col)
-    a2 = np.where(reach, np.maximum(al, 0.0), 0)
-    a2 = cv2.GaussianBlur(a2, (0, 0), 0.6)
-    Image.fromarray(np.dstack([out_rgb, a2 * 255]).astype(np.uint8), "RGBA").save(f"{out}/2-rings-{i + 1}.webp", quality=90, method=6)
-    print("ring sheet", i + 1, int(mine.sum()))
-
-
-# every layer cut to the box's inside (the front frame's outer edge), so nothing outside the box ever shows
+# cut to the box (the front frame's outer edge) and save; the sky reaches 15% past the box on every side
 BOX = (24, 120, 747, 1240)
-for n in ["1-frame", "2-rings-1", "2-rings-2", "2-rings-3", "3-couple", "4-eiffel", "5-city", "6-hills", "7-sky"]:
-    Image.open(f"{out}/{n}.webp").crop(BOX).save(f"{out}/{n}.webp", quality=90, method=6)
-
-# the sky reaches 15% past the box on every side (its edges carried on), so tilting never shows its edge and the moon
-# stays where the master has it; the page draws it 1.3x with the box's part in the middle
-sky = np.asarray(Image.open(f"{out}/7-sky.webp").convert("RGB"))
-ph, pw = round(sky.shape[0] * 0.15), round(sky.shape[1] * 0.15)
-Image.fromarray(cv2.copyMakeBorder(sky, ph, ph, pw, pw, cv2.BORDER_REPLICATE)).save(f"{out}/7-sky.webp", quality=90, method=6)
+for n in SHEETS:
+    im = layers[n][BOX[1] : BOX[3], BOX[0] : BOX[2]].astype(np.uint8)
+    if n == "8-sky":
+        ph, pw = round(im.shape[0] * 0.15), round(im.shape[1] * 0.15)
+        im = cv2.copyMakeBorder(im, ph, ph, pw, pw, cv2.BORDER_REPLICATE)
+    Image.fromarray(im, "RGBA").save(f"{out}/{n}.webp", quality=90, method=6)
+Image.fromarray(load("master")).save(f"{out}/master.webp", quality=88, method=6)
+print("ok")
