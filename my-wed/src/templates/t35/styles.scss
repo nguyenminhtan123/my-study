@@ -311,9 +311,17 @@
     object-fit: cover;
   }
 }
-.t35-frames-end {
-  width: min(290px, 76vw);
-  margin-top: 30px;
+// the last photo: the two of them as children, printed like an instant film with its wide bottom edge
+.t35-end {
+  width: min(250px, 66vw);
+  margin: 46px auto 0;
+}
+.t35-instax {
+  padding: 10px 10px 46px;
+
+  .t35-fdate {
+    bottom: 54px;
+  }
 }
 
 // ---------- families, invitation ----------
@@ -660,7 +668,7 @@
 
 // ---------- thanks ----------
 .t35-thanks {
-  padding-bottom: 0;
+  padding-bottom: 56px;
   overflow: hidden;
 
   .t35-hearts {

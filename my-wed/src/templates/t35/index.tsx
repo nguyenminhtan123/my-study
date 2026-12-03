@@ -332,7 +332,9 @@ const Template35 = ({ data }: { data: WeddingData }) => {
             <span>{data.bride}</span>
           </div>
         </Reveal>
-        <Frames kids={kids} className="t35-frames-end" />
+        <Reveal variant="up" className="t35-end">
+          <Print photo={photos.thanks ?? photos.destiny} date={filmThen} tilt={-3} tape="r" className="t35-instax" />
+        </Reveal>
       </footer>
     </Page>
   );

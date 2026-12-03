@@ -5,11 +5,13 @@ import album4 from "@/static/t13/demo/album4.webp";
 import now from "@/static/t13/demo/cover.webp";
 import groomKid from "@/static/t35/demo/groom-kid.webp";
 import brideKid from "@/static/t35/demo/bride-kid.webp";
+import together from "@/static/t35/demo/together.webp";
 import { PhotoSlot, WeddingData } from "@/core/types";
 import { sharedDemo as base } from "@/templates/t28/demo-data";
 
 // "groom" and "bride" are their childhood photos (the owner's generated 90s film portraits), shown in the gold frames
-// the drawn couple hold up in front of their faces; "destiny" is the couple now; the album is t13's beach set.
+// the drawn couple hold up in front of their faces; "destiny" is the couple now; "thanks" is the two of them as
+// children, the last photo of the card; the album is t13's beach set.
 export const demoData: WeddingData = {
   ...base,
   groom: "Minh Khôi",
@@ -21,6 +23,7 @@ export const demoData: WeddingData = {
     groom: { key: "groom", label: "Ảnh chú rể hồi bé", ratio: "1/1", src: groomKid },
     bride: { key: "bride", label: "Ảnh cô dâu hồi bé", ratio: "1/1", src: brideKid },
     destiny: { key: "destiny", label: "Ảnh bây giờ", ratio: "3/4", src: now },
+    thanks: { key: "thanks", label: "Ảnh cuối thiệp: hai đứa hồi bé", ratio: "3/4", src: together },
   } as Record<string, PhotoSlot>,
   album: [
     { key: "album1", label: "Ảnh album 1", ratio: "3/4", src: album1 },
