@@ -87,8 +87,8 @@ const Print = ({
 
 // the two windows in frames.webp (percent of the picture), a hair larger so no paper shows round the photos
 const HOLES = [
-  { left: 13.8, top: 5.4, width: 19.4, height: 28.6 },
-  { left: 52.6, top: 11.7, width: 19.1, height: 25.1 },
+  { left: 16.74, top: 5.4, width: 23.53, height: 28.6 },
+  { left: 63.8, top: 11.7, width: 23.17, height: 25.1 },
 ];
 
 /** the drawn groom and bride holding up gold frames, their childhood photos inside */
@@ -97,7 +97,7 @@ const Frames = ({ kids, className = "" }: { kids: PhotoSlot[]; className?: strin
     {kids.map((p, i) => (
       <div
         key={p.key}
-        className="t35-hole t35-dev"
+        className="t35-hole"
         style={{
           left: `${HOLES[i].left}%`,
           top: `${HOLES[i].top}%`,
@@ -248,10 +248,10 @@ const Template35 = ({ data }: { data: WeddingData }) => {
         </Reveal>
         <div className="t35-then">
           <Reveal variant="left" className="t35-then-g">
-            <Print photo={kids[0]} date={filmThen} tilt={-6} tape="l" className="t35-dev" />
+            <Print photo={kids[0]} date={filmThen} tilt={-6} tape="l" />
           </Reveal>
           <Reveal variant="right" className="t35-then-b">
-            <Print photo={kids[1]} date={filmThen} tilt={5} tape="r" className="t35-dev" />
+            <Print photo={kids[1]} date={filmThen} tilt={5} tape="r" />
           </Reveal>
           <img className="t35-then-heart" src={heart} alt="" />
           <Reveal variant="up" className="t35-then-now">
@@ -333,7 +333,7 @@ const Template35 = ({ data }: { data: WeddingData }) => {
           </div>
         </Reveal>
         <Reveal variant="up" className="t35-end">
-          <Print photo={photos.thanks ?? photos.destiny} date={filmThen} tilt={-3} tape="r" className="t35-instax t35-dev t35-dev-slow" />
+          <Print photo={photos.thanks ?? photos.destiny} date={filmThen} tilt={-3} tape="r" className="t35-instax" />
         </Reveal>
       </footer>
     </Page>

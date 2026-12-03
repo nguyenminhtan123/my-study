@@ -286,8 +286,8 @@
 }
 .t35-frames {
   position: relative;
-  width: min(372px, 96vw);
-  aspect-ratio: 900 / 669;
+  width: min(318px, 82vw);
+  aspect-ratio: 742 / 669;
   margin: 34px auto 0;
 
   .t35-frames-art {
@@ -686,94 +686,27 @@
 }
 
 // ---------- motion ----------
-// the drawn couple rise into the cover once the paper is smoothed out, then sway a little, as if holding the frames up
+// the drawn couple rise into the cover once the paper is smoothed out
 .t35-cover .t35-frames {
   opacity: 0;
-  transform-origin: 50% 100%;
 }
 .t35-open .t35-cover .t35-frames {
-  animation:
-    t35-rise 1.3s cubic-bezier(0.22, 0.8, 0.3, 1) 1.3s both,
-    t35-sway 6s ease-in-out 2.6s infinite;
+  animation: t35-rise 1.2s cubic-bezier(0.22, 0.8, 0.3, 1) 1.3s both;
 }
 @keyframes t35-rise {
   from {
     opacity: 0;
-    transform: translateY(90px);
+    transform: translateY(60px);
   }
   to {
     opacity: 1;
     transform: none;
   }
 }
-@keyframes t35-sway {
-  0%,
-  100% {
-    opacity: 1;
-    transform: rotate(0);
-  }
-  30% {
-    opacity: 1;
-    transform: rotate(-0.8deg) translateY(-3px);
-  }
-  70% {
-    opacity: 1;
-    transform: rotate(0.6deg) translateY(-1px);
-  }
-}
-
-// a childhood photo develops like an instant film: milky and pale first, the picture coming through
-.t35-dev img {
-  filter: contrast(0.25) brightness(1.6) saturate(0) blur(3px);
-}
-.t35-dev .t35-fdate {
-  opacity: 0;
-}
-.t35-open .t35-cover .t35-dev img {
-  animation: t35-develop 2.6s ease-out 2.4s both;
-}
-.k-in .t35-dev {
-  img {
-    animation: t35-develop 2.4s ease-out 0.5s both;
-  }
-  .t35-fdate {
-    animation: t35-fade 0.6s ease 2.6s both;
-  }
-}
-.k-in .t35-dev-slow {
-  img {
-    animation-duration: 3.6s;
-    animation-delay: 0.8s;
-  }
-  .t35-fdate {
-    animation-delay: 4.2s;
-  }
-}
-@keyframes t35-develop {
-  0% {
-    filter: contrast(0.25) brightness(1.6) saturate(0) blur(3px);
-  }
-  55% {
-    filter: contrast(0.7) brightness(1.2) saturate(0.4) sepia(0.35) blur(0.8px);
-  }
-  100% {
-    filter: none;
-  }
-}
-@keyframes t35-fade {
-  to {
-    opacity: 1;
-  }
-}
 
 @media (prefers-reduced-motion: reduce) {
-  .t35-cover .t35-frames,
-  .t35-dev .t35-fdate {
+  .t35-cover .t35-frames {
     opacity: 1 !important;
-    animation: none !important;
-  }
-  .t35-dev img {
-    filter: none !important;
     animation: none !important;
   }
 }
