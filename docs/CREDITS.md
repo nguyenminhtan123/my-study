@@ -203,3 +203,8 @@ Không có tranh vẽ: hoạ tiết duy nhất là ô vòm khoét giấy và ch�
 `t31/aisle.webp` (Mẫu 4), `t19/table.webp` (Mẫu 9), `t22/toast.webp` (Mẫu 10), `t30/hero.webp` (Mẫu 21): phóng to 4 lần bằng Real-ESRGAN x4plus (giấy phép BSD-3-Clause, chạy ONNX trên máy) rồi thu về khoảng 1800 px, để không vỡ khi phủ toàn màn hình điện thoại. Nội dung và nguồn ảnh giữ như ghi ở trên.
 
 `t19-reception.webp` (Mẫu 9, nền màn mở đầu và cuối thiệp): tiệc cưới tối dưới tán lá và đèn dây, **chủ repo tự tạo bằng Google Gemini** (khổ 9:16), phóng to 4 lần bằng Real-ESRGAN.
+
+## Mẫu 23 · Ngày ấy (t35)
+
+Tranh (`my-wed/src/static/t35/`, bản gốc ở `my-wed/design/t35/art/`): trái tim, đường chia, hộp quà, chùm tim và nền giấy nhàu do chủ repo tạo bằng Gemini; viền trắng sticker của trái tim và việc tách nền làm bằng code. Dấu mộc đỏ, băng keo kraft và dấu ngày máy phim vẽ bằng CSS/SVG. Ảnh hồi bé ở trang bìa là ảnh tạm: ảnh bãi biển của Mẫu 11 (`my-wed/src/static/t13/demo/cover.webp`) tách nền bằng `scripts/design/sticker.py`, sẽ thay bằng ảnh dâu rể hồi bé chủ repo tạo bằng Gemini. Album và ảnh "bây giờ" dùng lại bộ ảnh của Mẫu 11. Ảnh hai bé trong thiệp mẫu chủ repo gửi chỉ dùng để duyệt mockup, không đưa vào repo (`design/t35/_local/` bị bỏ qua).
+

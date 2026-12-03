@@ -1,0 +1,659 @@
+// Template 35: Dâu rể hồi bé. Crumpled ivory paper, a big wine-red Playfair title, a brown bar, Great Vibes for the
+// section titles, Quicksand for the names (as the reference), Cousine typewriter for the small text, the couple as
+// children cut out as a sticker. Retro: film date stamps, a red rubber stamp, kraft tape.
+// Approved mockup: design/t35/mockup.html (tokens copied unchanged).
+
+.t35-root {
+  --bg: #f7f3ec;
+  --wine: #8e1430;
+  --brown: #5c3a26;
+  --soft: #8a6a58;
+  --line: #4a2617;
+  --rule: #c9b6aa;
+  --film: #ff9a3c;
+  --ink-red: #b3142e;
+  --title: "Playfair Display", Georgia, serif;
+  --serif: "Cormorant Garamond", Georgia, serif;
+  --script: "Great Vibes", cursive;
+  --round: "Quicksand", system-ui, sans-serif;
+  --type: "Cousine", "Courier New", monospace;
+  // the kit and the waiting screen read these
+  --k-bg: var(--bg);
+  --k-ink: var(--brown);
+  --k-muted: var(--soft);
+  --k-accent: var(--wine);
+  --k-line: var(--rule);
+  --k-card: transparent;
+  --k-display: var(--title);
+  --k-script: var(--script);
+  --k-body: var(--type);
+  padding: 0;
+  background-color: var(--bg);
+  background-size: 100% auto;
+  background-repeat: repeat-y;
+  color: var(--brown);
+  font-family: var(--type);
+  font-size: 15px;
+  line-height: 1.6;
+  text-align: center;
+  overflow-x: hidden;
+
+  :where(h1, h2, h3, p) {
+    margin: 0;
+    font-weight: 400;
+  }
+  img {
+    display: block;
+    max-width: none;
+  }
+}
+
+.t35-defs {
+  position: absolute;
+}
+
+// ---------- shared ----------
+.t35-title {
+  font: 400 64px/1 var(--title);
+  color: var(--wine);
+  letter-spacing: 0.01em;
+}
+.t35-script {
+  font: 400 34px/1.15 var(--script);
+  color: var(--brown);
+}
+.t35-type {
+  font: 400 15px/1.6 var(--type);
+  color: var(--brown);
+}
+.t35-caps {
+  font: 400 10px/1.4 var(--type);
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  color: var(--soft);
+}
+.t35-divider {
+  width: 260px;
+  margin: 26px auto;
+}
+.t35-sec {
+  position: relative;
+  padding: 44px 22px 20px;
+}
+
+// the film camera's orange date, in a photo's corner
+.t35-fdate {
+  position: absolute;
+  right: 14px;
+  bottom: 12px;
+  z-index: 3;
+  font: 700 15px/1 var(--type);
+  letter-spacing: 0.06em;
+  color: var(--film);
+  text-shadow:
+    0 0 2px #ff6a00,
+    0 0 8px rgba(255, 110, 20, 0.7);
+  white-space: nowrap;
+}
+// the red rubber stamp
+.t35-stamp {
+  position: absolute;
+  z-index: 4;
+  color: var(--ink-red);
+  opacity: 0.82;
+
+  text {
+    font-family: var(--type);
+    font-weight: 700;
+    fill: currentColor;
+  }
+}
+// a photo printed with a white edge, stuck on the page
+.t35-print {
+  position: relative;
+  background: #fcfaf6;
+  padding: 7px;
+  box-shadow: 0 6px 14px rgba(70, 35, 25, 0.22);
+
+  img {
+    width: 100%;
+    aspect-ratio: 3 / 4;
+    object-fit: cover;
+  }
+}
+// kraft paper tape over a corner
+.t35-tape {
+  position: absolute;
+  top: -10px;
+  z-index: 4;
+  width: 84px;
+  height: 26px;
+  background: linear-gradient(rgba(206, 172, 124, 0.86), rgba(190, 152, 104, 0.86));
+  clip-path: polygon(0 8%, 6% 0, 12% 10%, 18% 0, 82% 0, 88% 10%, 94% 0, 100% 8%, 100% 92%, 94% 100%, 88% 90%, 82% 100%, 18% 100%, 12% 90%, 6% 100%, 0 92%);
+  box-shadow: 0 1px 2px rgba(60, 30, 10, 0.15);
+}
+.t35-tape-l {
+  left: -22px;
+  transform: rotate(-36deg);
+}
+.t35-tape-r {
+  right: -22px;
+  transform: rotate(36deg);
+}
+
+// names either side of the heart: a long name takes its own room, the heart stays in the middle
+.t35-names {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 12px;
+  margin: 30px 18px 0;
+
+  span {
+    font: 300 30px/1.1 var(--round);
+    color: var(--brown);
+    overflow-wrap: anywhere;
+  }
+  span:first-child {
+    text-align: right;
+    transform: translateY(-8px);
+  }
+  span:last-child {
+    text-align: left;
+    transform: translateY(10px);
+  }
+  img {
+    width: 58px;
+    transform: rotate(-4deg);
+  }
+}
+.t35-names-sm {
+  margin-top: 24px;
+
+  span {
+    font-size: 26px;
+  }
+  img {
+    width: 46px;
+  }
+}
+
+// ---------- intro: a crumpled sheet, smoothed out by a tap ----------
+.t35-intro {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background-color: #efe8dc;
+  background-size: 260% auto;
+  background-position: center;
+  cursor: pointer;
+
+  .t35-intro-names {
+    margin-top: 18px;
+    font: 400 44px/1.15 var(--title);
+    color: var(--wine);
+
+    i {
+      display: block;
+      font: 400 34px/1.1 var(--script);
+      color: var(--brown);
+    }
+  }
+  .t35-intro-heart {
+    width: 96px;
+    margin-top: 34px;
+    transform: rotate(-6deg);
+    animation: t35-beat 1.6s ease-in-out infinite;
+  }
+  .t35-intro-hint {
+    margin-top: 26px;
+    font-size: 13px;
+    letter-spacing: 0.2em;
+  }
+}
+// the creases open out and the sheet fades away
+.t35-intro-opening {
+  animation: t35-smooth 1.5s ease forwards;
+  pointer-events: none;
+
+  > * {
+    transition: opacity 0.4s;
+    opacity: 0;
+  }
+}
+@keyframes t35-smooth {
+  0% {
+    background-size: 260% auto;
+    opacity: 1;
+  }
+  60% {
+    background-size: 100% auto;
+    opacity: 1;
+  }
+  100% {
+    background-size: 100% auto;
+    opacity: 0;
+  }
+}
+@keyframes t35-beat {
+  0%,
+  100% {
+    transform: rotate(-6deg) scale(1);
+  }
+  50% {
+    transform: rotate(-6deg) scale(1.08);
+  }
+}
+
+// ---------- first screen ----------
+.t35-cover {
+  position: relative;
+  min-height: 100vh;
+  padding-top: 46px;
+  box-sizing: border-box;
+  overflow: hidden;
+
+  .t35-sub {
+    margin-top: 18px;
+    font: 500 23px/1.2 var(--serif);
+    color: var(--soft);
+  }
+  .t35-bar {
+    display: block;
+    width: 148px;
+    height: 6px;
+    margin: 16px auto 0;
+    border-radius: 6px;
+    background: var(--line);
+  }
+  .t35-script {
+    margin-top: 26px;
+  }
+  .t35-type {
+    margin-top: 6px;
+  }
+}
+.t35-stamp-cover {
+  right: 20px;
+  top: 218px;
+  width: 96px;
+  height: 96px;
+  transform: rotate(-14deg);
+}
+.t35-kids {
+  position: relative;
+  width: min(360px, 92vw);
+  margin: 26px auto -14px;
+  transform: translateX(3%);
+
+  img {
+    width: 100%;
+  }
+  .t35-fdate {
+    right: auto;
+    left: 18%;
+    bottom: 34px;
+  }
+}
+.t35-kids-end {
+  width: min(260px, 66vw);
+  margin-top: 30px;
+  margin-bottom: -10px;
+}
+
+// ---------- families, invitation ----------
+.t35-fams {
+  display: flex;
+  justify-content: center;
+  gap: 30px;
+  margin-top: 22px;
+  font: 500 16px/1.5 var(--serif);
+
+  div {
+    display: flex;
+    flex-direction: column;
+  }
+  b {
+    margin-bottom: 6px;
+    color: var(--wine);
+    font-weight: 400;
+  }
+}
+.t35-big {
+  font: 400 46px/1.1 var(--title);
+  color: var(--wine);
+}
+.t35-big + .t35-caps {
+  margin-top: 8px;
+}
+.t35-heart-sm {
+  width: 44px;
+  margin: 14px auto;
+}
+.t35-guest {
+  margin-top: 6px;
+  font: 400 42px/1.2 var(--script);
+  color: var(--wine);
+}
+
+// ---------- date and venue ----------
+.t35-venue-sec {
+  overflow: hidden;
+  padding-bottom: 70px;
+}
+.t35-dline {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  margin: 14px 0 6px;
+
+  span {
+    font: 400 11px var(--type);
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--soft);
+  }
+  b {
+    padding: 0 16px;
+    border-left: 1px solid #b9a294;
+    border-right: 1px solid #b9a294;
+    font: 400 62px/1 var(--title);
+    color: var(--wine);
+  }
+}
+.t35-lunar {
+  font: italic 400 15px var(--serif);
+}
+.t35-venue {
+  margin-top: 12px;
+  font: 400 30px/1.2 var(--title);
+  color: var(--wine);
+}
+.t35-address {
+  margin: 6px 20px 0;
+}
+// "Chỉ đường" as an underlined word, not a button
+.t35-link .k-actions {
+  margin-top: 12px;
+
+  button {
+    padding: 0 0 2px;
+    border: 0;
+    border-bottom: 1px solid var(--wine);
+    border-radius: 0;
+    background: transparent;
+    font: 400 12px var(--type);
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--wine);
+  }
+  svg {
+    display: none;
+  }
+}
+.t35-side {
+  position: absolute;
+  pointer-events: none;
+}
+.t35-side-r {
+  right: -18px;
+  bottom: 18px;
+  width: 96px;
+  transform: rotate(14deg);
+}
+.t35-side-l {
+  left: -22px;
+  bottom: 70px;
+  width: 70px;
+  transform: rotate(-12deg);
+}
+
+// ---------- then and now, album ----------
+.t35-then {
+  position: relative;
+  height: 330px;
+  margin: 10px -8px 0;
+}
+.t35-then-kids {
+  position: absolute;
+  left: 4px;
+  top: 22px;
+  width: 190px;
+  transform: rotate(-5deg);
+
+  img {
+    width: 100%;
+  }
+  .t35-fdate {
+    right: auto;
+    left: 20%;
+    bottom: 18%;
+    font-size: 13px;
+  }
+}
+.t35-then-now {
+  position: absolute;
+  right: 18px;
+  top: 40px;
+  width: 170px;
+}
+.t35-then-heart {
+  position: absolute;
+  left: 172px;
+  top: 4px;
+  width: 50px;
+  transform: rotate(8deg);
+}
+.t35-quote {
+  margin: 0 18px;
+}
+.t35-album {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 26px 22px;
+  margin: 34px 4px 0;
+
+  .t35-low {
+    margin-top: 34px;
+  }
+}
+
+// ---------- calendar, countdown, programme ----------
+.t35-when {
+  .k-cal {
+    margin: 10px 14px 0;
+    padding: 0;
+    background: transparent;
+    box-shadow: none;
+  }
+  .k-cal-month {
+    display: none;
+  }
+  .k-cal-grid {
+    gap: 6px 0;
+    font: 300 14px var(--round);
+    color: var(--brown);
+  }
+  .k-cal-dow {
+    font: 500 10px var(--round);
+    letter-spacing: 0.1em;
+    color: var(--wine);
+    opacity: 0.7;
+  }
+  .k-cal-day {
+    height: 30px;
+  }
+  // the wedding day: the heart sticker
+  .k-cal-hit {
+    color: #fff;
+
+    &::before {
+      width: 34px;
+      height: 34px;
+      border-radius: 0;
+      clip-path: none;
+      background: url("../../static/t35/heart.webp") center / contain no-repeat;
+      animation: none;
+    }
+    b {
+      font-weight: 500;
+    }
+  }
+  .k-count {
+    display: flex;
+    justify-content: center;
+    gap: 22px;
+    margin-top: 14px;
+
+    div + div {
+      border: 0;
+    }
+    b {
+      font: 400 34px/1 var(--title);
+      color: var(--wine);
+    }
+    span {
+      margin-top: 6px;
+      font: 500 9px var(--round);
+      letter-spacing: 0.25em;
+      color: var(--soft);
+    }
+  }
+}
+.t35-left {
+  margin-top: 22px;
+}
+.t35-stamp-cal {
+  right: 10px;
+  top: 30px;
+  width: 84px;
+  height: 84px;
+  transform: rotate(12deg);
+}
+.t35-prog {
+  width: 270px;
+  margin: 12px auto 0;
+  text-align: left;
+
+  div {
+    display: flex;
+    gap: 16px;
+    padding: 8px 0;
+    border-bottom: 1px dashed var(--rule);
+    font: 400 14px var(--type);
+  }
+  b {
+    width: 58px;
+    font: 400 18px var(--title);
+    color: var(--wine);
+  }
+}
+
+// ---------- RSVP: the one place with boxes ----------
+.t35-rsvp {
+  .k-form {
+    text-align: left;
+
+    h3 {
+      text-align: center;
+      font: 400 34px/1.15 var(--script);
+      color: var(--brown);
+      letter-spacing: 0;
+      text-transform: none;
+    }
+    p {
+      text-align: center;
+      font: 400 14px/1.6 var(--type);
+      color: var(--soft);
+    }
+    input,
+    textarea,
+    select {
+      border: 1px solid #cdbbaf;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.55);
+      font: 400 13px var(--type);
+      color: var(--brown);
+    }
+  }
+  .k-chips button {
+    border-color: #cdbbaf;
+    background: rgba(255, 255, 255, 0.55);
+    font: 400 12px var(--type);
+    color: var(--brown);
+  }
+  .k-chips button.on {
+    border-color: var(--wine);
+    background: var(--wine);
+    color: #fff;
+  }
+  .k-submit {
+    align-self: center;
+    width: 100%;
+    margin-top: 14px;
+    padding: 13px 0;
+    border-radius: 99px;
+    background: var(--wine);
+    color: #fff;
+    font: 400 12px var(--type);
+    letter-spacing: 0.25em;
+  }
+}
+
+// ---------- gift ----------
+.t35-gift {
+  padding-top: 0;
+
+  .t35-gift-art {
+    width: 150px;
+    margin: 12px auto 0;
+  }
+  .k-gift {
+    margin-top: 14px;
+  }
+  .k-chips button {
+    border-color: #cdbbaf;
+    font: 400 12px var(--type);
+  }
+  .k-chips button.on {
+    border-color: var(--wine);
+    background: var(--wine);
+    color: #fff;
+  }
+  .k-gift-card {
+    border: 0;
+    border-top: 1px dashed var(--rule);
+    border-bottom: 1px dashed var(--rule);
+    background: transparent;
+
+    span,
+    em,
+    b {
+      font-family: var(--type);
+    }
+  }
+}
+
+// ---------- thanks ----------
+.t35-thanks {
+  padding-bottom: 0;
+  overflow: hidden;
+
+  .t35-hearts {
+    width: 290px;
+    margin: 30px auto 0;
+  }
+  .t35-thanks-title {
+    margin-top: 8px;
+    font-size: 52px;
+  }
+  .t35-type {
+    margin: 12px 0 0;
+    font-size: 14px;
+  }
+}
