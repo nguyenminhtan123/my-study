@@ -3,13 +3,13 @@ import album2 from "@/static/t13/demo/album2.webp";
 import album3 from "@/static/t13/demo/album3.webp";
 import album4 from "@/static/t13/demo/album4.webp";
 import now from "@/static/t13/demo/cover.webp";
-import kids from "@/static/t35/demo/kids.webp";
+import groomKid from "@/static/t35/demo/groom-kid.webp";
+import brideKid from "@/static/t35/demo/bride-kid.webp";
 import { PhotoSlot, WeddingData } from "@/core/types";
 import { sharedDemo as base } from "@/templates/t28/demo-data";
 
-// The cover photo is the couple as children, cut out as a sticker (scripts/design/sticker.py makes one from any
-// photo). Until the owner's generated childhood photo arrives, the demo uses t13's beach photo cut out the same way.
-// "destiny" is the couple now, set beside the childhood photo; the album is t13's beach set.
+// "groom" and "bride" are their childhood photos (the owner's generated 90s film portraits), shown in the gold frames
+// the drawn couple hold up in front of their faces; "destiny" is the couple now; the album is t13's beach set.
 export const demoData: WeddingData = {
   ...base,
   groom: "Minh Khôi",
@@ -18,7 +18,8 @@ export const demoData: WeddingData = {
   dressColors: ["#8e1430", "#5c3a26", "#f7f3ec", "#c98a8f"],
   photos: {
     ...base.photos,
-    cover: { key: "cover", label: "Ảnh hồi bé (đã tách nền)", ratio: "4/5", src: kids },
+    groom: { key: "groom", label: "Ảnh chú rể hồi bé", ratio: "1/1", src: groomKid },
+    bride: { key: "bride", label: "Ảnh cô dâu hồi bé", ratio: "1/1", src: brideKid },
     destiny: { key: "destiny", label: "Ảnh bây giờ", ratio: "3/4", src: now },
   } as Record<string, PhotoSlot>,
   album: [

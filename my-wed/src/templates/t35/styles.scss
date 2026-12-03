@@ -284,25 +284,36 @@
   height: 96px;
   transform: rotate(-14deg);
 }
-.t35-kids {
+.t35-frames {
   position: relative;
-  width: min(360px, 92vw);
-  margin: 26px auto -14px;
-  transform: translateX(3%);
+  width: min(372px, 96vw);
+  aspect-ratio: 900 / 669;
+  margin: 34px auto 0;
+
+  .t35-frames-art {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  // the drawing stops at their waists: let it fade into the paper instead of ending on a hard line
+  -webkit-mask-image: linear-gradient(to bottom, #000 78%, transparent 99%);
+  mask-image: linear-gradient(to bottom, #000 78%, transparent 99%);
+}
+.t35-hole {
+  position: absolute;
+  overflow: hidden;
+  background: #e9dfd2;
 
   img {
     width: 100%;
-  }
-  .t35-fdate {
-    right: auto;
-    left: 18%;
-    bottom: 34px;
+    height: 100%;
+    object-fit: cover;
   }
 }
-.t35-kids-end {
-  width: min(260px, 66vw);
+.t35-frames-end {
+  width: min(290px, 76vw);
   margin-top: 30px;
-  margin-bottom: -10px;
 }
 
 // ---------- families, invitation ----------
@@ -416,38 +427,46 @@
 // ---------- then and now, album ----------
 .t35-then {
   position: relative;
-  height: 330px;
-  margin: 10px -8px 0;
+  height: 470px;
+  margin: 10px -4px 0;
 }
-.t35-then-kids {
+.t35-then-g,
+.t35-then-b {
   position: absolute;
-  left: 4px;
-  top: 22px;
-  width: 190px;
-  transform: rotate(-5deg);
+  width: 150px;
 
-  img {
-    width: 100%;
-  }
   .t35-fdate {
-    right: auto;
-    left: 20%;
-    bottom: 18%;
-    font-size: 13px;
+    font-size: 12px;
+  }
+  .t35-print img {
+    aspect-ratio: 1;
   }
 }
-.t35-then-now {
-  position: absolute;
+.t35-then-g {
+  left: 18px;
+  top: 14px;
+}
+.t35-then-b {
   right: 18px;
-  top: 40px;
-  width: 170px;
+  top: 34px;
 }
 .t35-then-heart {
   position: absolute;
-  left: 172px;
-  top: 4px;
-  width: 50px;
-  transform: rotate(8deg);
+  left: 50%;
+  top: 96px;
+  width: 46px;
+  transform: translateX(-50%) rotate(8deg);
+}
+.t35-then-now {
+  position: absolute;
+  left: 50%;
+  top: 196px;
+  width: 190px;
+  margin-left: -95px;
+
+  .t35-print img {
+    aspect-ratio: 4 / 3;
+  }
 }
 .t35-quote {
   margin: 0 18px;

@@ -21,10 +21,11 @@ import heart from "@/static/t35/heart.webp";
 import divider from "@/static/t35/divider.webp";
 import gift from "@/static/t35/gift.webp";
 import hearts from "@/static/t35/hearts.webp";
+import frames from "@/static/t35/frames.webp";
 
 // Template 35: Dâu rể hồi bé. After the owner's reference card: crumpled ivory paper, a big wine-red title, a brown
 // line under a subtitle, "Ngày & Giờ" in script, light round names either side of a watercolour heart sticker, and
-// the couple as children cut out with a white sticker edge, standing on the bottom of the screen. Retro accents: a
+// the couple drawn in watercolour holding up gold frames in front of their faces, their childhood photos in the frames. Retro accents: a
 // film camera's orange date in the photos' corners, a red rubber stamp, typewriter text, kraft tape on the album.
 // Approved mockup: design/t35/mockup.html.
 
@@ -84,12 +85,41 @@ const Print = ({
   </div>
 );
 
+// the two windows in frames.webp (percent of the picture), a hair larger so no paper shows round the photos
+const HOLES = [
+  { left: 13.8, top: 5.4, width: 19.4, height: 28.6 },
+  { left: 52.6, top: 11.7, width: 19.1, height: 25.1 },
+];
+
+/** the drawn groom and bride holding up gold frames, their childhood photos inside */
+const Frames = ({ kids, className = "" }: { kids: PhotoSlot[]; className?: string }) => (
+  <div className={`t35-frames ${className}`}>
+    {kids.map((p, i) => (
+      <div
+        key={p.key}
+        className="t35-hole"
+        style={{
+          left: `${HOLES[i].left}%`,
+          top: `${HOLES[i].top}%`,
+          width: `${HOLES[i].width}%`,
+          height: `${HOLES[i].height}%`,
+        }}
+      >
+        <img src={photoSrc(p)} alt={p.label} />
+      </div>
+    ))}
+    <img className="t35-frames-art" src={frames} alt="" />
+  </div>
+);
+
 const Divider = () => <img className="t35-divider" src={divider} alt="" />;
 
 const Template35 = ({ data }: { data: WeddingData }) => {
   const d = dateParts(data.weddingISO);
   const guest = useGuestName();
   const { photos } = data;
+  // their childhood photos (a card made before these slots existed falls back to its cover)
+  const kids = [photos.groom ?? photos.cover, photos.bride ?? photos.cover];
   const [intro, setIntro] = useState<"closed" | "opening" | "gone">("closed");
   // the film date: the wedding day; on the childhood photo, the same day of a year long ago
   const yy = d.year.slice(2);
@@ -141,10 +171,7 @@ const Template35 = ({ data }: { data: WeddingData }) => {
           <span>{data.bride}</span>
         </div>
         <Stamp d={d} className="t35-stamp-cover" />
-        <div className="t35-kids">
-          <img src={photoSrc(photos.cover)} alt={photos.cover.label} />
-          <span className="t35-fdate">{filmThen}</span>
-        </div>
+        <Frames kids={kids} />
       </section>
 
       {/* ---------- families, names, invitation ---------- */}
@@ -220,14 +247,16 @@ const Template35 = ({ data }: { data: WeddingData }) => {
           <p className="t35-script">Ngày ấy · Bây giờ</p>
         </Reveal>
         <div className="t35-then">
-          <Reveal variant="left" className="t35-then-kids">
-            <img src={photoSrc(photos.cover)} alt={photos.cover.label} />
-            <span className="t35-fdate">{filmThen}</span>
+          <Reveal variant="left" className="t35-then-g">
+            <Print photo={kids[0]} date={filmThen} tilt={-6} tape="l" />
           </Reveal>
-          <Reveal variant="right" className="t35-then-now">
-            <Print photo={photos.destiny} date={filmNow} tilt={4} tape="l" />
+          <Reveal variant="right" className="t35-then-b">
+            <Print photo={kids[1]} date={filmThen} tilt={5} tape="r" />
           </Reveal>
           <img className="t35-then-heart" src={heart} alt="" />
+          <Reveal variant="up" className="t35-then-now">
+            <Print photo={photos.destiny} date={filmNow} tilt={-2} />
+          </Reveal>
         </div>
         <Reveal>
           <p className="t35-type t35-quote">
@@ -303,9 +332,7 @@ const Template35 = ({ data }: { data: WeddingData }) => {
             <span>{data.bride}</span>
           </div>
         </Reveal>
-        <div className="t35-kids t35-kids-end">
-          <img src={photoSrc(photos.cover)} alt={photos.cover.label} />
-        </div>
+        <Frames kids={kids} className="t35-frames-end" />
       </footer>
     </Page>
   );

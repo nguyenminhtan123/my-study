@@ -1,6 +1,6 @@
 """A photo -> a cut-out sticker for Mẫu 35 (dâu rể hồi bé): the people cut out of the background (rembg), a clean
-white sticker edge round them and a soft shadow, as a transparent WebP. Use it on a customer's childhood photo before
-putting it in their card (the cover slot of t35).
+white sticker edge round them and a soft shadow, as a transparent WebP. Kept as a tool for cut-out photo
+stickers (t35 first used it; it now shows childhood photos in drawn frames instead).
 Needs Pillow, numpy, opencv and rembg (the scratchpad venv has them).
 Run: python scripts/design/sticker.py <photo> <out.webp> [--edge 13] [--max 900]"""
 import argparse
