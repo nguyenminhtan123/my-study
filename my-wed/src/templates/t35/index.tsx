@@ -22,6 +22,9 @@ import divider from "@/static/t35/divider.webp";
 import gift from "@/static/t35/gift.webp";
 import hearts from "@/static/t35/hearts.webp";
 import frames from "@/static/t35/frames.webp";
+import bouquet from "@/static/t35/bouquet.webp";
+import rings from "@/static/t35/rings.webp";
+import glasses from "@/static/t35/glasses.webp";
 
 // Template 35: Dâu rể hồi bé. After the owner's reference card: crumpled ivory paper, a big wine-red title, a brown
 // line under a subtitle, "Ngày & Giờ" in script, light round names either side of a watercolour heart sticker, and
@@ -109,6 +112,31 @@ const Frames = ({ kids, className = "" }: { kids: PhotoSlot[]; className?: strin
       </div>
     ))}
     <img className="t35-frames-art" src={frames} alt="" />
+  </div>
+);
+
+// a watercolour for each step of the day, picked by its name (the welcome, the ceremony, the party), else in turn
+const stepArt = (label: string, i: number) => {
+  const l = label.toLowerCase();
+  if (/đón|welcome|check/.test(l)) return bouquet;
+  if (/lễ|thành hôn|vu quy|nghi thức|ceremony/.test(l)) return rings;
+  if (/tiệc|khai|party|dinner/.test(l)) return glasses;
+  return [bouquet, rings, glasses][i % 3];
+};
+
+/** the day's steps down a dashed line, the watercolours and the times on alternate sides */
+const Schedule = ({ steps }: { steps: WeddingData["timeline"] }) => (
+  <div className="t35-sched">
+    {steps.map((s, i) => (
+      <Reveal key={`${s.time}-${i}`} variant={i % 2 ? "right" : "left"} className={`t35-step ${i % 2 ? "t35-step-r" : ""}`}>
+        <img className="t35-step-art" src={stepArt(s.label, i)} alt="" />
+        <img className="t35-step-dot" src={heart} alt="" />
+        <div className="t35-step-txt">
+          <b>{s.time}</b>
+          <span>{s.label}</span>
+        </div>
+      </Reveal>
+    ))}
   </div>
 );
 
@@ -290,15 +318,8 @@ const Template35 = ({ data }: { data: WeddingData }) => {
         <Divider />
         <Reveal>
           <p className="t35-script">Lịch trình</p>
-          <div className="t35-prog">
-            {data.timeline.map((s) => (
-              <div key={s.time}>
-                <b>{s.time}</b>
-                <span>{s.label}</span>
-              </div>
-            ))}
-          </div>
         </Reveal>
+        <Schedule steps={data.timeline} />
       </section>
 
       {/* ---------- RSVP and gift ---------- */}

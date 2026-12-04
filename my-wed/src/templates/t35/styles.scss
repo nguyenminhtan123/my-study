@@ -564,22 +564,79 @@
   height: 84px;
   transform: rotate(12deg);
 }
-.t35-prog {
-  width: 270px;
-  margin: 12px auto 0;
+// the day: a dashed line down the middle, a watercolour on one side and the time on the other, swapping each step
+.t35-sched {
+  position: relative;
+  width: min(340px, 92vw);
+  margin: 14px auto 0;
+  padding: 6px 0;
+
+  &::before {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 0;
+    bottom: 0;
+    border-left: 1.5px dashed var(--rule);
+  }
+}
+.t35-step {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 34px 1fr;
+  align-items: center;
+  min-height: 128px;
+
+  & + & {
+    margin-top: 14px;
+  }
+}
+.t35-step-art {
+  grid-column: 1;
+  grid-row: 1;
+  justify-self: center;
+  width: 118px;
+  height: 118px;
+  object-fit: contain;
+}
+.t35-step-dot {
+  grid-column: 2;
+  grid-row: 1;
+  justify-self: center;
+  width: 24px;
+  // the paper behind the heart hides the dashes where it sits
+  padding: 3px 0;
+  background: var(--bg);
+  border-radius: 50%;
+}
+.t35-step-txt {
+  grid-column: 3;
+  grid-row: 1;
+  padding-left: 12px;
   text-align: left;
 
-  div {
-    display: flex;
-    gap: 16px;
-    padding: 8px 0;
-    border-bottom: 1px dashed var(--rule);
-    font: 400 14px var(--type);
-  }
   b {
-    width: 58px;
-    font: 400 18px var(--title);
+    display: block;
+    font: 400 32px/1 var(--title);
     color: var(--wine);
+  }
+  span {
+    display: block;
+    margin-top: 8px;
+    font: 500 12px/1.4 var(--type);
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--brown);
+  }
+}
+.t35-step-r {
+  .t35-step-art {
+    grid-column: 3;
+  }
+  .t35-step-txt {
+    grid-column: 1;
+    padding: 0 12px 0 0;
+    text-align: right;
   }
 }
 
