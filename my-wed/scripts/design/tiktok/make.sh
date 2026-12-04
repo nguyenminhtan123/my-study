@@ -8,6 +8,8 @@
 # Mẫu 3's bouquet turn into the heart of roses round the date.
 # HIDE_GIFT=".k-gift": hide only the gift box, not its whole section (Mẫu 11 has its "Thank you" in there).
 # SECTIONS="<selector>": the stops, for a template whose sections are not .tNN-sec (e.g. Mẫu 11: ".t13-root > section").
+# HOLD / GLIDE (ms): the stop on each section and the scroll between two; default 1000 / 1100. Slower, as the owner
+# asked for Mẫu 23: HOLD=1800 GLIDE=2000.
 set -euo pipefail
 id=$1; name=$2; out=$3; bg=${4:-}; intro=${5:-7000}; holds=${6:-"{}"}
 start=$(python3 -c "print(max(0, $intro / 1000 - 1.5))")
@@ -20,7 +22,7 @@ tmp=$(mktemp -d)
 # 1. record the card at an iPhone's full screen, section by section, frame by frame on a virtual clock (smooth on
 #    any machine); hide what TikTok removes as personal data (bank account and QR in the gift box, the street address)
 sections=${SECTIONS:-".$id-sec, .$id-thanks, .$id-foot, footer"}
-echo "{\"intro\":$intro,\"sections\":\"$sections\",\"hold\":1000,\"glide\":1100,\"end\":1500,\"holds\":$holds}" > "$tmp/plan.json"
+echo "{\"intro\":$intro,\"sections\":\"$sections\",\"hold\":${HOLD:-1000},\"glide\":${GLIDE:-1100},\"end\":1500,\"holds\":$holds}" > "$tmp/plan.json"
 # the page thinks it is a date before every demo wedding, so the countdowns run (demo dates are in late 2026)
 TIKTOK_NOW=${TIKTOK_NOW:-2026-09-18T09:00:00+07:00} TIKTOK_HIDE_ADDRESS=1 \
 TIKTOK_CSS="${HIDE_GIFT:-section:has(.k-gift)},.k-gift,[class*=\"-addr\"]{display:none!important}" \
