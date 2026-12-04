@@ -269,8 +269,8 @@ const Template35 = ({ data }: { data: WeddingData }) => {
         <img className="t35-side t35-side-l" src={heart} alt="" />
       </section>
 
-      {/* ---------- then and now, the album ---------- */}
-      <section className="t35-sec t35-album-sec">
+      {/* ---------- then and now; the album (two sections, one screen each, so the video stops on each) ---------- */}
+      <section className="t35-sec t35-then-sec">
         <Reveal>
           <p className="t35-script">Ngày ấy · Bây giờ</p>
         </Reveal>
@@ -286,6 +286,8 @@ const Template35 = ({ data }: { data: WeddingData }) => {
             <Print photo={photos.destiny} date={filmNow} tilt={-2} />
           </Reveal>
         </div>
+      </section>
+      <section className="t35-sec t35-album-sec">
         <Reveal>
           <p className="t35-type t35-quote">
             “Từ hai đứa trẻ ngày ấy
@@ -315,6 +317,8 @@ const Template35 = ({ data }: { data: WeddingData }) => {
           <p className="t35-caps t35-left">Còn</p>
           <Countdown iso={data.weddingISO} />
         </Reveal>
+      </section>
+      <section className="t35-sec t35-sched-sec">
         <Divider />
         <Reveal>
           <p className="t35-script">Lịch trình</p>
