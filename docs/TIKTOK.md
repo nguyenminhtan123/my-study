@@ -59,7 +59,7 @@ Nếu tự quay bằng cách khác, nhớ đặt `TIKTOK_CSS` để ẩn các ph
 - Câu ngắn, giọng tự nhiên như người thật gõ, không văn quảng cáo. Ví dụ: "thiệp cưới mẫu lễ đường hoa trắng".
 - Hashtag:
   ```
-  #thiepcuoionline #thiepcuoi #thiepcuoidep #damcuoi #chuanbicuoi #wedding
+  #thiepcuoionline #thiepcuoi #thiepcuoidep #damcuoi #wedding
   ```
   Thêm `#aurafarming` cho video chỉ lướt thiệp, thêm `#xuhuong #viral` cho video chat.
 - Trong bio, viết "Z0la" (số 0) thay cho "Zalo" để tránh bộ lọc của TikTok.
