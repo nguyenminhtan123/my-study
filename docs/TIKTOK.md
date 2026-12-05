@@ -19,6 +19,9 @@ Mẫu 13 dừng ở lịch trình (đường cong vẽ dần, các mốc giờ h
 `scripts/design/tiktok/make.sh t16 "mẫu oải hương" out/ src/static/t16-aisle.webp 7000 '{".t16-sec:has(.k-wind-wrap)": 4200}'`
 Mẫu nào dùng lịch trình uốn lượn (`WindingTimeline`) cũng thêm mục dừng này.
 
+Chủ repo muốn kéo chậm và dừng đúng từng phần: đặt `HOLD=1800 GLIDE=2000`. Phần nào dài hơn một màn hình thì tách nó thành nhiều section trong mẫu (như Mẫu 23), hoặc chỉ định điểm dừng bằng `SECTIONS`. Mẫu 1 (`t01`, cấu trúc cũ, không có `.t01-sec`):
+`SECTIONS=".wd-hero, .wd-sheet > :nth-child(2) > .wd-photo, .wd-invite + .wd-reveal, .wd-destiny, .wd-destiny + .wd-reveal, .wd-sheet > :nth-child(4) > .wd-reveal, .wd-sheet > .wd-reveal" HIDE_GIFT=".wd-sheet > .wd-reveal-zoom" HOLD=1800 GLIDE=2000 scripts/design/tiktok/make.sh t01 "mẫu phong thư hồng" out/`
+
 Lệnh trả về 3 file:
 - `tNN-video.mp4`
 - `tNN-cover.jpg`
