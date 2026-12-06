@@ -42,6 +42,6 @@ cp "$tmp/phone.mp4" "$out/$id-video.mp4"
 "$py" "$here/cover.py" "$out/$id-video.mp4" 2.6 "$bg" "$out/$id-cover.jpg"
 
 # 5. caption with hashtags
-echo "thiệp cưới $name #thiepcuoionline #thiepcuoi #thiepcuoidep #damcuoi #wedding" > "$out/$id-caption.txt"
+echo "thiệp cưới online $name #thiepcuoionline #thiepcuoidientu #thiepcuoi #damcuoi" > "$out/$id-caption.txt"
 rm -rf "$tmp"
 echo "done: $out/$id-video.mp4 $out/$id-cover.jpg $out/$id-caption.txt"

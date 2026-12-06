@@ -57,12 +57,20 @@ Nếu tự quay bằng cách khác, nhớ đặt `TIKTOK_CSS` để ẩn các ph
 - **Không có chữ.**
 - Khi đăng: chọn "Sửa ảnh bìa" rồi tải ảnh lên, không chọn khung hình trong video.
 
+## Nội dung, từ khóa, quảng bá (ghi chú của chủ repo)
+
+- **3 giây đầu:** thiệp mở ra ngay, có nhạc.
+- **Nêu rõ điểm mạnh:** mẫu đẹp, QR mừng cưới, chỉ đường, giá, làm nhanh.
+- **Luôn có tiếng:** nhạc trend hoặc giọng đọc.
+- **Từ khóa chính "thiệp cưới online"** có mặt ở 5 chỗ: lời nói, chữ trên màn hình, caption, hashtag, tên kênh và bio.
+- **Quảng bá:** nhắm Việt Nam, 22–35 tuổi, sở thích cưới hỏi. Chỉ chạy cho video đã có tỉ lệ xem hết tốt.
+
 ## Caption và hashtag
 
-- Câu ngắn, giọng tự nhiên như người thật gõ, không văn quảng cáo. Ví dụ: "thiệp cưới mẫu lễ đường hoa trắng".
+- Câu ngắn, giọng tự nhiên như người thật gõ, không văn quảng cáo, mở đầu bằng "thiệp cưới online". Ví dụ: "thiệp cưới online mẫu lễ đường hoa trắng".
 - Hashtag:
   ```
-  #thiepcuoionline #thiepcuoi #thiepcuoidep #damcuoi #wedding
+  #thiepcuoionline #thiepcuoidientu #thiepcuoi #damcuoi
   ```
   Thêm `#aurafarming` cho video chỉ lướt thiệp, thêm `#xuhuong #viral` cho video chat.
 - Trong bio, viết "Z0la" (số 0) thay cho "Zalo" để tránh bộ lọc của TikTok.
