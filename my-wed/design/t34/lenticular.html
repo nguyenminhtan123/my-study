@@ -5,7 +5,7 @@
   flip pictures of a childhood. Replaces the depth effect the owner found fake.
   Input: the phone's tilt (deviceorientation gamma; iOS asks on the first tap), else dragging a finger across the
   window, else (no input for a while, or ?demo) the card rocks by itself.
-  Open it as a file in a browser (it loads the photos and fonts by relative path); __setTilt(deg) drives it in tests.
+  Open it as a file in a browser (it loads the photos and fonts by relative path); __setTilt(deg) drives it in tests; window.__p = 0..1 pins the card (frame-by-frame recording).
 -->
 <html lang="vi">
   <head>
@@ -138,6 +138,7 @@
           // no tilt for a while (or ?demo): rock slowly from one photo to the other
           if (demo || t - lastInput > 2500) target = smooth(0.5 + 0.5 * Math.sin(t / 1100));
           p += (target - p) * 0.12;
+          if (window.__p != null) p = target = window.__p; // a test pins the card at a given point (frame-by-frame video)
           if (t - lastInput < 500) document.getElementById("hint").style.opacity = 0;
           if (Math.abs(p - drawnP) < 0.0015) return;
           drawnP = p;
