@@ -33,7 +33,18 @@
         color: var(--ink); font-family: var(--text); text-align: center; padding-top: 86px; box-sizing: border-box;
       }
       .caps { font: 500 10.5px/1 var(--num); letter-spacing: .32em; text-transform: uppercase; color: var(--soft); }
-      .win { position: relative; width: 314px; height: 392px; margin: 22px auto 0; touch-action: pan-y; }
+      .stage { perspective: 900px; margin-top: 22px; }
+      .win {
+        position: relative; width: 314px; height: 392px; margin: 0 auto; touch-action: pan-y;
+        transform: rotateY(calc(var(--g, 0) * 16deg)) rotateX(calc(var(--b, 0) * -6deg));
+        transform-style: preserve-3d;
+        filter: drop-shadow(calc(var(--g, 0) * -14px) 18px 22px rgba(60, 40, 25, .28));
+      }
+      /* a glare on the plastic, sliding across as the card turns */
+      .glare {
+        position: absolute; inset: 0; border-radius: 999px 999px 0 0; pointer-events: none; mix-blend-mode: soft-light;
+        background: linear-gradient(105deg, transparent calc(var(--gx, 50%) - 28%), rgba(255,255,255,.75) var(--gx, 50%), transparent calc(var(--gx, 50%) + 28%));
+      }
       .hole {
         position: absolute; inset: 0; border-radius: 999px 999px 0 0; overflow: hidden;
         box-shadow: inset 0 3px 10px rgba(60, 40, 25, .28);
@@ -44,6 +55,11 @@
       .num {
         position: absolute; left: 50%; bottom: -0.2em; transform: translateX(-50%); white-space: nowrap;
         font: 700 95px/1 var(--num); letter-spacing: -0.04em; color: var(--paper);
+        background: linear-gradient(100deg, #f9f4ea 0%, #f9f4ea calc(var(--hx, 50%) - 30%), #f6d9e6 calc(var(--hx, 50%) - 16%),
+          #d8e6f7 calc(var(--hx, 50%) - 6%), #fff6d6 var(--hx, 50%), #dff3e4 calc(var(--hx, 50%) + 8%), #f3dcf5 calc(var(--hx, 50%) + 18%),
+          #f9f4ea calc(var(--hx, 50%) + 32%), #f9f4ea 100%);
+        background-size: 100% 100%; -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+        transform: translateX(-50%) translateZ(18px);
       }
       .names { margin-top: 56px; font: 300 30px/1.25 var(--text); letter-spacing: .04em; }
       .names i { display: block; font: 400 11px/2.4 var(--num); font-style: normal; letter-spacing: .3em; color: var(--soft); text-transform: uppercase; }
@@ -53,9 +69,12 @@
   <body>
     <section class="screen">
       <div class="caps">The wedding of</div>
-      <div class="win" id="win">
-        <div class="hole"><canvas id="c"></canvas></div>
-        <div class="num">26.12</div>
+      <div class="stage">
+        <div class="win" id="win">
+          <div class="hole"><canvas id="c"></canvas></div>
+          <i class="glare"></i>
+          <div class="num">26.12</div>
+        </div>
       </div>
       <div class="names">Đức Minh<i>và</i>Khánh Linh</div>
       <div class="caps hint" id="hint">Nghiêng máy để xem</div>
@@ -122,8 +141,8 @@
           // the side the card is turned towards, so the change sweeps across instead of fading everywhere at once
           const ridge = 7 * dpr;
           for (let x = 0, i = 0; x < W; x += ridge, i++) {
-            const lead = (x / W - 0.5) * 0.35;
-            const f = smooth(clamp01((p - 0.5 + lead) * 2.6 + 0.5));
+            const lead = (x / W - 0.5) * 0.3;
+            const f = smooth(clamp01((p - 0.5 + lead) * 4.2 + 0.5));
             if (f <= 0) continue;
             const w = Math.min(ridge, ridge * f + (f >= 1 ? 1 : 0));
             ctx.save();
@@ -152,7 +171,20 @@
           sh.addColorStop(0.5, `rgba(255,250,240,${0.10 + 0.16 * mid})`);
           sh.addColorStop(1, "rgba(255,255,255,0)");
           ctx.fillStyle = sh; ctx.fillRect(0, 0, W, H);
+          if (mid > 0.02) {
+            ctx.globalCompositeOperation = "screen";
+            for (let x = 0; x < W; x += ridge) {
+              const hue = (x / W * 300 + p * 540) % 360;
+              ctx.fillStyle = `hsla(${hue}, 90%, 62%, ${0.32 * mid * mid})`;
+              ctx.fillRect(x + ridge * 0.1, 0, ridge * 0.22, H);
+            }
+          }
           ctx.restore();
+          // the card's turn, its glare and the foil's rainbow follow the same tilt
+          const turn = (p - 0.5) * 2;
+          win.style.setProperty("--g", turn.toFixed(3));
+          win.style.setProperty("--gx", `${(50 + turn * 60).toFixed(1)}%`);
+          win.style.setProperty("--hx", `${(50 + turn * 55).toFixed(1)}%`);
           requestAnimationFrame(draw);
         };
         requestAnimationFrame(draw);
