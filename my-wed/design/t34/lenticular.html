@@ -1,0 +1,162 @@
+<!doctype html>
+<!--
+  Mẫu 22 dummy: the arch window as a lenticular card ("thẻ hình nháy"). Tilt the phone left: one photo; right: the
+  other; in between the two show through each other in thin ridges with a sheen running over them, like the
+  flip pictures of a childhood. Replaces the depth effect the owner found fake.
+  Input: the phone's tilt (deviceorientation gamma; iOS asks on the first tap), else dragging a finger across the
+  window, else (no input for a while, or ?demo) the card rocks by itself.
+  Open it as a file in a browser (it loads the photos and fonts by relative path); __setTilt(deg) drives it in tests.
+-->
+<html lang="vi">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <link rel="stylesheet" href="../../node_modules/@fontsource/be-vietnam-pro/latin-400.css" />
+    <link rel="stylesheet" href="../../node_modules/@fontsource/be-vietnam-pro/vietnamese-400.css" />
+    <link rel="stylesheet" href="../../node_modules/@fontsource/be-vietnam-pro/latin-500.css" />
+    <link rel="stylesheet" href="../../node_modules/@fontsource/be-vietnam-pro/vietnamese-500.css" />
+    <link rel="stylesheet" href="../../node_modules/@fontsource/be-vietnam-pro/latin-700.css" />
+    <link rel="stylesheet" href="../../node_modules/@fontsource/be-vietnam-pro/vietnamese-700.css" />
+    <link rel="stylesheet" href="../../node_modules/@fontsource/fahkwang/latin-300.css" />
+    <link rel="stylesheet" href="../../node_modules/@fontsource/fahkwang/vietnamese-300.css" />
+    <style>
+      :root {
+        --paper: #f9f4ea;
+        --ink: #4b3428;
+        --soft: #8a6f5f;
+        --num: "Be Vietnam Pro", system-ui, sans-serif;
+        --text: "Fahkwang", "Be Vietnam Pro", sans-serif;
+      }
+      html, body { margin: 0; height: 100%; background: var(--paper); }
+      .screen {
+        position: relative; max-width: 430px; height: 100%; min-height: 760px; margin: 0 auto; overflow: hidden;
+        color: var(--ink); font-family: var(--text); text-align: center; padding-top: 86px; box-sizing: border-box;
+      }
+      .caps { font: 500 10.5px/1 var(--num); letter-spacing: .32em; text-transform: uppercase; color: var(--soft); }
+      .win { position: relative; width: 314px; height: 392px; margin: 22px auto 0; touch-action: pan-y; }
+      .hole {
+        position: absolute; inset: 0; border-radius: 999px 999px 0 0; overflow: hidden;
+        box-shadow: inset 0 3px 10px rgba(60, 40, 25, .28);
+      }
+      .hole canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+      /* the cut's own shadow stays on top of the picture */
+      .hole::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 3px 10px rgba(60, 40, 25, .28); pointer-events: none; }
+      .num {
+        position: absolute; left: 50%; bottom: -0.2em; transform: translateX(-50%); white-space: nowrap;
+        font: 700 95px/1 var(--num); letter-spacing: -0.04em; color: var(--paper);
+      }
+      .names { margin-top: 56px; font: 300 30px/1.25 var(--text); letter-spacing: .04em; }
+      .names i { display: block; font: 400 11px/2.4 var(--num); font-style: normal; letter-spacing: .3em; color: var(--soft); text-transform: uppercase; }
+      .hint { position: absolute; bottom: 30px; left: 0; right: 0; transition: opacity .6s; }
+    </style>
+  </head>
+  <body>
+    <section class="screen">
+      <div class="caps">The wedding of</div>
+      <div class="win" id="win">
+        <div class="hole"><canvas id="c"></canvas></div>
+        <div class="num">26.12</div>
+      </div>
+      <div class="names">Đức Minh<i>và</i>Khánh Linh</div>
+      <div class="caps hint" id="hint">Nghiêng máy để xem</div>
+    </section>
+    <script>
+      const A = "../../src/static/t34/demo/cover.webp"; // tilted left: standing in the greenhouse
+      const B = "../../src/static/t33/demo/cover.webp"; // tilted right: the kiss under the veil
+      const cv = document.getElementById("c"), ctx = cv.getContext("2d");
+      const load = (s) => new Promise((r) => { const i = new Image(); i.onload = () => r(i); i.src = s; });
+
+      // p: 0 = photo A, 1 = photo B. The tilt sets a target; p follows it with a little lag, like a real card in hand.
+      let p = 0, target = 0, lastInput = -1e9;
+      const demo = new URLSearchParams(location.search).has("demo");
+      const smooth = (x) => x * x * (3 - 2 * x);
+      const clamp01 = (x) => Math.max(0, Math.min(1, x));
+
+      // the tilt: from about 6° left to 6° right of where the phone was first held
+      let rest = null;
+      const onTilt = (e) => {
+        if (e.gamma == null) return;
+        if (rest == null) rest = e.gamma;
+        target = clamp01((e.gamma - rest + 6) / 12);
+        lastInput = performance.now();
+      };
+      const askTilt = () => {
+        const D = window.DeviceOrientationEvent;
+        if (D && typeof D.requestPermission === "function") D.requestPermission().then((s) => s === "granted" && addEventListener("deviceorientation", onTilt)).catch(() => {});
+        else addEventListener("deviceorientation", onTilt);
+      };
+      askTilt();
+      addEventListener("click", askTilt, { once: true });
+      // or a finger dragged across the window
+      const win = document.getElementById("win");
+      win.addEventListener("pointermove", (e) => {
+        if (e.pointerType === "mouse" && !e.buttons) return;
+        const r = win.getBoundingClientRect();
+        target = clamp01((e.clientX - r.left) / r.width * 1.4 - 0.2);
+        lastInput = performance.now();
+      });
+      // the test page can set the tilt directly (for recording a video)
+      window.__setTilt = (deg) => onTilt({ gamma: deg });
+
+      Promise.all([load(A), load(B)]).then(([a, b]) => {
+        const draw = (t) => {
+          const dpr = Math.min(3, devicePixelRatio || 1);
+          const W = Math.round(cv.clientWidth * dpr), H = Math.round(cv.clientHeight * dpr);
+          if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
+          // no tilt for a while (or ?demo): rock slowly from one photo to the other
+          if (demo || t - lastInput > 2500) target = smooth(0.5 + 0.5 * Math.sin(t / 1100));
+          p += (target - p) * 0.12;
+          // the hint fades once the card has been flipped
+          if (t - lastInput < 500) document.getElementById("hint").style.opacity = 0;
+
+          // each photo slides a few px with the tilt, as a lens card does
+          const cover = (img, dx) => {
+            const s = Math.max(W / img.width, H / img.height) * 1.06;
+            const w = img.width * s, h = img.height * s;
+            return [(W - w) / 2 + dx, (H - h) / 2, w, h];
+          };
+          const ra = cover(a, (0.5 - p) * 10 * dpr), rb = cover(b, (0.5 - p) * 10 * dpr);
+          ctx.drawImage(a, ...ra);
+
+          // B shows through in ridges: each ridge 7 css px wide, the share of B in it rising with p, a little ahead on
+          // the side the card is turned towards, so the change sweeps across instead of fading everywhere at once
+          const ridge = 7 * dpr;
+          for (let x = 0, i = 0; x < W; x += ridge, i++) {
+            const lead = (x / W - 0.5) * 0.35;
+            const f = smooth(clamp01((p - 0.5 + lead) * 2.6 + 0.5));
+            if (f <= 0) continue;
+            const w = Math.min(ridge, ridge * f + (f >= 1 ? 1 : 0));
+            ctx.save();
+            ctx.beginPath(); ctx.rect(x, 0, w, H); ctx.clip();
+            ctx.drawImage(b, ...rb);
+            ctx.restore();
+          }
+
+          // the plastic ridges catch the light most while the picture is changing, and a soft sheen runs across
+          const mid = 1 - Math.abs(p - 0.5) * 2;
+          const g = ctx.createLinearGradient(0, 0, ridge, 0);
+          g.addColorStop(0, "rgba(255,255,255,0)");
+          g.addColorStop(0.15, `rgba(255,255,255,${0.10 + 0.22 * mid})`);
+          g.addColorStop(0.3, "rgba(255,255,255,0)");
+          g.addColorStop(0.85, `rgba(40,25,15,${0.05 + 0.10 * mid})`);
+          g.addColorStop(1, "rgba(40,25,15,0)");
+          ctx.save();
+          ctx.fillStyle = ctx.createPattern((() => {
+            const pc = document.createElement("canvas"); pc.width = ridge; pc.height = 2;
+            const pg = pc.getContext("2d"); pg.fillStyle = g; pg.fillRect(0, 0, ridge, 2); return pc;
+          })(), "repeat");
+          ctx.fillRect(0, 0, W, H);
+          const sx = (p * 1.6 - 0.3) * W;
+          const sh = ctx.createLinearGradient(sx - W * 0.35, 0, sx + W * 0.35, H * 0.4);
+          sh.addColorStop(0, "rgba(255,255,255,0)");
+          sh.addColorStop(0.5, `rgba(255,250,240,${0.10 + 0.16 * mid})`);
+          sh.addColorStop(1, "rgba(255,255,255,0)");
+          ctx.fillStyle = sh; ctx.fillRect(0, 0, W, H);
+          ctx.restore();
+          requestAnimationFrame(draw);
+        };
+        requestAnimationFrame(draw);
+      });
+    </script>
+  </body>
+</html>
