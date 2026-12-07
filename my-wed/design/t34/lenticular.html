@@ -33,33 +33,20 @@
         color: var(--ink); font-family: var(--text); text-align: center; padding-top: 86px; box-sizing: border-box;
       }
       .caps { font: 500 10.5px/1 var(--num); letter-spacing: .32em; text-transform: uppercase; color: var(--soft); }
-      .stage { perspective: 900px; margin-top: 22px; }
-      .win {
-        position: relative; width: 314px; height: 392px; margin: 0 auto; touch-action: pan-y;
-        transform: rotateY(calc(var(--g, 0) * 16deg)) rotateX(calc(var(--b, 0) * -6deg));
-        transform-style: preserve-3d;
-        filter: drop-shadow(calc(var(--g, 0) * -14px) 18px 22px rgba(60, 40, 25, .28));
-      }
-      /* a glare on the plastic, sliding across as the card turns */
-      .glare {
-        position: absolute; inset: 0; border-radius: 999px 999px 0 0; pointer-events: none; mix-blend-mode: soft-light;
-        background: linear-gradient(105deg, transparent calc(var(--gx, 50%) - 28%), rgba(255,255,255,.75) var(--gx, 50%), transparent calc(var(--gx, 50%) + 28%));
-      }
+      .win { position: relative; width: 314px; height: 392px; margin: 22px auto 0; touch-action: pan-y; }
       .hole {
         position: absolute; inset: 0; border-radius: 999px 999px 0 0; overflow: hidden;
         box-shadow: inset 0 3px 10px rgba(60, 40, 25, .28);
       }
-      .hole canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+      /* the first photo shows at once as a plain picture; the card takes over (fading in) once it is ready */
+      .hole img, .hole canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; object-fit: cover; }
+      .hole canvas { opacity: 0; transition: opacity .25s; }
+      .hole canvas.ready { opacity: 1; }
       /* the cut's own shadow stays on top of the picture */
       .hole::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 3px 10px rgba(60, 40, 25, .28); pointer-events: none; }
       .num {
         position: absolute; left: 50%; bottom: -0.2em; transform: translateX(-50%); white-space: nowrap;
         font: 700 95px/1 var(--num); letter-spacing: -0.04em; color: var(--paper);
-        background: linear-gradient(100deg, #f9f4ea 0%, #f9f4ea calc(var(--hx, 50%) - 30%), #f6d9e6 calc(var(--hx, 50%) - 16%),
-          #d8e6f7 calc(var(--hx, 50%) - 6%), #fff6d6 var(--hx, 50%), #dff3e4 calc(var(--hx, 50%) + 8%), #f3dcf5 calc(var(--hx, 50%) + 18%),
-          #f9f4ea calc(var(--hx, 50%) + 32%), #f9f4ea 100%);
-        background-size: 100% 100%; -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
-        transform: translateX(-50%) translateZ(18px);
       }
       .names { margin-top: 56px; font: 300 30px/1.25 var(--text); letter-spacing: .04em; }
       .names i { display: block; font: 400 11px/2.4 var(--num); font-style: normal; letter-spacing: .3em; color: var(--soft); text-transform: uppercase; }
@@ -69,12 +56,9 @@
   <body>
     <section class="screen">
       <div class="caps">The wedding of</div>
-      <div class="stage">
-        <div class="win" id="win">
-          <div class="hole"><canvas id="c"></canvas></div>
-          <i class="glare"></i>
-          <div class="num">26.12</div>
-        </div>
+      <div class="win" id="win">
+        <div class="hole"><img id="first" src="../../src/static/t34/demo/cover.webp" alt="" /><canvas id="c"></canvas></div>
+        <div class="num">26.12</div>
       </div>
       <div class="names">Đức Minh<i>và</i>Khánh Linh</div>
       <div class="caps hint" id="hint">Nghiêng máy để xem</div>
@@ -83,7 +67,8 @@
       const A = "../../src/static/t34/demo/cover.webp"; // tilted left: standing in the greenhouse
       const B = "../../src/static/t33/demo/cover.webp"; // tilted right: the kiss under the veil
       const cv = document.getElementById("c"), ctx = cv.getContext("2d");
-      const load = (s) => new Promise((r) => { const i = new Image(); i.onload = () => r(i); i.src = s; });
+      // decode the photos before the first frame (a first drawImage of an undecoded photo stalls the page)
+      const load = async (s) => { const i = new Image(); i.src = s; await i.decode(); return i; };
 
       // p: 0 = photo A, 1 = photo B. The tilt sets a target; p follows it with a little lag, like a real card in hand.
       let p = 0, target = 0, lastInput = -1e9;
@@ -118,76 +103,79 @@
       window.__setTilt = (deg) => onTilt({ gamma: deg });
 
       Promise.all([load(A), load(B)]).then(([a, b]) => {
-        const draw = (t) => {
+        // Speed: the photos are scaled to the window's size once, into canvases a little wider than it (room to slide),
+        // and the ridge texture is made once. Each frame then only copies pixels 1:1, B through one clip of all its
+        // ridges, and nothing is drawn while the card is still.
+        let W = 0, H = 0, ridge = 0, sa, sb, ridges, drawnP = -1;
+        const SLIDE = 10;
+        const prep = () => {
           const dpr = Math.min(3, devicePixelRatio || 1);
-          const W = Math.round(cv.clientWidth * dpr), H = Math.round(cv.clientHeight * dpr);
-          if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
+          W = Math.round(cv.clientWidth * dpr); H = Math.round(cv.clientHeight * dpr);
+          cv.width = W; cv.height = H;
+          ridge = 7 * dpr;
+          const scaled = (img) => {
+            const c = document.createElement("canvas"), m = SLIDE * dpr;
+            c.width = W + 2 * m; c.height = H;
+            const s = Math.max(c.width / img.width, H / img.height) * 1.04, w = img.width * s, h = img.height * s;
+            c.getContext("2d").drawImage(img, (c.width - w) / 2, (H - h) / 2, w, h);
+            return c;
+          };
+          sa = scaled(a); sb = scaled(b);
+          const rc = document.createElement("canvas"); rc.width = Math.ceil(ridge); rc.height = 2;
+          const rg = rc.getContext("2d"), g = rg.createLinearGradient(0, 0, ridge, 0);
+          g.addColorStop(0, "rgba(255,255,255,0)");
+          g.addColorStop(0.15, "rgba(255,255,255,1)");
+          g.addColorStop(0.3, "rgba(255,255,255,0)");
+          g.addColorStop(0.85, "rgba(40,25,15,.45)");
+          g.addColorStop(1, "rgba(40,25,15,0)");
+          rg.fillStyle = g; rg.fillRect(0, 0, ridge, 2);
+          ridges = ctx.createPattern(rc, "repeat");
+          drawnP = -1;
+        };
+        const draw = (t) => {
+          requestAnimationFrame(draw);
+          if (!W || cv.clientWidth * Math.min(3, devicePixelRatio || 1) !== W) prep();
           // no tilt for a while (or ?demo): rock slowly from one photo to the other
           if (demo || t - lastInput > 2500) target = smooth(0.5 + 0.5 * Math.sin(t / 1100));
           p += (target - p) * 0.12;
-          // the hint fades once the card has been flipped
           if (t - lastInput < 500) document.getElementById("hint").style.opacity = 0;
+          if (Math.abs(p - drawnP) < 0.0015) return;
+          drawnP = p;
 
           // each photo slides a few px with the tilt, as a lens card does
-          const cover = (img, dx) => {
-            const s = Math.max(W / img.width, H / img.height) * 1.06;
-            const w = img.width * s, h = img.height * s;
-            return [(W - w) / 2 + dx, (H - h) / 2, w, h];
-          };
-          const ra = cover(a, (0.5 - p) * 10 * dpr), rb = cover(b, (0.5 - p) * 10 * dpr);
-          ctx.drawImage(a, ...ra);
+          const m = (sa.width - W) / 2, dx = -m + (0.5 - p) * 2 * m;
+          ctx.drawImage(sa, dx, 0);
 
-          // B shows through in ridges: each ridge 7 css px wide, the share of B in it rising with p, a little ahead on
-          // the side the card is turned towards, so the change sweeps across instead of fading everywhere at once
-          const ridge = 7 * dpr;
-          for (let x = 0, i = 0; x < W; x += ridge, i++) {
-            const lead = (x / W - 0.5) * 0.3;
-            const f = smooth(clamp01((p - 0.5 + lead) * 4.2 + 0.5));
+          // B shows through in ridges, its share in each rising with p, a little ahead on the side the card turns to
+          ctx.save();
+          ctx.beginPath();
+          let any = false;
+          for (let x = 0; x < W; x += ridge) {
+            const lead = (x / W - 0.5) * 0.35;
+            const f = smooth(clamp01((p - 0.5 + lead) * 2.6 + 0.5));
             if (f <= 0) continue;
-            const w = Math.min(ridge, ridge * f + (f >= 1 ? 1 : 0));
-            ctx.save();
-            ctx.beginPath(); ctx.rect(x, 0, w, H); ctx.clip();
-            ctx.drawImage(b, ...rb);
-            ctx.restore();
+            ctx.rect(x, 0, f >= 1 ? ridge + 1 : ridge * f, H);
+            any = true;
           }
+          if (any) { ctx.clip(); ctx.drawImage(sb, dx, 0); }
+          ctx.restore();
 
           // the plastic ridges catch the light most while the picture is changing, and a soft sheen runs across
           const mid = 1 - Math.abs(p - 0.5) * 2;
-          const g = ctx.createLinearGradient(0, 0, ridge, 0);
-          g.addColorStop(0, "rgba(255,255,255,0)");
-          g.addColorStop(0.15, `rgba(255,255,255,${0.10 + 0.22 * mid})`);
-          g.addColorStop(0.3, "rgba(255,255,255,0)");
-          g.addColorStop(0.85, `rgba(40,25,15,${0.05 + 0.10 * mid})`);
-          g.addColorStop(1, "rgba(40,25,15,0)");
           ctx.save();
-          ctx.fillStyle = ctx.createPattern((() => {
-            const pc = document.createElement("canvas"); pc.width = ridge; pc.height = 2;
-            const pg = pc.getContext("2d"); pg.fillStyle = g; pg.fillRect(0, 0, ridge, 2); return pc;
-          })(), "repeat");
-          ctx.fillRect(0, 0, W, H);
+          ctx.globalAlpha = 0.10 + 0.22 * mid;
+          ctx.fillStyle = ridges; ctx.fillRect(0, 0, W, H);
+          ctx.globalAlpha = 1;
           const sx = (p * 1.6 - 0.3) * W;
           const sh = ctx.createLinearGradient(sx - W * 0.35, 0, sx + W * 0.35, H * 0.4);
           sh.addColorStop(0, "rgba(255,255,255,0)");
           sh.addColorStop(0.5, `rgba(255,250,240,${0.10 + 0.16 * mid})`);
           sh.addColorStop(1, "rgba(255,255,255,0)");
           ctx.fillStyle = sh; ctx.fillRect(0, 0, W, H);
-          if (mid > 0.02) {
-            ctx.globalCompositeOperation = "screen";
-            for (let x = 0; x < W; x += ridge) {
-              const hue = (x / W * 300 + p * 540) % 360;
-              ctx.fillStyle = `hsla(${hue}, 90%, 62%, ${0.32 * mid * mid})`;
-              ctx.fillRect(x + ridge * 0.1, 0, ridge * 0.22, H);
-            }
-          }
           ctx.restore();
-          // the card's turn, its glare and the foil's rainbow follow the same tilt
-          const turn = (p - 0.5) * 2;
-          win.style.setProperty("--g", turn.toFixed(3));
-          win.style.setProperty("--gx", `${(50 + turn * 60).toFixed(1)}%`);
-          win.style.setProperty("--hx", `${(50 + turn * 55).toFixed(1)}%`);
-          requestAnimationFrame(draw);
+          cv.classList.add("ready");
         };
-        requestAnimationFrame(draw);
+        setTimeout(() => requestAnimationFrame(draw), 120);
       });
     </script>
   </body>
