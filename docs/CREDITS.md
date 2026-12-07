@@ -196,7 +196,7 @@ Cảnh lối vào qua các vòm hoa `gate-arches.webp`, chùm bóng bay `balloon
 
 ## Mẫu 22 · Ô cửa vòm (t34)
 
-Không có tranh vẽ: hoạ tiết duy nhất là ô vòm khoét giấy và chữ số, dựng bằng CSS. Ảnh bìa mẫu (`my-wed/src/static/t34/demo/`): cảnh nhà kính do chủ repo tự tạo bằng Gemini (ảnh gốc, nền không người, dâu rể trên nền xanh, cành lá phía trước trên nền xanh), tách thành 3 lớp chiều sâu. Album và ảnh cuối dùng lại bộ ảnh của Mẫu 2 (`my-wed/src/static/t33/demo/`, chủ repo đã mua bản quyền).
+Không có tranh vẽ: hoạ tiết duy nhất là ô vòm khoét giấy và chữ số, dựng bằng CSS. Ảnh bìa mẫu (`my-wed/src/static/t34/demo/cover.webp`): cảnh nhà kính do chủ repo tự tạo bằng Gemini. Trang bìa là thẻ hình nháy: nghiêng máy thì chuyển sang ảnh thứ hai, ảnh dâu rể dưới voan của Mẫu 2 (`my-wed/src/static/t33/demo/cover.webp`). Album và ảnh cuối dùng lại bộ ảnh của Mẫu 2 (`my-wed/src/static/t33/demo/`, chủ repo đã mua bản quyền).
 
 ## Ảnh nền được phóng to bằng AI (27/11/2026)
 

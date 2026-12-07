@@ -135,6 +135,34 @@ async function depthGL(canvas: HTMLCanvasElement, src: string, depth: string, st
   return { draw, dispose: () => gl.getExtension("WEBGL_lose_context")?.loseContext() };
 }
 
+/** "tilt" once the phone's tilt can be read (Android at once; iPhone after the "Mở thiệp" tap or the first tap
+ *  anywhere), "ask" while an iPhone waits for that tap, "off" where there is no tilt or the guest wants less motion. */
+export function useTiltMode(): Mode {
+  const [mode, setMode] = useState<Mode>("off");
+  useEffect(() => {
+    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return undefined;
+    const DOE = (window as any).DeviceOrientationEvent as DOEStatic | undefined;
+    if (!DOE) return undefined;
+    if (typeof DOE.requestPermission !== "function") {
+      setMode("tilt"); // Android: no asking
+      return undefined;
+    }
+    // iOS: wait for the "Mở thiệp" tap (askTilt), or, if the card was opened without it, the first tap anywhere
+    if (tiltState === "off") tiltState = "ask";
+    setMode(tiltState);
+    tiltListeners.add(setMode);
+    const tap = () => tiltState === "ask" && askTilt();
+    window.addEventListener("touchend", tap);
+    window.addEventListener("click", tap);
+    return () => {
+      tiltListeners.delete(setMode);
+      window.removeEventListener("touchend", tap);
+      window.removeEventListener("click", tap);
+    };
+  }, []);
+  return mode;
+}
+
 export function SpatialPhoto({
   layers,
   ratio = 3 / 4,
@@ -173,7 +201,7 @@ export function SpatialPhoto({
   const canvas = useRef<HTMLCanvasElement>(null);
   const glRef = useRef<DepthGL | null>(null);
   const [glReady, setGlReady] = useState(false);
-  const [mode, setMode] = useState<Mode>("off");
+  const mode = useTiltMode();
 
   // place every layer for a tilt of (x, y), each grown just enough that its edges never show when it slides
   const place = (x: number, y: number) => {
@@ -192,29 +220,7 @@ export function SpatialPhoto({
     });
   };
 
-  // ---- does this phone give tilt, and does it need asking? ------------------------------------------------
-  useEffect(() => {
-    place(0, 0);
-    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return undefined;
-    const DOE = (window as any).DeviceOrientationEvent as DOEStatic | undefined;
-    if (!DOE) return undefined;
-    if (typeof DOE.requestPermission !== "function") {
-      setMode("tilt"); // Android: no asking
-      return undefined;
-    }
-    // iOS: wait for the "Mở thiệp" tap (askTilt), or, if the card was opened without it, the first tap anywhere
-    if (tiltState === "off") tiltState = "ask";
-    setMode(tiltState);
-    tiltListeners.add(setMode);
-    const tap = () => tiltState === "ask" && askTilt();
-    window.addEventListener("touchend", tap);
-    window.addEventListener("click", tap);
-    return () => {
-      tiltListeners.delete(setMode);
-      window.removeEventListener("touchend", tap);
-      window.removeEventListener("click", tap);
-    };
-  }, []);
+  useEffect(() => place(0, 0), []);
 
   // ---- tilt: follow the phone at once --------------------------------------------------------------------
   useEffect(() => {

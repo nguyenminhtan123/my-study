@@ -16,15 +16,12 @@ import {
   photoSrc,
   useGuestName,
 } from "@/templates/_kit/sections";
-import demoCover from "@/static/t34/demo/cover.webp";
-import layerBack from "@/static/t34/demo/back.webp";
-import layerCouple from "@/static/t34/demo/couple.webp";
-import layerFront from "@/static/t34/demo/front.webp";
-import { SpatialLayer, SpatialPhoto } from "@/templates/_kit/spatial";
+import { LenticularPhoto } from "@/templates/_kit/lenticular";
 
 // Template 34: Ô cửa vòm. Plain ivory paper; every photo is seen through an arch cut in it, with big numbers in
 // the paper's own colour standing on the foot of the arch (the date on the cover, 01 02 03 in the album, "Cảm ơn"
-// at the end). On the cover the paper stays still and the photo slides behind the window as the phone tilts.
+// at the end). The cover's window is a lenticular card ("thẻ hình nháy"): tilting the phone turns it from the cover
+// photo to a second one (the "flip" slot), see _kit/lenticular.tsx. It replaced a depth effect the owner found fake.
 // Approved mockup: design/t34/mockup.html.
 
 // iPhone: the waiting screen stops at "Mở thiệp" (--k-tap), and that tap asks for the phone's tilt
@@ -33,40 +30,25 @@ const IOS =
   (/iPhone|iPad|iPod/.test(navigator.userAgent) ||
     (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1));
 
-// The demo cover in three layers, like a paper card with a greenhouse behind its window: soft branches and bushes
-// in front stay still, the couple slides a little and the greenhouse behind more (against the tilt). A couple's own photo is one layer
-// that slides the same way.
-const coverLayers = (photo: PhotoSlot): SpatialLayer[] =>
-  photoSrc(photo) === demoCover
-    ? [
-        { src: layerBack, depth: -30 },
-        { src: layerCouple, depth: -10 },
-        { src: layerFront, depth: 0 },
-      ]
-    : [{ src: photoSrc(photo), depth: -30 }];
-
 /** A photo seen through an arch cut in the paper; `num` stands on its foot in the paper's colour. */
 const Window = ({
   photo,
+  flip,
   num,
-  tilt = false,
   className = "",
   style,
 }: {
   photo: PhotoSlot;
+  /** a second photo: the window becomes a lenticular card that turns to it as the phone tilts */
+  flip?: PhotoSlot;
   num?: string;
-  tilt?: boolean;
   className?: string;
   style?: CSSProperties;
 }) => (
   <div className={`t34-win ${className}`} style={style}>
     <div className="t34-hole">
-      {tilt ? (
-        // the photo lies behind the paper: it moves against the tilt, and the cut's inner wall shows on the side
-        // the guest looks from (the shadow follows --tilt-x / --tilt-y)
-        <SpatialPhoto layers={coverLayers(photo)} maxTilt={12} style={{ width: "100%", height: "100%" }}>
-          <i className="t34-wall" />
-        </SpatialPhoto>
+      {flip ? (
+        <LenticularPhoto a={photoSrc(photo)} b={photoSrc(flip)} style={{ width: "100%", height: "100%" }} />
       ) : (
         <img src={photoSrc(photo)} alt={photo.label} />
       )}
@@ -113,7 +95,7 @@ const Template34 = ({ data }: { data: WeddingData }) => {
         {/* ---------- cover: the window, the date on its foot, the names ---------- */}
         <section className="t34-cover">
           <p className="t34-caps t34-rise">The wedding of</p>
-          <Window photo={photos.cover} num={`${d.day}.${d.month}`} tilt className="t34-cover-win t34-rise" />
+          <Window photo={photos.cover} flip={photos.flip} num={`${d.day}.${d.month}`} className="t34-cover-win t34-rise" />
           <h1 className="t34-names t34-rise" style={{ fontSize: `${nameSize}px` }}>
             {data.groom}
             <i>và</i>
