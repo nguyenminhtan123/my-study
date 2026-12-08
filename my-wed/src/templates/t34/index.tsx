@@ -20,8 +20,9 @@ import { LenticularPhoto } from "@/templates/_kit/lenticular";
 
 // Template 34: Ô cửa vòm. Plain ivory paper; every photo is seen through an arch cut in it, with big numbers in
 // the paper's own colour standing on the foot of the arch (the date on the cover, 01 02 03 in the album, "Cảm ơn"
-// at the end). The cover's window is a lenticular card ("thẻ hình nháy"): tilting the phone turns it from the cover
-// photo to a second one (the "flip" slot), see _kit/lenticular.tsx. It replaced a depth effect the owner found fake.
+// at the end). The cover's window is a lenticular card ("thẻ hình nháy") of three photos: the cover in the middle,
+// "flip2" when the phone tilts left, "flip" when it tilts right; see _kit/lenticular.tsx. It replaced a depth effect
+// the owner found fake.
 // Approved mockup: design/t34/mockup.html.
 
 // iPhone: the waiting screen stops at "Mở thiệp" (--k-tap), and that tap asks for the phone's tilt
@@ -33,22 +34,28 @@ const IOS =
 /** A photo seen through an arch cut in the paper; `num` stands on its foot in the paper's colour. */
 const Window = ({
   photo,
-  flip,
+  left,
+  right,
   num,
   className = "",
   style,
 }: {
   photo: PhotoSlot;
-  /** a second photo: the window becomes a lenticular card that turns to it as the phone tilts */
-  flip?: PhotoSlot;
+  /** photos on either side: the window becomes a lenticular card that turns to them as the phone tilts */
+  left?: PhotoSlot;
+  right?: PhotoSlot;
   num?: string;
   className?: string;
   style?: CSSProperties;
 }) => (
   <div className={`t34-win ${className}`} style={style}>
     <div className="t34-hole">
-      {flip ? (
-        <LenticularPhoto a={photoSrc(photo)} b={photoSrc(flip)} style={{ width: "100%", height: "100%" }} />
+      {left || right ? (
+        <LenticularPhoto
+          photos={[left, photo, right].filter((p): p is PhotoSlot => !!p).map(photoSrc)}
+          start={left ? 1 : 0}
+          style={{ width: "100%", height: "100%" }}
+        />
       ) : (
         <img src={photoSrc(photo)} alt={photo.label} />
       )}
@@ -95,7 +102,7 @@ const Template34 = ({ data }: { data: WeddingData }) => {
         {/* ---------- cover: the window, the date on its foot, the names ---------- */}
         <section className="t34-cover">
           <p className="t34-caps t34-rise">The wedding of</p>
-          <Window photo={photos.cover} flip={photos.flip} num={`${d.day}.${d.month}`} className="t34-cover-win t34-rise" />
+          <Window photo={photos.cover} left={photos.flip2} right={photos.flip} num={`${d.day}.${d.month}`} className="t34-cover-win t34-rise" />
           <h1 className="t34-names t34-rise" style={{ fontSize: `${nameSize}px` }}>
             {data.groom}
             <i>và</i>
