@@ -1,0 +1,82 @@
+<!doctype html>
+<!-- Mẫu 22: three ways to show the wedding day, for the owner to pick (the month grid with a petal looked bad).
+     Render: node scripts/design/mockup.mjs design/t34/calendar-options.html <out.jpg> -->
+<html lang="vi">
+  <head>
+    <meta charset="utf-8" />
+    <link rel="stylesheet" href="../../node_modules/@fontsource/be-vietnam-pro/latin-400.css" />
+    <link rel="stylesheet" href="../../node_modules/@fontsource/be-vietnam-pro/vietnamese-400.css" />
+    <link rel="stylesheet" href="../../node_modules/@fontsource/be-vietnam-pro/latin-500.css" />
+    <link rel="stylesheet" href="../../node_modules/@fontsource/be-vietnam-pro/vietnamese-500.css" />
+    <link rel="stylesheet" href="../../node_modules/@fontsource/be-vietnam-pro/latin-700.css" />
+    <link rel="stylesheet" href="../../node_modules/@fontsource/fahkwang/latin-300.css" />
+    <link rel="stylesheet" href="../../node_modules/@fontsource/fahkwang/vietnamese-300.css" />
+    <link rel="stylesheet" href="../../node_modules/@fontsource/fahkwang/latin-400.css" />
+    <link rel="stylesheet" href="../../node_modules/@fontsource/fahkwang/vietnamese-400.css" />
+    <style>
+      :root { --paper: #f9f4ea; --ink: #4b3428; --soft: #8a6f5f; --accent: #c4704e; --line: rgba(75, 52, 40, 0.22);
+        --num: "Be Vietnam Pro", system-ui, sans-serif; --text: "Fahkwang", "Be Vietnam Pro", sans-serif; }
+      body { margin: 0; background: #e6e1d9; }
+      .board { display: flex; gap: 18px; width: max-content; padding: 18px; background: #e6e1d9; }
+      .screen { position: relative; width: 390px; height: 844px; overflow: hidden; background: var(--paper) url(art/paper.jpg) top / 100% auto repeat-y;
+        color: var(--ink); font-family: var(--text); text-align: center; padding-top: 120px; box-sizing: border-box; }
+      .label { position: absolute; left: 8px; top: 6px; padding: 2px 8px; border-radius: 99px; background: rgba(0,0,0,.55); color: #fff; font: 500 11px var(--num); }
+      .caps { font: 500 10.5px/1 var(--num); letter-spacing: .32em; text-transform: uppercase; color: var(--soft); }
+      .bot { position: absolute; pointer-events: none; filter: drop-shadow(0 1px 1.5px rgba(60, 40, 25, .22)); }
+
+      /* A · the wedding week as one line, the day big under a pressed bloom */
+      .week { display: grid; grid-template-columns: repeat(7, 1fr); margin: 46px 18px 0; align-items: end; }
+      .week div { font: 300 22px/1 var(--text); color: var(--soft); }
+      .week small { display: block; margin-bottom: 14px; font: 500 9.5px var(--num); letter-spacing: .14em; color: var(--soft); }
+      .week .on { position: relative; color: var(--ink); font-size: 46px; font-weight: 400; }
+      .week .on small { color: var(--accent); }
+      .week .on img { position: absolute; left: 50%; top: -66px; width: 52px; margin-left: -26px; transform: rotate(-12deg); filter: drop-shadow(0 1px 1.5px rgba(60,40,25,.25)); }
+      .month { margin-top: 30px; font: 300 30px var(--text); }
+
+      /* B · the month in thin serif figures, no boxes; the day in the accent colour, a bloom tucked by the page */
+      .cal { display: grid; grid-template-columns: repeat(7, 1fr); gap: 16px 0; margin: 30px 30px 0; font: 300 17px var(--text); }
+      .cal .h { font: 500 9.5px var(--num); letter-spacing: .12em; color: var(--soft); }
+      .cal .on { color: var(--accent); font-weight: 400; font-size: 24px; line-height: 17px; text-decoration: underline 1px; text-underline-offset: 7px; }
+
+      /* C · the days around it rolling past, the day in the middle */
+      .roll { display: flex; justify-content: center; align-items: baseline; gap: 22px; margin-top: 40px;
+        -webkit-mask-image: linear-gradient(90deg, transparent, #000 30%, #000 70%, transparent); mask-image: linear-gradient(90deg, transparent, #000 30%, #000 70%, transparent); }
+      .roll span { font: 300 30px var(--text); color: var(--soft); }
+      .roll .on { font: 400 92px/1 var(--text); color: var(--ink); }
+      .roll-sub { margin-top: 18px; }
+    </style>
+  </head>
+  <body>
+    <div class="board">
+      <section class="screen">
+        <span class="label">A · Một tuần, ngày cưới dưới bông hoa ép</span>
+        <div class="caps">Tháng 12 · 2026</div>
+        <div class="week" style="margin-top: 110px">
+          <div><small>T2</small>21</div><div><small>T3</small>22</div><div><small>T4</small>23</div><div><small>T5</small>24</div>
+          <div><small>T6</small>25</div><div class="on"><img src="art/bloom.webp" /><small>T7</small>26</div><div><small>CN</small>27</div>
+        </div>
+        <div class="month">Tháng Mười Hai</div>
+      </section>
+      <section class="screen">
+        <span class="label">B · Cả tháng, chữ mảnh, ngày cưới gạch chân</span>
+        <img class="bot" src="art/bloom.webp" style="right: 14px; top: 76px; width: 64px; transform: rotate(18deg)" />
+        <div class="caps">Tháng 12 · 2026</div>
+        <div class="cal">
+          <div class="h">T2</div><div class="h">T3</div><div class="h">T4</div><div class="h">T5</div><div class="h">T6</div><div class="h">T7</div><div class="h">CN</div>
+          <div></div><div>1</div><div>2</div><div>3</div><div>4</div><div>5</div><div>6</div>
+          <div>7</div><div>8</div><div>9</div><div>10</div><div>11</div><div>12</div><div>13</div>
+          <div>14</div><div>15</div><div>16</div><div>17</div><div>18</div><div>19</div><div>20</div>
+          <div>21</div><div>22</div><div>23</div><div>24</div><div>25</div><div class="on">26</div><div>27</div>
+          <div>28</div><div>29</div><div>30</div><div>31</div>
+        </div>
+      </section>
+      <section class="screen">
+        <span class="label">C · Các ngày trôi qua, ngày cưới ở giữa</span>
+        <div class="caps">Tháng 12 · 2026</div>
+        <div class="roll"><span>23</span><span>24</span><span>25</span><span class="on">26</span><span>27</span><span>28</span><span>29</span></div>
+        <div class="caps roll-sub">Thứ bảy</div>
+        <img class="bot" src="art/bloom.webp" style="left: 50%; top: 150px; width: 40px; margin-left: 46px; transform: rotate(-10deg)" />
+      </section>
+    </div>
+  </body>
+</html>
