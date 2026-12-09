@@ -120,6 +120,12 @@
       .colonnade .win:nth-child(2) { width: 104px; height: 300px; }
       .colonnade .win:nth-child(3) { width: 78px; height: 240px; }
       .colonnade .num { --size: 40px; }
+      /* the days rolling past, the wedding day big in the middle with a pressed bloom on its corner */
+      .roll { display: flex; justify-content: center; align-items: baseline; gap: 22px; margin-top: 24px;
+        -webkit-mask-image: linear-gradient(90deg, transparent, #000 30%, #000 70%, transparent); mask-image: linear-gradient(90deg, transparent, #000 30%, #000 70%, transparent); }
+      .roll span { font: 300 30px var(--text); color: var(--soft); }
+      .roll .on { position: relative; font: 400 92px/1 var(--text); color: var(--ink); }
+      .roll .on img { position: absolute; right: -20px; top: -10px; width: 40px; transform: rotate(-10deg); filter: drop-shadow(0 1px 1.5px rgba(60,40,25,.25)); }
       .cal .on span { position: relative; z-index: 0; background: none; color: var(--paper); border-radius: 0; }
       .cal .on span::before {
         content: ""; position: absolute; z-index: -1; left: 50%; top: 50%; width: 33px; height: 35px; margin: -17px 0 0 -16px;
@@ -196,14 +202,9 @@
         <div class="count">
           <div>25<small>Ngày</small></div><div>08<small>Giờ</small></div><div>41<small>Phút</small></div><div>12<small>Giây</small></div>
         </div>
-        <div class="caps" style="margin-top: 40px">Tháng 12 · 2026</div>
-        <div class="cal">
-          <div class="h">T2</div><div class="h">T3</div><div class="h">T4</div><div class="h">T5</div><div class="h">T6</div><div class="h">T7</div><div class="h">CN</div>
-          <div></div><div>1</div><div>2</div><div>3</div><div>4</div><div>5</div><div>6</div>
-          <div>7</div><div>8</div><div>9</div><div>10</div><div>11</div><div>12</div><div>13</div>
-          <div>14</div><div>15</div><div>16</div><div>17</div><div>18</div><div>19</div><div>20</div>
-          <div>21</div><div>22</div><div>23</div><div>24</div><div>25</div><div class="on"><span>26</span></div><div>27</div>
-        </div>
+        <div class="caps" style="margin-top: 44px">Tháng 12 · 2026</div>
+        <div class="roll"><span>23</span><span>24</span><span>25</span><span class="on">26<img src="art/bloom.webp" /></span><span>27</span><span>28</span><span>29</span></div>
+        <div class="caps" style="margin-top: 16px">Thứ bảy</div>
       </section>
 
       <!-- 5 · album: a colonnade of windows, then a wide one, petals fallen between -->
