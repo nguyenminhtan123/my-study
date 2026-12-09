@@ -71,9 +71,6 @@ const Window = ({
   </div>
 );
 
-/** a pressed flower laid on the paper (absolutely placed in its section) */
-const Bot = ({ src, style }: { src: string; style: CSSProperties }) => <img className="t34-bot" src={src} alt="" style={style} />;
-
 // a pressed flower in each window of the programme, in turn
 const PROG_ART = [babys, cosmos, olive, fern];
 
@@ -364,7 +361,6 @@ const Template34 = ({ data }: { data: WeddingData }) => {
 
         {/* ---------- thanks: the window again, the word on its foot ---------- */}
         <footer className="t34-sec t34-thanks">
-          <Bot src={olive} style={{ left: 30, top: 40, width: 120, transform: "rotate(-30deg)" }} />
           <div data-anim="zoom">
             <Window photo={photos.destiny} num="Cảm ơn" className="t34-thanks-win" />
           </div>
