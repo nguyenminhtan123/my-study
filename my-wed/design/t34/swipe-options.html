@@ -1,0 +1,74 @@
+<!doctype html>
+<!-- Mẫu 22: four ways to swipe through the album, each caught mid-swipe, for the owner to pick.
+     Render: node scripts/design/mockup.mjs design/t34/swipe-options.html <out.jpg> -->
+<html lang="vi">
+  <head>
+    <meta charset="utf-8" />
+    <link rel="stylesheet" href="../../node_modules/@fontsource/be-vietnam-pro/latin-500.css" />
+    <link rel="stylesheet" href="../../node_modules/@fontsource/be-vietnam-pro/vietnamese-500.css" />
+    <link rel="stylesheet" href="../../node_modules/@fontsource/fahkwang/latin-300.css" />
+    <link rel="stylesheet" href="../../node_modules/@fontsource/fahkwang/vietnamese-300.css" />
+    <style>
+      :root { --paper: #f9f4ea; --ink: #4b3428; --soft: #8a6f5f; --accent: #c4704e; --line: rgba(75, 52, 40, 0.22);
+        --num: "Be Vietnam Pro", system-ui, sans-serif; --text: "Fahkwang", "Be Vietnam Pro", sans-serif; }
+      body { margin: 0; background: #e6e1d9; }
+      .board { display: flex; gap: 18px; width: max-content; padding: 18px; background: #e6e1d9; }
+      .screen { position: relative; width: 390px; height: 700px; overflow: hidden; background: var(--paper) url(art/paper.jpg) top / 100% auto repeat-y;
+        color: var(--ink); font-family: var(--text); text-align: center; padding-top: 64px; box-sizing: border-box; }
+      .label { position: absolute; left: 8px; top: 6px; z-index: 20; padding: 2px 8px; border-radius: 99px; background: rgba(0,0,0,.55); color: #fff; font: 500 11px var(--num); }
+      .caps { font: 500 10.5px/1 var(--num); letter-spacing: .32em; text-transform: uppercase; color: var(--accent); }
+      .p { font: 300 13px/1.6 var(--text); color: var(--soft); position: absolute; left: 0; right: 0; bottom: 60px; }
+      .arch { position: absolute; overflow: hidden; border-radius: 999px 999px 0 0; box-shadow: inset 0 3px 10px rgba(60,40,25,.28); }
+      .arch img, .print img { width: 100%; height: 100%; object-fit: cover; display: block; }
+      .print { position: absolute; background: #fdfbf6; padding: 9px 9px 34px; box-shadow: 0 8px 20px rgba(60,40,25,.18); }
+      .bot { position: absolute; z-index: 9; pointer-events: none; filter: drop-shadow(0 1px 1.5px rgba(60, 40, 25, .22)); }
+      .hand { position: absolute; z-index: 15; font: 500 11px var(--num); letter-spacing: .2em; color: var(--soft); }
+    </style>
+  </head>
+  <body>
+    <div class="board">
+      <!-- A · a stack of prints: the top one is pushed away to the side, the next lies under it -->
+      <section class="screen">
+        <span class="label">A · Xấp ảnh in: vuốt ảnh trên cùng sang bên</span>
+        <div class="caps">Khoảnh khắc</div>
+        <div class="print" style="left: 70px; top: 130px; width: 230px; height: 300px; transform: rotate(5deg)"><img src="../../src/static/t33/demo/album4.webp" /></div>
+        <div class="print" style="left: 64px; top: 124px; width: 230px; height: 300px; transform: rotate(-3deg)"><img src="../../src/static/t33/demo/album2.webp" /></div>
+        <div class="print" style="left: 150px; top: 110px; width: 230px; height: 300px; transform: rotate(14deg)"><img src="../../src/static/t33/demo/album1.webp" /></div>
+        <img class="bot" src="art/bloom.webp" style="left: 330px; top: 96px; width: 56px; transform: rotate(10deg)" />
+        <p class="p">2 / 4 · Vuốt để xem ảnh tiếp</p>
+      </section>
+      <!-- B · coverflow of windows: the middle one big and straight, the others smaller, turned away -->
+      <section class="screen" style="perspective: 800px">
+        <span class="label">B · Dãy ô vòm xoay: ô giữa lớn, hai bên nghiêng</span>
+        <div class="caps">Khoảnh khắc</div>
+        <div class="arch" style="left: -70px; top: 170px; width: 170px; height: 250px; transform: rotateY(38deg); opacity: .8"><img src="../../src/static/t33/demo/album4.webp" /></div>
+        <div class="arch" style="right: -70px; top: 170px; width: 170px; height: 250px; transform: rotateY(-38deg); opacity: .8"><img src="../../src/static/t33/demo/album2.webp" /></div>
+        <div class="arch" style="left: 75px; top: 120px; width: 240px; height: 350px; z-index: 2; box-shadow: 0 10px 26px rgba(60,40,25,.25)"><img src="../../src/static/t33/demo/album1.webp" /></div>
+        <p class="p">Vuốt để xoay</p>
+      </section>
+      <!-- C · one window cut in the paper; the photos slide past behind it, as if seen through a window -->
+      <section class="screen">
+        <span class="label">C · Một ô vòm cố định, ảnh trượt qua phía sau</span>
+        <div class="caps">Khoảnh khắc</div>
+        <div class="arch" style="left: 55px; top: 120px; width: 280px; height: 400px">
+          <div style="display: flex; height: 100%; width: 200%; transform: translateX(-38%)">
+            <img src="../../src/static/t33/demo/album1.webp" style="width: 50%; flex: none" />
+            <img src="../../src/static/t33/demo/album2.webp" style="width: 50%; flex: none" />
+          </div>
+        </div>
+        <img class="bot" src="art/olive.webp" style="left: 10px; top: 90px; width: 90px; transform: rotate(-24deg)" />
+        <p class="p">— 2 / 4 —</p>
+      </section>
+      <!-- D · the prints fanned out like a hand of cards; a swipe turns the fan -->
+      <section class="screen">
+        <span class="label">D · Ảnh xoè như quạt, vuốt để xoay quạt</span>
+        <div class="caps">Khoảnh khắc</div>
+        <div class="print" style="left: 80px; top: 170px; width: 200px; height: 260px; transform-origin: 50% 160%; transform: rotate(-24deg)"><img src="../../src/static/t33/demo/album4.webp" /></div>
+        <div class="print" style="left: 100px; top: 170px; width: 200px; height: 260px; transform-origin: 50% 160%; transform: rotate(24deg)"><img src="../../src/static/t33/demo/album3.webp" /></div>
+        <div class="print" style="left: 90px; top: 150px; width: 200px; height: 260px; transform-origin: 50% 160%; transform: rotate(0deg); z-index: 3"><img src="../../src/static/t33/demo/album1.webp" /></div>
+        <img class="bot" src="art/petals.webp" style="right: 20px; bottom: 120px; width: 70px" />
+        <p class="p">Vuốt để xoay</p>
+      </section>
+    </div>
+  </body>
+</html>
