@@ -5,7 +5,11 @@ By default the page fills the whole screen as in Zalo: white status bar text and
 Record at the full screen size:  TIKTOK_VIEW=393x852 TIKTOK_DPR=2 node scripts/design/tiktok.mjs t33 rec.mp4 stops.json
 With --header a white title bar (with <title>) sits above the page instead; record at 393x761 then. The background loops for as long as the recording runs."""
 import argparse
+import json
 import subprocess
+
+import cv2
+import numpy as np
 
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
@@ -29,6 +33,7 @@ ap.add_argument("--dy", type=int, default=28, help="lower the phone's top by thi
 ap.add_argument("--header", action="store_true", help="white title bar above the page instead of the full-screen Zalo look")
 ap.add_argument("--pill-from", type=float, default=0, help="seconds into the recording before the Zalo capsule is drawn (a real Zalo recording before then has its own)")
 ap.add_argument("--enter", choices=["fade", "slide"], default="fade", help="the phone fades in, or slides up from below")
+ap.add_argument("--turn", default=None, help="json from tiktok-frames.mjs: how far a lenticular card is turned in each recorded frame (-1..1); the phone tilts to match, as if held and turned")
 a = ap.parse_args()
 
 # phone geometry: an iPhone screen is 393x852 points
@@ -230,6 +235,28 @@ def emit(n, layer, rise):
     enc.stdin.write(canvas.convert("RGB").tobytes())
 
 
+# the phone turned about its upright axis by deg, in perspective (as a hand turns it to flip the card)
+TURN_DEG, FOCAL = 13, 2600
+turns = json.load(open(a.turn)) if a.turn else []
+
+
+def turned(layer, deg):
+    if abs(deg) < 0.05:
+        return layer
+    t = np.radians(deg)
+    cx, cy = PX + PW / 2, PY + PH / 2
+    src = np.float32([[0, 0], [W, 0], [W, H], [0, H]])
+    dst = []
+    for x, y in src:
+        x0, y0 = x - cx, y - cy
+        z = x0 * np.sin(t)
+        s = FOCAL / (FOCAL + z)
+        dst.append([cx + x0 * np.cos(t) * s, cy + y0 * s])
+    m = cv2.getPerspectiveTransform(src, np.float32(dst))
+    arr = cv2.warpPerspective(np.asarray(layer), m, (W, H), flags=cv2.INTER_LINEAR, borderValue=(0, 0, 0, 0))
+    return Image.fromarray(arr, "RGBA")
+
+
 n = 0
 rec = frames(a.rec, rw, rh, a.start, (CW, CH))
 first = phone(next(rec), 0)
@@ -242,8 +269,15 @@ for i in range(rise_n):
     n += 1
 emit(n, first, 1)
 n += 1
+skip = round(a.start * FPS)
+deg = 0.0
 for j, f in enumerate(rec, 1):
-    emit(n, phone(f, j / FPS), 1)
+    layer = phone(f, j / FPS)
+    if turns:
+        v = turns[min(len(turns) - 1, skip + j)]
+        deg += ((v or 0) * TURN_DEG - deg) * 0.25  # eases back to straight once the card scrolls away
+        layer = turned(layer, deg)
+    emit(n, layer, 1)
     n += 1
 enc.stdin.close()
 enc.wait()

@@ -40,7 +40,9 @@ fi
 # 3. the video: 1 s of the background alone, the phone fades in, the card is scrolled part by part
 # shellcheck disable=SC2086 # PHONE_ARGS is a list of extra phone.py options, e.g. "--dy 340" (room above the phone
 # for on-screen captions, as the voice-over videos need)
-"$py" "$here/phone.py" "$tmp/rec.mp4" "$start" "$bg" "" "$tmp/phone.mp4" --intro 1.0 --rise 0.9 ${PHONE_ARGS:-}
+turn=()
+[ -f "$tmp/rec.mp4.turn.json" ] && turn=(--turn "$tmp/rec.mp4.turn.json") # a lenticular card: the phone tilts with it
+"$py" "$here/phone.py" "$tmp/rec.mp4" "$start" "$bg" "" "$tmp/phone.mp4" --intro 1.0 --rise 0.9 ${PHONE_ARGS:-} "${turn[@]}"
 cp "$tmp/phone.mp4" "$out/$id-video.mp4"
 
 # 4. the cover: the phone at 2.6 s, inside the part of the cover the profile grid shows

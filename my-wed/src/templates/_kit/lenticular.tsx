@@ -11,7 +11,8 @@
 // Speed (it runs on phones): the photos are scaled to the card's size once, into canvases a little wider than it
 // (room to slide); each frame only copies pixels, the next photo once through one clip of all its ridges, and
 // nothing is drawn while the card is still. The start photo shows as a plain <img> until the card is ready.
-// Tests pin the card with window.__lenticularP = 0 .. photos-1 (frame-by-frame recording).
+// Tests pin the card with window.__lenticularP = 0 .. photos-1 (frame-by-frame recording); the card tells how far it
+// is turned in window.__lenticularTurn (-1..1, null off screen), which the TikTok video uses to tilt the phone.
 //
 // Design trial: my-wed/design/t34/lenticular.html.
 
@@ -137,6 +138,8 @@ export function LenticularPhoto({
       p += (s.target - p) * 0.12;
       const pinned = (window as any).__lenticularP;
       if (typeof pinned === "number") p = clamp(pinned, 0, last);
+      // how far the card is turned, -1 (left) .. 1 (right): the TikTok recorder tilts the drawn phone to match
+      (window as any).__lenticularTurn = (2 * p) / last - 1;
       if (Math.abs(p - drawnP) < 0.0015) return;
       drawnP = p;
 
@@ -193,6 +196,7 @@ export function LenticularPhoto({
     // draw only while the card is on screen
     const io = new IntersectionObserver(([e]) => {
       st.current.visible = e.isIntersecting;
+      if (!e.isIntersecting) (window as any).__lenticularTurn = null;
     });
     io.observe(host);
     return () => {

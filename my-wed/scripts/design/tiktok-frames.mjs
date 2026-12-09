@@ -109,11 +109,14 @@ const scrollAt = (t) => {
 await openIntro(page);
 let total = Infinity;
 let n = 0;
+// a lenticular card on the page reports how far it is turned; the phone in the video tilts with it (phone.py --turn)
+const turns = [];
 for (let t = 0; t <= total; t += DT, n++) {
   if (total === Infinity && t >= plan.intro) total = (await sectionStops(t)) + plan.end;
   await setScroll(scrollAt(t));
   await tick(DT);
   await page.screenshot({ path: join(dir, `f${String(n).padStart(5, "0")}.jpg`), type: "jpeg", quality: 92 });
+  turns.push(await page.evaluate(() => window.__lenticularTurn ?? null));
 }
 await browser.close();
 
@@ -124,4 +127,5 @@ execFileSync(ffmpeg, [
 ]);
 rmSync(dir, { recursive: true, force: true });
 writeFileSync(`${out}.json`, JSON.stringify({ intro: plan.intro / 1000 }));
+if (turns.some((v) => v != null)) writeFileSync(`${out}.turn.json`, JSON.stringify(turns));
 console.log(`${out}: ${n} frames, ${(n / FPS).toFixed(1)} s, scrolling from ${(plan.intro / 1000).toFixed(1)} s`);
