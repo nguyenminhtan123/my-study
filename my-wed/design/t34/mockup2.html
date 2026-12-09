@@ -1,0 +1,255 @@
+<!doctype html>
+<!--
+  t34 "Ô cửa vòm", second mockup: the owner found the first one bare. Same arches and numbers, now on real cotton
+  paper with pressed flowers tucked round the windows, the invitation on a vellum sheet closed by a wax seal, the
+  programme as a row of small windows and the album as a colonnade. Art: design/t34/art (the owner's Gemini pieces).
+  Render: node scripts/design/mockup.mjs design/t34/mockup2.html <out.jpg>
+  The one motif: a photo seen through an arch cut in plain ivory paper, with big numbers in the paper's own colour
+  lying over the foot of the arch. On the cover the photo slides behind the window as the phone tilts.
+-->
+<html lang="vi">
+  <head>
+    <meta charset="utf-8" />
+    <link rel="stylesheet" href="../../node_modules/@fontsource/be-vietnam-pro/latin-300.css" />
+    <link rel="stylesheet" href="../../node_modules/@fontsource/be-vietnam-pro/vietnamese-300.css" />
+    <link rel="stylesheet" href="../../node_modules/@fontsource/be-vietnam-pro/latin-400.css" />
+    <link rel="stylesheet" href="../../node_modules/@fontsource/be-vietnam-pro/vietnamese-400.css" />
+    <link rel="stylesheet" href="../../node_modules/@fontsource/be-vietnam-pro/latin-500.css" />
+    <link rel="stylesheet" href="../../node_modules/@fontsource/be-vietnam-pro/vietnamese-500.css" />
+    <link rel="stylesheet" href="../../node_modules/@fontsource/be-vietnam-pro/latin-700.css" />
+    <link rel="stylesheet" href="../../node_modules/@fontsource/be-vietnam-pro/vietnamese-700.css" />
+    <link rel="stylesheet" href="../../node_modules/@fontsource/fahkwang/latin-300.css" />
+    <link rel="stylesheet" href="../../node_modules/@fontsource/fahkwang/vietnamese-300.css" />
+    <link rel="stylesheet" href="../../node_modules/@fontsource/fahkwang/latin-400.css" />
+    <link rel="stylesheet" href="../../node_modules/@fontsource/fahkwang/vietnamese-400.css" />
+    <style>
+      :root {
+        /* design tokens: copy unchanged into styles.scss */
+        --paper: #f9f4ea;
+        --ink: #4b3428;
+        --soft: #8a6f5f;
+        --accent: #c4704e;
+        --line: rgba(75, 52, 40, 0.22);
+        --num: "Be Vietnam Pro", system-ui, sans-serif;
+        --text: "Fahkwang", "Be Vietnam Pro", sans-serif;
+      }
+      body { margin: 0; background: #e6e1d9; }
+      .board { display: flex; gap: 18px; width: max-content; padding: 18px; background: #e6e1d9; }
+      .screen {
+        position: relative; width: 390px; height: 844px; overflow: hidden;
+        background: var(--paper); color: var(--ink); font-family: var(--text); text-align: center;
+      }
+      .label { position: absolute; left: 8px; top: 6px; z-index: 9; padding: 2px 8px; border-radius: 99px; background: rgba(0,0,0,.55); color: #fff; font: 500 11px var(--num); }
+
+      /* small caps label */
+      .caps { font: 500 10.5px/1 var(--num); letter-spacing: .32em; text-transform: uppercase; color: var(--soft); }
+      .caps.accent { color: var(--accent); }
+      .rule { width: 36px; height: 1px; background: var(--line); margin: 18px auto; }
+
+      /* the motif: an arch window cut in the paper, big paper-coloured numbers over its foot */
+      .win { position: relative; margin: 0 auto; }
+      .win .hole { position: absolute; inset: 0; border-radius: 999px 999px 0 0; overflow: hidden; box-shadow: inset 0 3px 10px rgba(60, 40, 25, .28); }
+      .win .hole img { width: 100%; height: 100%; object-fit: cover; display: block; }
+      .win .num {
+        position: absolute; left: 50%; transform: translateX(-50%); white-space: nowrap;
+        font: 700 var(--size, 95px)/1 var(--num); letter-spacing: -0.04em; color: var(--paper);
+        /* the digits stand on the foot of the window, like paper reaching up into it */
+        bottom: var(--drop, -0.2em);
+      }
+
+      /* 2 · cover */
+      .cover { padding-top: 86px; }
+      .cover .win { width: 314px; height: 392px; margin-top: 22px; }
+      .names { margin-top: 56px; font: 300 30px/1.25 var(--text); letter-spacing: .04em; }
+      .names i { display: block; font: 400 11px/2.4 var(--num); font-style: normal; letter-spacing: .3em; color: var(--soft); text-transform: uppercase; }
+      .hint { position: absolute; bottom: 30px; left: 0; right: 0; }
+
+      /* 3 · families */
+      .fam { display: grid; grid-template-columns: 1fr 1px 1fr; gap: 12px; margin: 26px 18px 0; font: 300 13px/1.7 var(--text); white-space: nowrap; }
+      .fam .bar { background: var(--line); }
+      .big-name { font: 300 34px/1.15 var(--text); margin: 6px 0; }
+      .guest { font: 400 28px/1.3 var(--text); color: var(--accent); margin: 10px 0 6px; }
+      .p { font: 300 14px/1.7 var(--text); color: var(--soft); margin: 0 40px; }
+
+      /* 4 · date & venue */
+      .huge { font: 700 120px/0.9 var(--num); letter-spacing: -0.05em; color: var(--ink); }
+      .dline { display: flex; justify-content: center; align-items: center; gap: 14px; font: 400 13px var(--num); letter-spacing: .18em; text-transform: uppercase; }
+      .dline b { font: 700 40px var(--num); letter-spacing: -0.03em; }
+      .dline span { width: 1px; height: 26px; background: var(--line); }
+      .link { display: inline-block; margin-top: 14px; font: 500 12px var(--num); letter-spacing: .22em; text-transform: uppercase; color: var(--accent); border-bottom: 1px solid var(--accent); padding-bottom: 3px; }
+
+      /* 5 · album: the same windows, numbered */
+      .album { display: grid; grid-template-columns: 1fr 1fr; gap: 26px 18px; margin: 28px 26px 0; }
+      .album .win { width: 100%; height: 230px; }
+      .album .win:nth-child(even) { margin-top: 44px; }
+
+      /* 6 · countdown & calendar & programme */
+      .count { display: flex; justify-content: center; gap: 18px; margin-top: 18px; }
+      .count div { font: 700 46px/1 var(--num); letter-spacing: -0.03em; }
+      .count small { display: block; margin-top: 8px; font: 400 10px var(--num); letter-spacing: .25em; text-transform: uppercase; color: var(--soft); }
+      .cal { display: grid; grid-template-columns: repeat(7, 1fr); gap: 10px 0; margin: 22px 34px 0; font: 400 13px var(--num); }
+      .cal .h { font-size: 10px; letter-spacing: .1em; color: var(--soft); }
+      .cal .on span { display: inline-block; width: 30px; padding: 6px 0 4px; margin: -6px 0 -4px; border-radius: 99px 99px 3px 3px; background: var(--accent); color: var(--paper); font-weight: 700; }
+      .prog { margin: 26px 54px 0; }
+      .prog div { display: flex; align-items: baseline; gap: 18px; padding: 11px 0; border-bottom: 1px solid var(--line); text-align: left; font: 300 15px var(--text); }
+      .prog b { font: 700 22px var(--num); letter-spacing: -0.02em; width: 70px; }
+
+      /* 7 · rsvp */
+      .form { margin: 24px 36px 0; text-align: left; }
+      .field { border-bottom: 1px solid var(--line); padding: 14px 2px 8px; font: 300 14px var(--text); color: var(--soft); }
+      .opts { display: flex; gap: 22px; margin: 18px 2px 0; font: 400 13px var(--num); }
+      .opts .on { color: var(--accent); border-bottom: 1px solid var(--accent); }
+      .btn { margin: 26px auto 0; width: 220px; padding: 14px 0; border-radius: 99px; background: var(--ink); color: var(--paper); font: 500 12px var(--num); letter-spacing: .28em; text-transform: uppercase; text-align: center; }
+      /* v2: real paper, pressed flowers, vellum, wax */
+      .screen { background: var(--paper) url(art/paper.jpg) top / 100% auto repeat-y; }
+      .bot { position: absolute; z-index: 3; pointer-events: none; filter: drop-shadow(0 1px 1.5px rgba(60, 40, 25, .22)); }
+      .win { z-index: 2; }
+      .vellum {
+        position: relative; margin: 0 22px; padding: 44px 24px 30px; transform: rotate(-1.2deg);
+        background: url(art/vellum.webp) center / 100% 100%; box-shadow: 0 6px 18px rgba(60, 40, 25, .10);
+      }
+      .seal { position: absolute; left: 50%; top: -34px; width: 74px; margin-left: -37px; transform: rotate(8deg); filter: drop-shadow(0 3px 4px rgba(60, 30, 15, .3)); }
+      .row-arches { display: flex; justify-content: center; gap: 14px; margin-top: 26px; }
+      .row-arches .win { width: 98px; height: 132px; }
+      .row-arches .hole { background: #efe6d6; box-shadow: inset 0 3px 8px rgba(60,40,25,.30); }
+      .row-arches .hole img { object-fit: contain; padding: 14px 10px 26px; box-sizing: border-box; }
+      .row-arches .num { --size: 30px; bottom: -0.12em; color: var(--ink); }
+      .row-arches .lab { margin-top: 16px; font: 500 10px var(--num); letter-spacing: .22em; text-transform: uppercase; color: var(--soft); }
+      .colonnade { display: flex; align-items: flex-end; justify-content: center; gap: 10px; margin-top: 30px; }
+      .colonnade .win:nth-child(1) { width: 78px; height: 210px; }
+      .colonnade .win:nth-child(2) { width: 104px; height: 300px; }
+      .colonnade .win:nth-child(3) { width: 78px; height: 240px; }
+      .colonnade .num { --size: 40px; }
+      .wide-win .win { width: 330px; height: 250px; }
+    </style>
+  </head>
+  <body>
+    <div class="board">
+      <!-- 1 · cover: the lenticular window, an olive sprig and two cosmos tucked behind its edge -->
+      <section class="screen cover">
+        <span class="label">1 · Trang bìa (thẻ hình nháy 3 ảnh)</span>
+        <img class="bot" src="art/olive.webp" style="left: -14px; top: 92px; width: 120px; transform: rotate(-18deg)" />
+        <img class="bot" src="art/cosmos.webp" style="right: -44px; top: 410px; width: 118px; transform: rotate(14deg)" />
+        <div class="caps">The wedding of</div>
+        <div class="win">
+          <div class="hole"><img src="../../src/static/t34/demo/cover.webp" /></div>
+          <div class="num">26.12</div>
+        </div>
+        <div class="names">Đức Minh<i>và</i>Khánh Linh</div>
+        <div class="caps hint">Nghiêng máy · Cuộn xuống</div>
+      </section>
+
+      <!-- 2 · families, then the invitation on a vellum sheet sealed with wax -->
+      <section class="screen" style="padding-top: 74px">
+        <span class="label">2 · Hai họ & lời mời trên giấy vellum</span>
+        <img class="bot" src="art/babys.webp" style="left: -34px; top: 250px; width: 104px; transform: rotate(-16deg)" />
+        <div class="caps accent">Trân trọng báo tin lễ thành hôn</div>
+        <div class="fam">
+          <div><div class="caps" style="margin-bottom: 10px">Nhà trai</div>Ông Nguyễn Văn Hùng<br />Bà Trần Thị Mai</div>
+          <div class="bar"></div>
+          <div><div class="caps" style="margin-bottom: 10px">Nhà gái</div>Ông Lê Minh Đức<br />Bà Phạm Thị Hoa</div>
+        </div>
+        <div class="big-name" style="margin-top: 30px">Đức Minh</div>
+        <div class="caps">Chú rể</div>
+        <div style="font: 300 22px var(--text); margin: 10px 0">&amp;</div>
+        <div class="big-name">Khánh Linh</div>
+        <div class="caps">Cô dâu</div>
+        <div class="vellum" style="margin-top: 66px">
+          <img class="seal" src="art/seal.webp" />
+          <div class="caps">Trân trọng kính mời</div>
+          <div class="guest">Chị Thu Hương</div>
+          <p class="p" style="margin: 0">đến dự buổi tiệc chung vui cùng gia đình chúng tôi</p>
+        </div>
+        <img class="bot" src="art/petals.webp" style="right: 6px; bottom: 26px; width: 92px; transform: rotate(20deg)" />
+      </section>
+
+      <!-- 3 · date & venue, a fern along the edge -->
+      <section class="screen" style="padding-top: 120px">
+        <span class="label">3 · Ngày giờ & địa điểm</span>
+        <img class="bot" src="art/fern.webp" style="left: -44px; top: 560px; width: 104px; transform: rotate(24deg)" />
+        <div class="caps accent">Tiệc cưới</div>
+        <div class="huge" style="margin-top: 22px">17:30</div>
+        <div class="dline" style="margin-top: 26px">Thứ bảy <span></span><b>26</b><span></span> Tháng 12</div>
+        <p class="p" style="margin-top: 14px; font-size: 12.5px">Năm 2026<br />Tức ngày 18 tháng 11 năm Bính Ngọ</p>
+        <div class="rule" style="margin: 54px auto 28px"></div>
+        <div class="caps accent">Địa điểm</div>
+        <div class="big-name" style="font-size: 26px; margin-top: 16px">Trung tâm tiệc cưới An Phúc</div>
+        <div class="link">Chỉ đường</div>
+        <img class="bot" src="art/cosmos.webp" style="right: -30px; bottom: 40px; width: 120px; transform: rotate(-30deg)" />
+      </section>
+
+      <!-- 4 · the programme: a row of small windows, a pressed flower in each, the time on its foot -->
+      <section class="screen" style="padding-top: 100px">
+        <span class="label">4 · Lịch trình: dãy ô vòm nhỏ</span>
+        <div class="caps accent">Lịch trình</div>
+        <div class="row-arches">
+          <div><div class="win"><div class="hole"><img src="art/babys.webp" /></div><div class="num">17:00</div></div><div class="lab">Đón khách</div></div>
+          <div><div class="win"><div class="hole"><img src="art/cosmos.webp" /></div><div class="num">17:30</div></div><div class="lab">Lễ thành hôn</div></div>
+          <div><div class="win"><div class="hole"><img src="art/olive.webp" /></div><div class="num">18:00</div></div><div class="lab">Khai tiệc</div></div>
+        </div>
+        <div class="rule" style="margin: 50px auto 26px"></div>
+        <div class="caps accent">Còn</div>
+        <div class="count">
+          <div>25<small>Ngày</small></div><div>08<small>Giờ</small></div><div>41<small>Phút</small></div><div>12<small>Giây</small></div>
+        </div>
+        <div class="caps" style="margin-top: 40px">Tháng 12 · 2026</div>
+        <div class="cal">
+          <div class="h">T2</div><div class="h">T3</div><div class="h">T4</div><div class="h">T5</div><div class="h">T6</div><div class="h">T7</div><div class="h">CN</div>
+          <div></div><div>1</div><div>2</div><div>3</div><div>4</div><div>5</div><div>6</div>
+          <div>7</div><div>8</div><div>9</div><div>10</div><div>11</div><div>12</div><div>13</div>
+          <div>14</div><div>15</div><div>16</div><div>17</div><div>18</div><div>19</div><div>20</div>
+          <div>21</div><div>22</div><div>23</div><div>24</div><div>25</div><div class="on"><span>26</span></div><div>27</div>
+        </div>
+      </section>
+
+      <!-- 5 · album: a colonnade of windows, then a wide one, petals fallen between -->
+      <section class="screen" style="padding-top: 70px">
+        <span class="label">5 · Album: hàng cột vòm</span>
+        <div class="caps accent">Khoảnh khắc</div>
+        <div class="colonnade">
+          <div class="win"><div class="hole"><img src="../../src/static/t33/demo/album1.webp" /></div><div class="num">01</div></div>
+          <div class="win"><div class="hole"><img src="../../src/static/t33/demo/album2.webp" /></div><div class="num">02</div></div>
+          <div class="win"><div class="hole"><img src="../../src/static/t33/demo/album4.webp" /></div><div class="num">03</div></div>
+        </div>
+        <div class="wide-win" style="margin-top: 26px"><div class="win"><div class="hole"><img src="../../src/static/t33/demo/album3.webp" /></div><div class="num" style="--size: 58px">04</div></div></div>
+        <img class="bot" src="art/petals.webp" style="left: 14px; bottom: 30px; width: 84px; transform: rotate(-12deg)" />
+        <img class="bot" src="art/olive.webp" style="right: -20px; top: 50px; width: 100px; transform: rotate(40deg)" />
+      </section>
+
+      <!-- 6 · rsvp on vellum, sealed -->
+      <section class="screen" style="padding-top: 96px">
+        <span class="label">6 · Xác nhận tham dự trên vellum</span>
+        <img class="bot" src="art/fern.webp" style="right: -36px; top: 30px; width: 100px; transform: rotate(-20deg)" />
+        <div class="vellum" style="padding-top: 52px">
+          <img class="seal" src="art/seal.webp" />
+          <div class="caps accent">Xác nhận tham dự</div>
+          <p class="p" style="margin: 14px 0 0">Vui lòng phản hồi trước ngày 15.12 để gia đình chuẩn bị đón tiếp chu đáo.</p>
+          <div class="form" style="margin: 18px 0 0">
+            <div class="field" style="color: var(--ink)">Chị Thu Hương</div>
+            <div class="field">Gửi lời chúc đến cô dâu chú rể</div>
+            <div class="opts"><span class="on">Sẽ tham dự</span><span>Không thể tham dự</span></div>
+          </div>
+          <div class="btn">Xác nhận</div>
+        </div>
+        <div class="rule" style="margin-top: 50px"></div>
+        <div class="caps accent">Mừng cưới</div>
+        <div class="link" style="margin-top: 18px">Xem thông tin</div>
+        <img class="bot" src="art/babys.webp" style="left: -24px; bottom: 30px; width: 110px; transform: rotate(18deg)" />
+      </section>
+
+      <!-- 7 · thanks: the window again, sprigs tucked behind it -->
+      <section class="screen" style="padding-top: 92px">
+        <span class="label">7 · Lời cảm ơn</span>
+        <img class="bot" src="art/olive.webp" style="left: 30px; top: 70px; width: 120px; transform: rotate(-30deg)" />
+        <img class="bot" src="art/cosmos.webp" style="right: -20px; top: 560px; width: 110px; transform: rotate(-16deg)" />
+        <div class="win" style="width: 250px; height: 360px">
+          <div class="hole"><img src="../../src/static/t33/demo/destiny.webp" /></div>
+          <div class="num" style="--size: 64px">Cảm ơn</div>
+        </div>
+        <p class="p" style="margin-top: 58px">Sự hiện diện của bạn là niềm vui lớn nhất của chúng tôi</p>
+        <div class="caps" style="margin-top: 26px">Đức Minh · Khánh Linh</div>
+        <img class="bot" src="art/seal.webp" style="left: 50%; bottom: 60px; width: 64px; margin-left: -32px; transform: rotate(-6deg)" />
+      </section>
+    </div>
+  </body>
+</html>
