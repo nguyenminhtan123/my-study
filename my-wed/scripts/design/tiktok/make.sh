@@ -8,12 +8,14 @@
 # Mẫu 3's bouquet turn into the heart of roses round the date.
 # HIDE_GIFT=".k-gift": hide only the gift box, not its whole section (Mẫu 11 has its "Thank you" in there).
 # SECTIONS="<selector>": the stops, for a template whose sections are not .tNN-sec (e.g. Mẫu 11: ".t13-root > section").
+# PREROLL (s): how long the finished cover shows before the scrolling starts (default 1.5); Mẫu 22 takes 6 so its
+# lenticular cover rocks through its three photos.
 # PHONE_ARGS="--dy 340": extra phone.py options (a smaller, lower phone leaves room for captions above it).
 # HOLD / GLIDE (ms): the stop on each section and the scroll between two; default 1000 / 1100. Slower, as the owner
 # asked for Mẫu 23: HOLD=1800 GLIDE=2000.
 set -euo pipefail
 id=$1; name=$2; out=$3; bg=${4:-}; intro=${5:-7000}; holds=${6:-"{}"}
-start=$(python3 -c "print(max(0, $intro / 1000 - 1.5))")
+start=$(python3 -c "print(max(0, $intro / 1000 - ${PREROLL:-1.5}))")
 here=$(cd "$(dirname "$0")" && pwd)
 py=${PYTHON:-python3}
 ff=node_modules/ffmpeg-static/ffmpeg
