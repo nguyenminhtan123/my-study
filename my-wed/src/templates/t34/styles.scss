@@ -1,6 +1,6 @@
-// Template 34: Ô cửa vòm. Plain ivory paper, nothing drawn on it: every photo is seen through an arch cut in the
-// paper, with big numbers in the paper's own colour standing on the foot of the arch. Big bold numbers (Be Vietnam
-// Pro) carry each section; Fahkwang for the words. Approved mockup: design/t34/mockup.html.
+// Template 34: Ô cửa vòm. Cotton paper with pressed flowers laid on it; every photo is seen through an arch cut in
+// the paper, with big numbers in the paper's own colour standing on the foot of the arch. Big bold numbers (Be
+// Vietnam Pro) carry each section; Fahkwang for the words. Mockups: design/t34/mockup.html, then mockup2.html.
 
 .t34-root {
   --paper: #f9f4ea;
@@ -22,7 +22,8 @@
   --k-body: var(--text);
   --caps: var(--num);
   padding: 0;
-  background: var(--paper);
+  // the paper repeats down the page without a seam (design/t34/art: the owner's photo, its light evened)
+  background: var(--paper) url("../../static/t34/paper.jpg") top / 100% auto repeat-y;
   color: var(--ink);
   font-family: var(--text);
   font-size: 16px;
@@ -178,7 +179,40 @@
 
 // ---------- sections ----------
 .t34-sec {
+  position: relative;
   padding: 70px 20px;
+  overflow-x: clip;
+}
+// pressed flowers on the paper, a faint shadow as if glued down
+.t34-bot {
+  position: absolute;
+  z-index: 3;
+  pointer-events: none;
+  filter: drop-shadow(0 1px 1.5px rgba(60, 40, 25, 0.22));
+}
+.t34-root .t34-bot {
+  max-width: none;
+}
+// a vellum sheet laid a little askew, closed by a wax seal on its top edge
+.t34-vellum {
+  position: relative;
+  margin: 66px 2px 0;
+  padding: 64px 24px 30px;
+  background: url("../../static/t34/vellum.webp") center / 100% 100%;
+  box-shadow: 0 6px 18px rgba(60, 40, 25, 0.1);
+  rotate: -1.2deg;
+}
+.t34-seal {
+  position: absolute;
+  left: 50%;
+  top: -34px;
+  width: 74px;
+  margin-left: -37px;
+  rotate: 8deg;
+  filter: drop-shadow(0 3px 4px rgba(60, 30, 15, 0.3));
+}
+.t34-root .t34-seal {
+  max-width: none;
 }
 
 // families and invitation
@@ -273,29 +307,46 @@
   }
 }
 
-// album
-.t34-album {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 26px 18px;
-  margin-top: 28px;
+// album: a stack of prints with a white edge; the top one is pushed aside and goes to the bottom
+.t34-stack {
+  position: relative;
+  width: 250px;
+  height: 370px;
+  margin: 40px auto 0;
+}
+.t34-print {
+  position: absolute;
+  inset: 0 0 auto;
+  padding: 9px 9px 34px;
+  background: #fdfbf6;
+  box-shadow: 0 8px 20px rgba(60, 40, 25, 0.18);
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
 
-  .t34-win {
+  img {
     width: 100%;
-    height: 230px;
-    --size: 58px;
+    height: 300px;
+    object-fit: cover;
+    pointer-events: none;
   }
-  .t34-wide {
-    grid-column: 1 / -1;
-
-    .t34-win {
-      width: 78%;
-      height: 260px;
-    }
-  }
-  .t34-low {
-    margin-top: 44px;
-  }
+}
+.t34-print-top {
+  cursor: grab;
+}
+.t34-stack-bloom {
+  position: absolute;
+  right: -34px;
+  top: -24px;
+  z-index: 50;
+  width: 58px;
+  max-width: none;
+  rotate: 10deg;
+  pointer-events: none;
+  filter: drop-shadow(0 1px 1.5px rgba(60, 40, 25, 0.25));
+}
+.t34-stack-hint {
+  margin-top: 24px;
 }
 
 // countdown, calendar, programme
@@ -321,61 +372,75 @@
       color: var(--soft);
     }
   }
-  .k-cal {
-    margin: 20px 14px 0;
-    padding: 0;
-    box-shadow: none;
-  }
-  .k-cal-month {
-    display: none;
-  }
-  .k-cal-grid {
-    gap: 10px 0;
-    font: 400 13px var(--num);
-    color: var(--ink);
-  }
-  .k-cal-dow {
-    font: 400 10px var(--num);
-    letter-spacing: 0.1em;
+}
+// the days rolling past, the wedding day big in the middle
+.t34-roll-month {
+  margin-top: 44px;
+}
+.t34-roll {
+  display: flex;
+  justify-content: center;
+  align-items: baseline;
+  gap: 22px;
+  margin: 24px -20px 0;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 30%, #000 70%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 30%, #000 70%, transparent);
+
+  span {
+    font: 300 30px var(--text);
     color: var(--soft);
   }
-  .k-cal-day {
-    height: 30px;
+  b {
+    position: relative;
+    font: 400 92px/1 var(--text);
+    color: var(--ink);
   }
-  // the wedding day: a small arch, the same window again
-  .k-cal-hit {
-    color: var(--paper);
-
-    &::before {
-      width: 30px;
-      height: 34px;
-      border-radius: 99px 99px 3px 3px;
-      clip-path: none;
-      background: var(--accent);
-      animation: none;
-    }
-    b {
-      font-weight: 700;
-    }
+  img {
+    position: absolute;
+    right: -20px;
+    top: -10px;
+    width: 40px;
+    max-width: none;
+    rotate: -10deg;
+    filter: drop-shadow(0 1px 1.5px rgba(60, 40, 25, 0.25));
   }
 }
+.t34-roll-day {
+  margin-top: 16px;
+}
+// the programme: a row of small windows, a pressed flower in each, the time standing on its foot
 .t34-prog {
-  margin: 30px 34px 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 26px 14px;
+  margin: 26px -6px 34px;
 
-  div {
-    display: flex;
-    align-items: baseline;
-    gap: 18px;
-    padding: 11px 0;
-    border-bottom: 1px solid var(--line);
-    text-align: left;
-    font: 300 15px var(--text);
+  .t34-win {
+    width: 98px;
+    height: 132px;
   }
-  b {
-    width: 70px;
-    font: 700 22px var(--num);
-    letter-spacing: -0.02em;
+  .t34-hole {
+    background: #efe6d6;
+
+    img {
+      object-fit: contain;
+      padding: 14px 10px 26px;
+      box-sizing: border-box;
+    }
   }
+  .t34-num {
+    --size: 30px;
+    bottom: -0.12em;
+    color: var(--ink);
+  }
+}
+.t34-prog-label {
+  margin-top: 16px;
+  font: 500 10px var(--num);
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--soft);
 }
 
 // RSVP: lines, not boxes
