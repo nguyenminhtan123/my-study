@@ -8,6 +8,22 @@
 !/my-wed/src/static
 /my-wed/src/static/*
 !/my-wed/src/static/thumbs
+# the template art the wedding slideshow is drawn with (admin/src/slide/themes.ts)
+!/my-wed/src/static/t03
+!/my-wed/src/static/t13
+!/my-wed/src/static/t15-damask.jpg
+!/my-wed/src/static/t16-garland.webp
+!/my-wed/src/static/t22-gold-bokeh.webp
+!/my-wed/src/static/t26
+!/my-wed/src/static/t27
+!/my-wed/src/static/t28
+!/my-wed/src/static/t29
+!/my-wed/src/static/t30
+!/my-wed/src/static/t31
+!/my-wed/src/static/t32
+!/my-wed/src/static/t33
+!/my-wed/src/static/t34
+!/my-wed/src/static/t35
 /admin/node_modules
 /admin/dist
 /admin/.env.local

@@ -47,7 +47,7 @@ Diversity check before going on: compare with every row of `docs/templates-regis
 
 ## Step 4: build to match the mockup (after approval only)
 
-- Files: `templates/tNN/index.tsx`, `styles.scss`, `demo-data.ts`; art copied to `src/static/tNN/`; thumbnail `src/static/thumbs/tNN.jpg` (copy `tNN-thumb.jpg` that `shots.mjs` writes; run shots once the page renders). Register at the end of `templates/index.ts`; add the intro's tap target to `OPENERS` in `scripts/design/browser.mjs`; add the template and its photo slots to `admin/src/catalog.ts`.
+- Files: `templates/tNN/index.tsx`, `styles.scss`, `demo-data.ts`; art copied to `src/static/tNN/`; thumbnail `src/static/thumbs/tNN.jpg` (copy `tNN-thumb.jpg` that `shots.mjs` writes; run shots once the page renders). Register at the end of `templates/index.ts`; add the intro's tap target to `OPENERS` in `scripts/design/browser.mjs`; add the template and its photo slots to `admin/src/catalog.ts`, and its slideshow look (colours, fonts, frame, art) to `admin/src/slide/themes.ts` (if the art lives in a new folder of `my-wed/src/static`, let it through in `.vercelignore`).
 - Follow the guide's section 11 (Zalo WebView: no mix-blend-mode, no :has(), -webkit-mask prefixes).
 - Copy the mockup's tokens unchanged. Reuse `_kit` (Reveal, CalendarCard, Countdown, RsvpForm, GiftCard, VenueActions, GuestName, LunarNote, photoSrc, photoShape) and restyle in SCSS. All features of the guide's section 7 present. Never edit `src/core/`.
 - The album handles any number of photos (landscape vs portrait via `photoShape`).

@@ -1,5 +1,5 @@
 import { Session } from "@supabase/supabase-js";
-import { FormEvent, useEffect, useState } from "react";
+import { FormEvent, Suspense, lazy, useEffect, useState } from "react";
 
 import EditPage from "./pages/Edit";
 import GuestsPage from "./pages/Guests";
@@ -7,7 +7,10 @@ import ListPage from "./pages/List";
 import RsvpsPage from "./pages/Rsvps";
 import { supabase } from "./supabase";
 
-// Simple hash routes: #/ list, #/new, #/edit/<code>, #/guests/<code>, #/rsvps/<code>
+// the slideshow page brings its own fonts and video encoder: loaded only when opened
+const SlidePage = lazy(() => import("./pages/Slide"));
+
+// Simple hash routes: #/ list, #/new, #/edit/<code>, #/guests/<code>, #/rsvps/<code>, #/slide/<code>
 const useRoute = () => {
   const [hash, setHash] = useState(location.hash);
   useEffect(() => {
@@ -109,7 +112,12 @@ const App = () => {
         {route.page === "edit" && <EditPage code={route.code} />}
         {route.page === "guests" && <GuestsPage code={route.code} />}
         {route.page === "rsvps" && <RsvpsPage code={route.code} />}
-        {!["new", "edit", "guests", "rsvps"].includes(route.page) && (
+        {route.page === "slide" && (
+          <Suspense fallback={<p className="muted">Đang tải…</p>}>
+            <SlidePage code={route.code} />
+          </Suspense>
+        )}
+        {!["new", "edit", "guests", "rsvps", "slide"].includes(route.page) && (
           <ListPage />
         )}
       </main>

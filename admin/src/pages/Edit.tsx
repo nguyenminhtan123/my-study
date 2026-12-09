@@ -242,6 +242,12 @@ const EditPage = ({ code: editCode }: { code?: string }) => {
           >
             copy
           </button>
+          {!isNew && (
+            <>
+              {" "}
+              · <a href={`#/slide/${code}`}>Slide cưới (video)</a>
+            </>
+          )}
         </p>
       )}
 

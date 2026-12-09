@@ -1,0 +1,126 @@
+// Saving the slideshow as an MP4 file in the browser: every frame is drawn (render.ts), encoded to H.264 with
+// WebCodecs and packed with mp4-muxer, much faster than playing it in real time. The song, if any, is fitted to
+// the video's length (repeated if short, faded in and out) and encoded to AAC, or Opus where the browser has no
+// AAC encoder. Needs a browser with WebCodecs: Chrome or Edge on a computer (Safari 17+ also works).
+import { ArrayBufferTarget, Muxer } from "mp4-muxer";
+
+import { FPS, Scene, drawFrame } from "./render";
+
+export const canExport = () => typeof VideoEncoder !== "undefined" && typeof VideoFrame !== "undefined";
+
+const RATE = 48000;
+
+const videoConfig = async (w: number, h: number) => {
+  // High, Main, then Baseline profile, all at a level that allows 1920x1080 at 30 fps
+  for (const codec of ["avc1.640028", "avc1.4d0028", "avc1.42e028", "avc1.42001f"]) {
+    const cfg: VideoEncoderConfig = { codec, width: w, height: h, bitrate: 10_000_000, framerate: FPS, avc: { format: "avc" } };
+    const ok = await VideoEncoder.isConfigSupported(cfg).catch(() => null);
+    if (ok?.supported) return cfg;
+  }
+  throw new Error("Trình duyệt này không mã hoá được video H.264. Hãy dùng Chrome hoặc Edge bản mới trên máy tính.");
+};
+
+const audioConfig = async () => {
+  for (const [codec, kind] of [["mp4a.40.2", "aac"], ["opus", "opus"]] as const) {
+    const cfg: AudioEncoderConfig = { codec, sampleRate: RATE, numberOfChannels: 2, bitrate: 192_000 };
+    const ok = typeof AudioEncoder !== "undefined" && (await AudioEncoder.isConfigSupported(cfg).catch(() => null));
+    if (ok && ok.supported) return { cfg, kind };
+  }
+  return null;
+};
+
+/** the song as `seconds` of stereo sound: repeated if shorter, faded in at the start and out at the end */
+const fitSong = async (song: ArrayBuffer, seconds: number) => {
+  const decoded = await new AudioContext({ sampleRate: RATE }).decodeAudioData(song.slice(0));
+  const len = Math.ceil(seconds * RATE);
+  const off = new OfflineAudioContext(2, len, RATE);
+  const src = off.createBufferSource();
+  src.buffer = decoded;
+  src.loop = decoded.duration < seconds;
+  const gain = off.createGain();
+  gain.gain.setValueAtTime(0, 0);
+  gain.gain.linearRampToValueAtTime(1, Math.min(1.5, seconds / 4));
+  gain.gain.setValueAtTime(1, Math.max(0, seconds - 3));
+  gain.gain.linearRampToValueAtTime(0, seconds);
+  src.connect(gain).connect(off.destination);
+  src.start();
+  return off.startRendering();
+};
+
+export interface ExportResult {
+  blob: Blob;
+  /** "aac", "opus" or "" (no sound) */
+  audio: string;
+}
+
+/** Draws and encodes the whole slideshow; onProgress gets 0..1. Stops early when `signal` is aborted. */
+export const exportMp4 = async (sc: Scene, song: ArrayBuffer | null, onProgress: (k: number) => void, signal?: AbortSignal): Promise<ExportResult> => {
+  const { width: W, height: H } = sc.opt;
+  const vcfg = await videoConfig(W, H);
+  const acfg = song ? await audioConfig() : null;
+  const target = new ArrayBufferTarget();
+  const muxer = new Muxer({
+    target,
+    video: { codec: "avc", width: W, height: H, frameRate: FPS },
+    ...(acfg ? { audio: { codec: acfg.kind, numberOfChannels: 2, sampleRate: RATE } } : {}),
+    fastStart: "in-memory",
+    firstTimestampBehavior: "offset",
+  });
+
+  let failed: Error | null = null;
+  const venc = new VideoEncoder({
+    output: (chunk, meta) => muxer.addVideoChunk(chunk, meta),
+    error: (e) => (failed = e as Error),
+  });
+  venc.configure(vcfg);
+
+  // the sound first: it is quick, and its length is known
+  if (acfg && song) {
+    const buf = await fitSong(song, sc.duration);
+    const aenc = new AudioEncoder({
+      output: (chunk, meta) => muxer.addAudioChunk(chunk, meta),
+      error: (e) => (failed = e as Error),
+    });
+    aenc.configure(acfg.cfg);
+    const left = buf.getChannelData(0);
+    const right = buf.getChannelData(1);
+    const block = 1024;
+    for (let i = 0; i < buf.length; i += block) {
+      const n = Math.min(block, buf.length - i);
+      const data = new Float32Array(n * 2);
+      data.set(left.subarray(i, i + n), 0);
+      data.set(right.subarray(i, i + n), n);
+      const ad = new AudioData({ format: "f32-planar", sampleRate: RATE, numberOfFrames: n, numberOfChannels: 2, timestamp: Math.round((i / RATE) * 1e6), data });
+      aenc.encode(ad);
+      ad.close();
+    }
+    await aenc.flush();
+    aenc.close();
+  }
+
+  const cv = document.createElement("canvas");
+  cv.width = W;
+  cv.height = H;
+  const ctx = cv.getContext("2d", { alpha: false })!;
+  const frames = Math.ceil(sc.duration * FPS);
+  for (let f = 0; f < frames; f++) {
+    if (signal?.aborted) throw new DOMException("Đã huỷ", "AbortError");
+    if (failed) throw failed;
+    drawFrame(ctx, sc, f / FPS);
+    const frame = new VideoFrame(cv, { timestamp: Math.round((f * 1e6) / FPS), duration: Math.round(1e6 / FPS) });
+    venc.encode(frame, { keyFrame: f % (FPS * 2) === 0 });
+    frame.close();
+    // let the encoder keep up, and the page breathe
+    while (venc.encodeQueueSize > 8) await new Promise((r) => setTimeout(r, 4));
+    if (f % 10 === 0) {
+      onProgress(f / frames);
+      await new Promise((r) => setTimeout(r, 0));
+    }
+  }
+  await venc.flush();
+  venc.close();
+  if (failed) throw failed;
+  muxer.finalize();
+  onProgress(1);
+  return { blob: new Blob([target.buffer], { type: "video/mp4" }), audio: acfg?.kind ?? "" };
+};

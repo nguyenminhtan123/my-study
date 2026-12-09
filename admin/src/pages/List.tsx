@@ -82,6 +82,9 @@ const ListPage = () => {
               <a className="button" href={`#/rsvps/${r.code}`}>
                 Phản hồi
               </a>
+              <a className="button" href={`#/slide/${r.code}`}>
+                Slide cưới
+              </a>
               <button
                 onClick={() =>
                   navigator.clipboard.writeText(invitationLink(r.code))
