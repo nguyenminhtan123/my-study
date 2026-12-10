@@ -1,13 +1,14 @@
 <!doctype html>
 <!--
-  Mẫu 24 (t36) "Bảng ký tên" mockup. Unlike the static mockups of other templates this one is the live page,
-  because its idea is motion: the photos are one layer of tiles travelling through the whole card (see motion.html,
-  the first trial). The guestbook board: white board, guests' wishes and signatures in black ink, little ink doodles,
-  a paper daisy; the couple's photos form a heart in black and white. A tap on the red ink heart sends the photos
-  flying, in colour, into the first section; while the guest scrolls, each photo glides from its spot in one
-  section to its spot in the next; at the end they gather into a heart again round "Cảm ơn".
+  Mẫu 24 (t36) "Bảng ký tên" mockup, the live page (its idea is motion). One screen, no scrolling: the card is a set of
+  pages stacked in place, and a red ink heart at the bottom, sized for the thumb, turns them. The couple's photos are
+  one layer of tiles: on the cover they form a heart in black and white; each tap sends every photo flying, in colour,
+  from its spot on this page to its spot on the next (photos a page has no spot for glide off to the edge, faded);
+  at the end they gather into a heart again round "Cảm ơn", and the heart there plays the card again.
+  The owner asked for this after the scrolling version: "nếu ko scroll mà chỉ bấm trái tim ... để cái tim vừa tay bấm
+  đi ko có hiệu ứng scroll".
   Art: design/t36/art (the owner's Gemini pieces, cut apart by code). Screens for review are taken by a script that
-  steps the page frame by frame (window.__manual, __step, __open, __at).
+  drives the clock (window.__manual, __t, __step, __go).
 -->
 <html lang="vi">
   <head>
@@ -32,200 +33,227 @@
         --title: "Playfair Display", Georgia, serif;
         --script: "Ephesis", cursive;
         --body: "Be Vietnam Pro", system-ui, sans-serif;
+        --dock: 132px; /* room kept at the bottom of every page for the heart */
       }
-      html, body { margin: 0; color: var(--ink); font-family: var(--body); background: var(--board) url(art/board.jpg) top / 100% auto repeat-y; }
-      body.locked { overflow: hidden; height: 100vh; }
-      .card { position: relative; max-width: 430px; margin: 0 auto; text-align: center; overflow-x: clip; }
-      section { position: relative; min-height: 100vh; box-sizing: border-box; padding: 70px 22px; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+      html, body { margin: 0; height: 100%; overflow: hidden; overscroll-behavior: none; color: var(--ink); font-family: var(--body); background: var(--board) url(art/board.jpg) top / 100% auto repeat-y; -webkit-tap-highlight-color: transparent; }
+      .card { position: relative; max-width: 430px; height: 100%; margin: 0 auto; text-align: center; overflow: hidden; }
+      /* pages are stacked in place; only the current one shows */
+      .page { position: absolute; inset: 0; visibility: hidden; pointer-events: none; }
+      .page.on { visibility: visible; pointer-events: auto; }
+      .pg { position: absolute; left: 0; right: 0; top: 0; box-sizing: border-box; padding: 34px 22px 0; display: flex; flex-direction: column; align-items: center; transform-origin: 50% 0; }
       .caps { margin: 0; font: 500 10px/1.5 var(--body); letter-spacing: .3em; text-transform: uppercase; color: var(--soft); }
       .names { margin: 0; font: 400 25px/1.25 var(--title); letter-spacing: .1em; text-transform: uppercase; }
       .names i { font: 400 30px/1 var(--script); text-transform: none; letter-spacing: 0; margin: 0 6px; }
       .big { margin: 0; font: 400 46px/1.05 var(--title); letter-spacing: .06em; }
       .p { margin: 0; font: 300 14px/1.75 var(--body); color: #4a4846; }
       .script { margin: 0; font: 400 46px/1.1 var(--script); }
-      .rule { width: 34px; height: 1px; margin: 22px auto; background: var(--line); }
+      .rule { width: 34px; height: 1px; margin: 20px auto; background: var(--line); }
       /* ink on the board: wishes, signatures, doodles; never over the text */
       .ink { position: absolute; z-index: 1; pointer-events: none; }
       .daisy { position: absolute; z-index: 2; pointer-events: none; filter: drop-shadow(2px 4px 4px rgba(0, 0, 0, .12)); }
+      /* short screens: fewer wishes, so ink never meets the words */
+      @media (max-height: 700px) { .opt, .tall { display: none; } }
+      .heart-grid { position: relative; width: 300px; height: 300px; margin: 16px auto 0; }
 
-      /* cover */
-      #cover { justify-content: flex-start; padding-top: 92px; }
-      .heart-grid { position: relative; width: 322px; height: 322px; margin: 18px auto 0; }
-      .heart-btn { position: relative; z-index: 30; width: 70px; height: 66px; margin-top: -4px; padding: 0; border: 0; background: url(art/heart-01.webp) center / contain no-repeat; cursor: pointer; animation: beat 1.4s ease-in-out infinite; filter: drop-shadow(0 3px 6px rgba(200, 50, 43, .25)); }
-      @keyframes beat { 0%, 100% { transform: scale(1); } 14% { transform: scale(1.16); } 28% { transform: scale(1); } 42% { transform: scale(1.1); } }
-      .hint { margin-top: 8px; font: 400 22px var(--script); color: var(--soft); }
+      /* the heart that turns the pages: fixed at the bottom, in reach of the thumb */
+      .dock { position: fixed; left: 50%; bottom: calc(14px + env(safe-area-inset-bottom)); z-index: 30; width: 260px; margin-left: -130px; display: flex; flex-direction: column; align-items: center; pointer-events: none; }
+      .heart-btn { pointer-events: auto; width: 84px; height: 80px; padding: 0; border: 0; background: url(art/heart-01.webp) center / 72px auto no-repeat; cursor: pointer; animation: beat 1.4s ease-in-out infinite; filter: drop-shadow(0 4px 8px rgba(200, 50, 43, .28)); touch-action: manipulation; }
+      .heart-btn:active { animation: none; transform: scale(.86); }
+      @keyframes beat { 0%, 100% { transform: scale(1); } 14% { transform: scale(1.14); } 28% { transform: scale(1); } 42% { transform: scale(1.08); } }
+      .hint { min-height: 26px; margin: 2px 0 0; font: 400 22px/26px var(--script); color: var(--soft); }
+      .back { position: fixed; left: 50%; bottom: calc(42px + env(safe-area-inset-bottom)); z-index: 30; margin-left: -150px; width: 80px; padding: 14px 0; border: 0; background: none; font: 400 21px var(--script); color: var(--soft); cursor: pointer; opacity: 0; pointer-events: none; transition: opacity .4s; }
+      .back.on { opacity: 1; pointer-events: auto; }
 
       /* the travelling photos */
       .tiles { position: fixed; inset: 0; pointer-events: none; z-index: 20; }
       .tile { position: absolute; left: 0; top: 0; width: 100px; height: 100px; will-change: transform, opacity; box-shadow: 0 1px 2px rgba(0,0,0,.16), 0 4px 10px rgba(0,0,0,.06); overflow: hidden; background: #e8e6e2; }
-      .tile img { width: 100%; height: 100%; object-fit: cover; display: block; transition: filter 1.4s ease; }
-      .tiles.bw .tile img { filter: grayscale(1) contrast(1.04) brightness(1.03); }
-      .tiles.bw .tile.big img { filter: none; }
+      .tile img { width: 100%; height: 100%; object-fit: cover; display: block; }
 
       .row { display: flex; gap: 10px; justify-content: center; align-items: center; }
       .s { flex: none; }
-      .fams { display: grid; grid-template-columns: 1fr 1px 1fr; gap: 14px; width: 100%; margin-top: 22px; font: 300 13px/1.8 var(--body); }
+      .fams { display: grid; grid-template-columns: 1fr 1px 1fr; gap: 14px; width: 100%; margin-top: 20px; font: 300 13px/1.8 var(--body); }
       .fams i { background: var(--line); }
       .fams b { display: block; margin-bottom: 6px; font: 500 10px var(--body); letter-spacing: .26em; color: var(--soft); }
-      .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; width: 100%; margin-top: 22px; }
+      .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; width: 100%; margin-top: 20px; }
       .grid3 .s { aspect-ratio: 3 / 4; }
       .grid3 .wide { grid-column: span 2; aspect-ratio: auto; }
       .count { display: flex; justify-content: center; gap: 18px; margin-top: 12px; }
       .count b { display: block; font: 400 40px/1 var(--title); }
       .count small { display: block; margin-top: 8px; font: 500 9px var(--body); letter-spacing: .25em; color: var(--soft); text-transform: uppercase; }
-      .cal { display: grid; grid-template-columns: repeat(7, 1fr); gap: 12px 0; width: 280px; margin: 18px auto 0; font: 300 13px var(--body); }
+      .cal { display: grid; grid-template-columns: repeat(7, 1fr); gap: 12px 0; width: 280px; margin: 16px auto 0; font: 300 13px var(--body); }
       .cal .h { font: 500 9px var(--body); letter-spacing: .1em; color: var(--soft); }
       /* the wedding day ringed in red ink by hand */
       .cal .on { position: relative; color: var(--red); font-weight: 500; }
       .cal .on::before { content: ""; position: absolute; left: 50%; top: 50%; width: 34px; height: 30px; margin: -16px 0 0 -17px; border: 1.6px solid var(--red); border-radius: 48% 52% 45% 55% / 55% 45% 55% 45%; transform: rotate(-8deg); opacity: .85; }
-      .prog { width: 270px; margin: 22px auto 0; text-align: left; }
+      .prog { width: 270px; margin: 18px auto 0; text-align: left; }
       .prog div { display: flex; gap: 18px; padding: 9px 0; border-bottom: 1px dashed var(--line); font: 300 14px var(--body); }
       .prog b { width: 56px; font: 400 18px var(--title); }
       .field { width: 100%; padding: 13px 2px 7px; border-bottom: 1px solid var(--line); text-align: left; font: 300 14px var(--body); color: var(--soft); }
-      .btn { margin-top: 22px; padding: 13px 34px; border-radius: 99px; background: var(--ink); color: var(--board); font: 500 11px var(--body); letter-spacing: .28em; text-transform: uppercase; }
+      .btn { margin-top: 20px; padding: 13px 34px; border-radius: 99px; background: var(--ink); color: var(--board); font: 500 11px var(--body); letter-spacing: .28em; text-transform: uppercase; }
       .chips { display: flex; gap: 18px; margin-top: 16px; font: 400 13px var(--body); }
       .chips .on { color: var(--red); border-bottom: 1px solid var(--red); }
       .link { margin-top: 12px; font: 500 11px var(--body); letter-spacing: .22em; text-transform: uppercase; color: var(--red); border-bottom: 1px solid var(--red); padding-bottom: 2px; }
     </style>
   </head>
-  <body class="locked">
+  <body>
     <div class="card">
-      <!-- 0 · cover: the guestbook board, the heart of photos, its button -->
-      <section id="cover">
-        <img class="ink" src="art/wish-01.webp" style="left: 10px; top: 24px; width: 120px; transform: rotate(-4deg)" />
-        <img class="ink" src="art/wish-05.webp" style="right: 8px; top: 30px; width: 112px; transform: rotate(3deg)" />
-        <img class="ink" src="art/wish-09.webp" style="left: -6px; top: 436px; width: 96px; transform: rotate(-6deg)" />
-        <img class="ink" src="art/wish-11.webp" style="right: 4px; top: 448px; width: 90px; transform: rotate(5deg)" />
-        <img class="ink" src="art/doodle-01.webp" style="left: 22px; top: 150px; width: 30px" />
-        <img class="ink" src="art/doodle-04.webp" style="right: 14px; top: 160px; width: 64px" />
-        <p class="caps">Always and forever</p>
-        <div class="heart-grid" id="heart"></div>
-        <button class="heart-btn" id="open" aria-label="Mở thiệp"></button>
-        <p class="hint">chạm vào trái tim</p>
-        <p class="caps" style="margin-top: 26px">Save the date · 26.12.2026</p>
-        <p class="names" style="margin-top: 10px">Minh Khôi <i>and</i> Thu Hà</p>
-        <img class="ink" src="art/wish-16.webp" style="right: 10px; bottom: 34px; width: 118px; transform: rotate(-3deg)" />
-        <img class="daisy" src="art/daisy.webp" style="left: -40px; bottom: -40px; width: 120px; transform: rotate(8deg)" />
+      <!-- 0 · cover: the guestbook board, the heart of photos -->
+      <section class="page on">
+        <img class="ink" src="art/wish-01.webp" style="left: 10px; top: 18px; width: 116px; transform: rotate(-4deg)" />
+        <img class="ink" src="art/wish-05.webp" style="right: 8px; top: 22px; width: 108px; transform: rotate(3deg)" />
+        <img class="ink" src="art/doodle-01.webp" style="left: 20px; top: 150px; width: 30px" />
+        <img class="ink" src="art/doodle-04.webp" style="right: 12px; top: 160px; width: 62px" />
+        <img class="ink opt" src="art/wish-11.webp" style="right: 4px; bottom: 140px; width: 88px; transform: rotate(5deg)" />
+        <img class="daisy opt" src="art/daisy.webp" style="left: -40px; bottom: -34px; width: 116px; transform: rotate(8deg)" />
+        <div class="pg" style="padding-top: 64px">
+          <p class="caps tall">Always and forever</p>
+          <div class="heart-grid" id="heart"></div>
+          <p class="caps" style="margin-top: 22px">Save the date · 26.12.2026</p>
+          <p class="names" style="margin-top: 10px; font-size: 22px; white-space: nowrap">Minh Khôi <i>and</i> Thu Hà</p>
+        </div>
       </section>
 
       <!-- 1 · families, names, invitation -->
-      <section>
-        <img class="ink" src="art/doodle-02.webp" style="right: 30px; top: 46px; width: 34px; transform: rotate(10deg)" />
-        <p class="caps">Trân trọng báo tin lễ thành hôn</p>
-        <div class="fams">
-          <div><b>NHÀ TRAI</b>Ông Nguyễn Văn Hùng<br />Bà Trần Thị Mai</div>
-          <i></i>
-          <div><b>NHÀ GÁI</b>Ông Lê Minh Đức<br />Bà Phạm Thị Hoa</div>
+      <section class="page">
+        <img class="ink" src="art/doodle-02.webp" style="right: 28px; top: 20px; width: 32px; transform: rotate(10deg)" />
+        <div class="pg">
+          <p class="caps" style="margin-top: 16px">Trân trọng báo tin lễ thành hôn</p>
+          <div class="fams">
+            <div><b>NHÀ TRAI</b>Ông Nguyễn Văn Hùng<br />Bà Trần Thị Mai</div>
+            <i></i>
+            <div><b>NHÀ GÁI</b>Ông Lê Minh Đức<br />Bà Phạm Thị Hoa</div>
+          </div>
+          <div class="row" style="margin-top: 26px">
+            <div class="s" data-tiles="8" style="width: 92px; height: 122px; transform: rotate(-4deg)"></div>
+            <p class="names" style="width: 150px">Minh Khôi<br /><i>and</i><br />Thu Hà</p>
+            <div class="s" data-tiles="2" style="width: 92px; height: 122px; transform: rotate(4deg)"></div>
+          </div>
+          <div class="rule"></div>
+          <p class="caps">Trân trọng kính mời</p>
+          <p class="big" style="font-size: 32px; margin: 10px 0 8px">Quý khách</p>
+          <p class="p">đến dự buổi tiệc chung vui<br />cùng gia đình chúng tôi</p>
+          <div class="row" style="margin-top: 22px">
+            <div class="s" data-tiles="1" style="width: 66px; height: 66px"></div>
+            <div class="s" data-tiles="12" style="width: 66px; height: 66px"></div>
+            <div class="s" data-tiles="3" style="width: 66px; height: 66px"></div>
+          </div>
         </div>
-        <div class="row" style="margin-top: 30px">
-          <div class="s" data-tiles="8" style="width: 92px; height: 122px; transform: rotate(-4deg)"></div>
-          <p class="names" style="width: 150px">Minh Khôi<br /><i>and</i><br />Thu Hà</p>
-          <div class="s" data-tiles="2" style="width: 92px; height: 122px; transform: rotate(4deg)"></div>
-        </div>
-        <div class="rule"></div>
-        <p class="caps">Trân trọng kính mời</p>
-        <p class="big" style="font-size: 32px; margin: 10px 0 8px">Quý khách</p>
-        <p class="p">đến dự buổi tiệc chung vui<br />cùng gia đình chúng tôi</p>
-        <div class="row" style="margin-top: 24px">
-          <div class="s" data-tiles="1" style="width: 66px; height: 66px"></div>
-          <div class="s" data-tiles="12" style="width: 66px; height: 66px"></div>
-          <div class="s" data-tiles="3" style="width: 66px; height: 66px"></div>
-        </div>
-        <img class="ink" src="art/wish-02.webp" style="left: 6px; bottom: 26px; width: 104px; transform: rotate(-5deg)" />
+        <img class="ink" src="art/wish-02.webp" style="left: 6px; bottom: 26px; width: 100px; transform: rotate(-5deg)" />
       </section>
 
       <!-- 2 · date and venue -->
-      <section>
-        <div class="row" style="margin-bottom: 32px">
-          <div class="s" data-tiles="5" style="width: 96px; height: 120px; transform: rotate(-3deg)"></div>
-          <div class="s" data-tiles="0" style="width: 96px; height: 120px; transform: translateY(-12px)"></div>
-          <div class="s" data-tiles="4" style="width: 96px; height: 120px; transform: rotate(3deg)"></div>
+      <section class="page">
+        <div class="pg">
+          <div class="row" style="margin: 26px 0 30px">
+            <div class="s" data-tiles="5" style="width: 96px; height: 120px; transform: rotate(-3deg)"></div>
+            <div class="s" data-tiles="25" style="width: 96px; height: 120px; transform: translateY(-12px)"></div>
+            <div class="s" data-tiles="4" style="width: 96px; height: 120px; transform: rotate(3deg)"></div>
+          </div>
+          <p class="caps">Tiệc cưới · 17:30</p>
+          <p class="big" style="margin: 12px 0 10px">26 . 12 . 2026</p>
+          <p class="p">Thứ bảy · Tức ngày 18 tháng 11 năm Bính Ngọ</p>
+          <div class="rule"></div>
+          <p class="caps">Địa điểm</p>
+          <p class="names" style="font-size: 19px; margin-top: 10px">Trung tâm tiệc cưới An Phúc</p>
+          <p class="p" style="margin-top: 6px; font-size: 12.5px">Sảnh Hoàng Kim, 68 Lê Lợi, Bến Thành, TP. Hồ Chí Minh</p>
+          <span class="link">Chỉ đường</span>
         </div>
-        <p class="caps">Tiệc cưới · 17:30</p>
-        <p class="big" style="margin: 12px 0 10px">26 . 12 . 2026</p>
-        <p class="p">Thứ bảy · Tức ngày 18 tháng 11 năm Bính Ngọ</p>
-        <div class="rule"></div>
-        <p class="caps">Địa điểm</p>
-        <p class="names" style="font-size: 19px; margin-top: 10px">Trung tâm tiệc cưới An Phúc</p>
-        <p class="p" style="margin-top: 6px; font-size: 12.5px">Sảnh Hoàng Kim, 68 Lê Lợi, Bến Thành, TP. Hồ Chí Minh</p>
-        <span class="link">Chỉ đường</span>
-        <img class="ink" src="art/doodle-05.webp" style="right: 26px; bottom: 120px; width: 70px; transform: rotate(150deg)" />
-        <img class="ink" src="art/wish-13.webp" style="left: 8px; bottom: 30px; width: 104px; transform: rotate(-4deg)" />
+        <img class="ink" src="art/wish-13.webp" style="right: 8px; bottom: 30px; width: 100px; transform: rotate(-4deg)" />
       </section>
 
       <!-- 3 · album -->
-      <section>
-        <img class="ink" src="art/doodle-06.webp" style="left: 40px; top: 50px; width: 32px" />
-        <p class="caps">Khoảnh khắc</p>
-        <div class="grid3">
-          <div class="s wide" data-tiles="0"></div>
-          <div class="s" data-tiles="1"></div>
-          <div class="s" data-tiles="2"></div>
-          <div class="s" data-tiles="3"></div>
-          <div class="s" data-tiles="4"></div>
-          <div class="s wide" data-tiles="5" style="grid-column: span 3; aspect-ratio: 3 / 1.7"></div>
+      <section class="page">
+        <img class="ink" src="art/doodle-06.webp" style="left: 40px; top: 26px; width: 30px" />
+        <div class="pg">
+          <p class="caps" style="margin-top: 8px">Khoảnh khắc</p>
+          <div class="grid3">
+            <div class="s wide" data-tiles="25"></div>
+            <div class="s" data-tiles="1"></div>
+            <div class="s" data-tiles="2"></div>
+            <div class="s" data-tiles="3"></div>
+            <div class="s" data-tiles="4"></div>
+            <div class="s wide" data-tiles="0" style="grid-column: span 3; aspect-ratio: 3 / 1.7"></div>
+          </div>
         </div>
-        <img class="ink" src="art/wish-04.webp" style="right: 6px; bottom: 22px; width: 110px; transform: rotate(4deg)" />
       </section>
 
       <!-- 4 · countdown, calendar, programme -->
-      <section>
-        <div class="row" style="width: 100%; justify-content: space-between">
-          <div class="s" data-tiles="6" style="width: 78px; height: 78px; transform: rotate(-5deg)"></div>
-          <img src="art/doodle-07.webp" style="width: 58px" />
-          <div class="s" data-tiles="7" style="width: 78px; height: 78px; transform: rotate(5deg)"></div>
-        </div>
-        <p class="caps" style="margin-top: 16px">Còn</p>
-        <div class="count"><div><b>16</b><small>Ngày</small></div><div><b>08</b><small>Giờ</small></div><div><b>41</b><small>Phút</small></div><div><b>12</b><small>Giây</small></div></div>
-        <p class="caps" style="margin-top: 28px">Tháng 12 · 2026</p>
-        <div class="cal">
-          <div class="h">T2</div><div class="h">T3</div><div class="h">T4</div><div class="h">T5</div><div class="h">T6</div><div class="h">T7</div><div class="h">CN</div>
-          <div></div><div>1</div><div>2</div><div>3</div><div>4</div><div>5</div><div>6</div>
-          <div>7</div><div>8</div><div>9</div><div>10</div><div>11</div><div>12</div><div>13</div>
-          <div>14</div><div>15</div><div>16</div><div>17</div><div>18</div><div>19</div><div>20</div>
-          <div>21</div><div>22</div><div>23</div><div>24</div><div>25</div><div class="on">26</div><div>27</div>
-          <div>28</div><div>29</div><div>30</div><div>31</div>
-        </div>
-        <div class="prog">
-          <div><b>17:00</b>Đón khách</div><div><b>17:30</b>Lễ thành hôn</div><div><b>18:00</b>Khai tiệc</div>
-        </div>
-        <div class="row" style="width: 100%; justify-content: space-between; margin-top: 18px">
-          <div class="s" data-tiles="9" style="width: 78px; height: 78px; transform: rotate(4deg)"></div>
-          <div class="s" data-tiles="10" style="width: 78px; height: 78px; transform: rotate(-4deg)"></div>
+      <section class="page">
+        <div class="pg">
+          <div class="row" style="width: 100%; justify-content: space-between">
+            <div class="s" data-tiles="6" style="width: 74px; height: 74px; transform: rotate(-5deg)"></div>
+            <img src="art/doodle-07.webp" style="width: 56px" />
+            <div class="s" data-tiles="7" style="width: 74px; height: 74px; transform: rotate(5deg)"></div>
+          </div>
+          <p class="caps" style="margin-top: 12px">Còn</p>
+          <div class="count"><div><b>16</b><small>Ngày</small></div><div><b>08</b><small>Giờ</small></div><div><b>41</b><small>Phút</small></div><div><b>12</b><small>Giây</small></div></div>
+          <p class="caps" style="margin-top: 24px">Tháng 12 · 2026</p>
+          <div class="cal">
+            <div class="h">T2</div><div class="h">T3</div><div class="h">T4</div><div class="h">T5</div><div class="h">T6</div><div class="h">T7</div><div class="h">CN</div>
+            <div></div><div>1</div><div>2</div><div>3</div><div>4</div><div>5</div><div>6</div>
+            <div>7</div><div>8</div><div>9</div><div>10</div><div>11</div><div>12</div><div>13</div>
+            <div>14</div><div>15</div><div>16</div><div>17</div><div>18</div><div>19</div><div>20</div>
+            <div>21</div><div>22</div><div>23</div><div>24</div><div>25</div><div class="on">26</div><div>27</div>
+            <div>28</div><div>29</div><div>30</div><div>31</div>
+          </div>
+          <div class="prog">
+            <div><b>17:00</b>Đón khách</div><div><b>17:30</b>Lễ thành hôn</div><div><b>18:00</b>Khai tiệc</div>
+          </div>
         </div>
       </section>
 
-      <!-- 5 · rsvp and gift -->
-      <section>
-        <div class="row" style="margin-bottom: 24px">
-          <div class="s" data-tiles="11" style="width: 116px; height: 146px; transform: rotate(-3deg)"></div>
-          <div class="s" data-tiles="13" style="width: 116px; height: 146px; transform: rotate(3deg)"></div>
+      <!-- 5 · rsvp -->
+      <section class="page">
+        <div class="pg">
+          <div class="row" style="margin: 14px 0 24px">
+            <div class="s" data-tiles="11" style="width: 116px; height: 146px; transform: rotate(-3deg)"></div>
+            <div class="s" data-tiles="13" style="width: 116px; height: 146px; transform: rotate(3deg)"></div>
+          </div>
+          <p class="caps">Xác nhận tham dự</p>
+          <p class="p" style="margin-top: 10px">Vui lòng phản hồi trước ngày 15.12</p>
+          <div class="field" style="color: var(--ink)">Chị Thu Hương</div>
+          <div class="field">Gửi lời chúc đến cô dâu chú rể</div>
+          <div class="chips"><span class="on">Sẽ tham dự</span><span>Không thể tham dự</span></div>
+          <span class="btn">Xác nhận</span>
         </div>
-        <p class="caps">Xác nhận tham dự</p>
-        <p class="p" style="margin-top: 10px">Vui lòng phản hồi trước ngày 15.12</p>
-        <div class="field" style="color: var(--ink)">Chị Thu Hương</div>
-        <div class="field">Gửi lời chúc đến cô dâu chú rể</div>
-        <div class="chips"><span class="on">Sẽ tham dự</span><span>Không thể tham dự</span></div>
-        <span class="btn">Xác nhận</span>
-        <div class="rule" style="margin-top: 34px"></div>
-        <img src="art/doodle-08.webp" style="width: 70px" />
-        <p class="caps" style="margin-top: 10px">Mừng cưới</p>
-        <span class="link">Xem thông tin</span>
       </section>
 
-      <!-- 6 · thanks: the heart again -->
-      <section id="end">
-        <img class="ink" src="art/wish-03.webp" style="left: 8px; top: 40px; width: 116px; transform: rotate(-5deg)" />
-        <img class="ink" src="art/wish-15.webp" style="right: 6px; top: 54px; width: 108px; transform: rotate(4deg)" />
-        <div class="heart-grid" id="heart2" style="width: 280px; height: 280px; margin-top: 70px"></div>
-        <p class="script" style="font-size: 64px; margin-top: 18px">Cảm ơn</p>
-        <p class="p" style="margin-top: 4px">vì đã ghé thăm và để lại lời chúc</p>
-        <p class="names" style="font-size: 17px; margin-top: 12px">Minh Khôi <i>and</i> Thu Hà</p>
-        <img class="ink" src="art/heart-01.webp" style="right: 60px; bottom: 120px; width: 34px; transform: rotate(12deg)" />
-        <img class="daisy" src="art/daisy.webp" style="right: -34px; bottom: -60px; width: 100px; transform: rotate(-14deg) scaleX(-1)" />
+      <!-- 6 · gift -->
+      <section class="page">
+        <img class="ink" src="art/wish-07.webp" style="right: 8px; top: 24px; width: 104px; transform: rotate(4deg)" />
+        <div class="pg">
+          <div class="row" style="margin: 70px 0 34px; gap: 0">
+            <div class="s" data-tiles="14" style="width: 104px; height: 132px; transform: rotate(-8deg) translateX(12px)"></div>
+            <div class="s" data-tiles="15" style="width: 110px; height: 140px; transform: translateY(-10px)"></div>
+            <div class="s" data-tiles="16" style="width: 104px; height: 132px; transform: rotate(8deg) translateX(-12px)"></div>
+          </div>
+          <img src="art/doodle-08.webp" style="width: 76px" />
+          <p class="caps" style="margin-top: 12px">Mừng cưới</p>
+          <p class="p" style="margin-top: 10px">Sự hiện diện của quý khách<br />là món quà quý nhất với chúng tôi</p>
+          <span class="link">Xem thông tin</span>
+        </div>
+        <img class="ink" src="art/wish-04.webp" style="right: 6px; bottom: 30px; width: 100px; transform: rotate(-4deg)" />
+      </section>
+
+      <!-- 7 · thanks: the heart again -->
+      <section class="page">
+        <img class="ink" src="art/wish-03.webp" style="left: 8px; top: 18px; width: 108px; transform: rotate(-5deg)" />
+        <img class="ink" src="art/wish-15.webp" style="right: 6px; top: 26px; width: 100px; transform: rotate(4deg)" />
+        <img class="daisy" src="art/daisy.webp" style="right: -34px; bottom: -64px; width: 96px; transform: rotate(-14deg) scaleX(-1)" />
+        <div class="pg" style="padding-top: 96px">
+          <div class="heart-grid" id="heart2" style="width: 270px; height: 270px; margin-top: 0"></div>
+          <p class="script" style="font-size: 62px; margin-top: 14px">Cảm ơn</p>
+          <p class="p" style="margin-top: 2px">vì đã ghé thăm và để lại lời chúc</p>
+          <p class="names" style="font-size: 17px; margin-top: 10px">Minh Khôi <i>and</i> Thu Hà</p>
+        </div>
       </section>
     </div>
-    <div class="tiles bw" id="tiles"></div>
+    <div class="tiles" id="tiles"></div>
+    <button class="back" id="back">‹ quay lại</button>
+    <div class="dock">
+      <button class="heart-btn" id="next" aria-label="Tiếp"></button>
+      <p class="hint" id="hint">chạm vào trái tim</p>
+    </div>
 
     <script>
       const PHOTOS = ["cover", "album1", "album2", "album3", "album4", "destiny"].map((n) => `../../src/static/t33/demo/${n}.webp`);
@@ -257,91 +285,145 @@
       heartSpots(document.getElementById("heart"));
       heartSpots(document.getElementById("heart2"));
 
+      const pages = [...document.querySelectorAll(".page")];
+      const LAST = pages.length - 1;
+      // each page fits the screen above the heart: scaled down on short screens, centred in the free height
+      const fit = () => {
+        const dock = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--dock"));
+        const room = innerHeight - dock;
+        pages.forEach((pg) => {
+          const box = pg.querySelector(".pg");
+          box.style.transform = "none";
+          const h = box.offsetHeight;
+          const k = Math.min(1, room / h);
+          const top = Math.max(0, (room - h * k) / 2);
+          box.style.transform = `translateY(${top}px) scale(${k})`;
+          box.dataset.k = String(k);
+        });
+      };
+      fit();
+      document.fonts.ready.then(fit);
+      addEventListener("load", fit);
+      addEventListener("resize", fit);
+
       const layer = document.getElementById("tiles");
       const tiles = [];
       for (let i = 0; i < N; i++) {
         const t = document.createElement("div");
-        t.className = "tile" + (i === BIG ? " big" : "");
+        t.className = "tile";
         const im = document.createElement("img");
         im.src = PHOTOS[i === BIG ? 0 : (i + 1) % PHOTOS.length];
         t.appendChild(im);
         layer.appendChild(t);
-        tiles.push({ el: t, x: 0, y: 0, w: 0, h: 0, a: 0, r: 0, ready: false });
+        tiles.push({ el: t, im, cur: null, from: null });
       }
-      const sections = [...document.querySelectorAll("section")];
-      const spotMap = sections.map((s) => {
+      const spotMap = pages.map((s) => {
         const m = new Map();
         s.querySelectorAll("[data-tiles]").forEach((el) => el.dataset.tiles.split(" ").forEach((k) => m.set(Number(k), el)));
         return m;
       });
-      const rectOf = (el) => {
+      const rectOf = (el, k) => {
         const r = el.getBoundingClientRect();
         const rot = /rotate\((-?[\d.]+)deg\)/.exec(el.style.transform || "");
-        return { x: r.left + r.width / 2, y: r.top + r.height / 2, w: el.offsetWidth, h: el.offsetHeight, a: 1, r: rot ? Number(rot[1]) : 0 };
+        return { x: r.left + r.width / 2, y: r.top + r.height / 2, w: el.offsetWidth * k, h: el.offsetHeight * k, a: 1, r: rot ? Number(rot[1]) : 0 };
       };
-      const parked = (sec, i) => {
-        const r = sec.getBoundingClientRect();
-        return { x: i % 2 ? r.right + 30 : r.left - 30, y: r.top + r.height * (0.2 + ((i * 37) % 60) / 100), w: 30, h: 30, a: 0, r: 0 };
+      // a photo the page has no spot for waits just off the side, small and faded
+      const parked = (i) => ({ x: i % 2 ? innerWidth + 40 : -40, y: innerHeight * (0.15 + ((i * 37) % 70) / 100), w: 40, h: 40, a: 0, r: (i % 2 ? 1 : -1) * 20 });
+      const targetIn = (p, i) => {
+        const el = spotMap[p].get(i);
+        return el ? rectOf(el, Number(pages[p].querySelector(".pg").dataset.k || 1)) : parked(i);
       };
-      const targetIn = (k, i) => {
-        const el = spotMap[k].get(i);
-        return el ? rectOf(el) : parked(sections[k], i);
-      };
-      const mix = (a, b, p) => ({ x: a.x + (b.x - a.x) * p, y: a.y + (b.y - a.y) * p, w: a.w + (b.w - a.w) * p, h: a.h + (b.h - a.h) * p, a: a.a + (b.a - a.a) * p, r: a.r + (b.r - a.r) * p });
-      const ease = (p) => (p < 0 ? 0 : p > 1 ? 1 : p * p * (3 - 2 * p));
+      const KEYS = ["x", "y", "w", "h", "a", "r"];
+      const easeIO = (p) => (p <= 0 ? 0 : p >= 1 ? 1 : p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2);
+      const now = () => (window.__manual ? window.__t : performance.now());
+
+      const DUR = 1100; // one flight
+      const STAGGER = 22; // per photo, so they leave one after another
+      let page = 0;
       let opened = false;
-      let burst = 0;
+      let t0 = -1e9;
+      let color = 0; // 0 black and white, 1 colour
+      let colorFrom = 0;
+
       const step = () => {
-        const mid = innerHeight / 2;
-        let k = 0;
-        for (let j = 0; j < sections.length; j++) {
-          const r = sections[j].getBoundingClientRect();
-          if (r.top + r.height / 2 <= mid) k = j;
-        }
-        const ra = sections[k].getBoundingClientRect();
-        const rb = sections[Math.min(k + 1, sections.length - 1)].getBoundingClientRect();
-        const ca = ra.top + ra.height / 2;
-        const cb = rb.top + rb.height / 2;
-        const p = cb > ca ? ease((mid - ca) / (cb - ca)) : 0;
-        if (!opened) k = 0;
-        tiles.forEach((t, i) => {
-          const a = targetIn(k, i);
-          const b = targetIn(Math.min(k + 1, sections.length - 1), i);
-          const to = opened ? mix(a, b, p) : a;
-          if (burst > 0) {
+        const t = now();
+        const cfade = Math.min(1, (t - t0) / 1200);
+        const c = opened ? colorFrom + (1 - colorFrom) * cfade : 0;
+        tiles.forEach((tl, i) => {
+          const to = targetIn(page, i);
+          const p = easeIO((t - t0 - i * STAGGER) / DUR);
+          let s;
+          if (!tl.cur || !tl.from) s = to;
+          else {
+            s = {};
+            for (const k of KEYS) s[k] = tl.from[k] + (to[k] - tl.from[k]) * p;
+            // the flight is an arc, not a straight slide: lift, swing and turn on the way
+            const arc = Math.sin(Math.PI * p);
             const ang = i * 2.399;
-            to.x += Math.cos(ang) * 140 * burst;
-            to.y += Math.sin(ang) * 140 * burst;
-            to.r += (i % 2 ? 1 : -1) * 25 * burst;
+            const lift = tl.lift || 60;
+            s.x += Math.cos(ang) * lift * 0.6 * arc;
+            s.y += (Math.sin(ang) * 0.5 - 0.6) * lift * arc;
+            s.r += (i % 2 ? 1 : -1) * 18 * arc;
+            s.w *= 1 + 0.12 * arc;
+            s.h *= 1 + 0.12 * arc;
           }
-          if (!t.ready) Object.assign(t, to, { ready: true });
-          const s = window.__manual ? 0.24 : 0.16;
-          for (const key of ["x", "y", "w", "h", "a", "r"]) t[key] += (to[key] - t[key]) * s;
-          t.el.style.opacity = t.a.toFixed(3);
-          t.el.style.transform = `translate(${(t.x - t.w / 2).toFixed(1)}px, ${(t.y - t.h / 2).toFixed(1)}px) rotate(${t.r.toFixed(2)}deg)`;
-          t.el.style.width = `${t.w.toFixed(1)}px`;
-          t.el.style.height = `${t.h.toFixed(1)}px`;
+          // at rest the photos keep breathing, barely
+          const rest = Math.min(1, Math.max(0, (t - t0 - DUR - i * STAGGER) / 600));
+          s.y += Math.sin(t / 1400 + i * 1.7) * 1.4 * rest;
+          s.r += Math.sin(t / 1900 + i * 1.1) * 0.5 * rest;
+          tl.cur = s;
+          tl.el.style.opacity = s.a.toFixed(3);
+          tl.el.style.transform = `translate(${(s.x - s.w / 2).toFixed(1)}px, ${(s.y - s.h / 2).toFixed(1)}px) rotate(${s.r.toFixed(2)}deg)`;
+          tl.el.style.width = `${s.w.toFixed(1)}px`;
+          tl.el.style.height = `${s.h.toFixed(1)}px`;
+          const g = i === BIG ? 0 : 1 - c;
+          tl.im.style.filter = g > 0.001 ? `grayscale(${g.toFixed(3)}) contrast(${(1 + 0.04 * g).toFixed(3)})` : "none";
         });
-        burst *= window.__manual ? 0.87 : 0.93;
-        if (burst < 0.01) burst = 0;
+        // the words: the old page fades out at once, the new one comes in as the photos land
+        pages.forEach((pg, j) => {
+          const box = pg.querySelector(".pg");
+          const inks = pg.querySelectorAll(".ink, .daisy");
+          let o = 0;
+          let dy = 0;
+          if (j === page) {
+            const q = Math.min(1, Math.max(0, (t - t0 - 420) / 520));
+            o = q;
+            dy = (1 - q) * 14;
+          } else if (j === prev) {
+            const q = Math.min(1, Math.max(0, (t - t0) / 260));
+            o = 1 - q;
+          }
+          pg.classList.toggle("on", o > 0.001);
+          box.style.opacity = o.toFixed(3);
+          box.style.marginTop = `${dy.toFixed(1)}px`;
+          inks.forEach((el) => (el.style.opacity = o.toFixed(3)));
+        });
       };
+      let prev = -1;
+      const go = (to) => {
+        if (to === page) return;
+        tiles.forEach((tl, i) => {
+          tl.from = { ...tl.cur };
+          tl.lift = !opened ? 150 : 50 + ((i * 29) % 50);
+        });
+        colorFrom = opened ? 1 : 0;
+        opened = true;
+        prev = page;
+        page = to;
+        t0 = now();
+        document.getElementById("back").classList.toggle("on", page > 1);
+        document.getElementById("hint").textContent = page === LAST ? "xem lại" : "";
+      };
+      document.getElementById("next").addEventListener("click", () => go(page === LAST ? 1 : page + 1));
+      document.getElementById("back").addEventListener("click", () => page > 1 && go(page - 1));
       const loop = () => {
         if (!window.__manual) step();
         requestAnimationFrame(loop);
       };
       requestAnimationFrame(loop);
       window.__step = step;
-      const open = () => {
-        if (opened) return;
-        opened = true;
-        burst = 1;
-        layer.classList.remove("bw");
-        document.body.classList.remove("locked");
-        if (!window.__manual) setTimeout(() => sections[1].scrollIntoView({ behavior: "smooth" }), 450);
-      };
-      document.getElementById("open").addEventListener("click", open);
-      window.__open = open;
-      window.__at = (y) => scrollTo(0, y);
+      window.__go = go;
+      window.__page = () => page;
     </script>
   </body>
 </html>
