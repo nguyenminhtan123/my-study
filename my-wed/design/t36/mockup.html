@@ -343,8 +343,11 @@
       // transition trials, picked with ?tr=: arc (fly in an arc), deal (gather into a pile, then dealt out),
       // beat (drawn into the heart, pumped back out), flip (paper turning over in the air)
       const MODE = new URLSearchParams(location.search).get("tr") || "arc";
-      const DUR = { arc: 1100, deal: 1250, beat: 1000, flip: 1300 }[MODE];
-      const TEXT_IN = { arc: 420, deal: 900, beat: 620, flip: 560 }[MODE];
+      // gentle ones (the owner: "kiểu vào êm hơn"): glide (straight, slow ease), float (a soft sway, top to bottom),
+      // wave (one after another down the page)
+      const DUR = { arc: 1100, deal: 1250, beat: 1000, flip: 1300, glide: 1500, float: 1700, wave: 1150 }[MODE];
+      const TEXT_IN = { arc: 420, deal: 900, beat: 620, flip: 560, glide: 650, float: 750, wave: 600 }[MODE];
+      const GENTLE = ["glide", "float", "wave"].includes(MODE);
       const STAGGER = 22; // per photo, so they leave one after another
       let page = 0;
       let opened = false;
@@ -361,6 +364,22 @@
 
       // where photo i is at time e (ms since the tap) on its way from tl.from to `to`; also the end of its trip
       const flight = (tl, i, to, e) => {
+        if (GENTLE) {
+          const sine = (u) => 0.5 - 0.5 * Math.cos(Math.PI * clamp(u));
+          const delay = MODE === "glide" ? i * 12 : MODE === "float" ? tl.order * 28 : tl.order * 42;
+          const p = sine((e - delay) / DUR);
+          const s = mixS(tl.from, to, p);
+          const bell = Math.sin(Math.PI * p);
+          if (MODE === "float") {
+            const dir = tl.order % 2 ? 1 : -1;
+            s.x += dir * 16 * bell;
+            s.r += dir * 3.5 * bell;
+          } else {
+            s.w *= 1 - 0.04 * bell;
+            s.h *= 1 - 0.04 * bell;
+          }
+          return { s, end: delay + DUR };
+        }
         if (MODE === "deal") {
           const S = { x: innerWidth / 2 + ((i * 13) % 11) - 5, y: innerHeight * 0.4 + ((i * 7) % 9) - 4, w: 118, h: 150, a: seen(tl, to), r: ((i * 17) % 15) - 7 };
           const g = easeIO((e - i * 9) / 520);
@@ -451,11 +470,11 @@
           let o = 0;
           let dy = 0;
           if (j === page) {
-            const q = Math.min(1, Math.max(0, (t - t0 - TEXT_IN) / 520));
+            const q = Math.min(1, Math.max(0, (t - t0 - TEXT_IN) / (GENTLE ? 800 : 520)));
             o = q;
-            dy = (1 - q) * 14;
+            dy = (1 - (GENTLE ? q * (2 - q) : q)) * (GENTLE ? 6 : 14);
           } else if (j === prev) {
-            const q = Math.min(1, Math.max(0, (t - t0) / 260));
+            const q = Math.min(1, Math.max(0, (t - t0) / (GENTLE ? 450 : 260)));
             o = 1 - q;
           }
           pg.classList.toggle("on", o > 0.001);
@@ -471,6 +490,11 @@
           tl.from = { ...tl.cur };
           tl.lift = !opened ? 150 : 50 + ((i * 29) % 50);
         });
+        // order down the page (for float and wave): the photos settle from the top; the unused ones leave at once
+        tiles
+          .map((tl, i) => ({ tl, r: targetIn(to, i), i }))
+          .sort((a, b) => (a.r.a !== b.r.a ? b.r.a - a.r.a : a.r.y - b.r.y || a.r.x - b.r.x))
+          .forEach((o, k) => (o.tl.order = o.r.a > 0.5 ? k : (o.i % 4) * 0.5));
         colorFrom = opened ? 1 : 0;
         opened = true;
         prev = page;
