@@ -60,12 +60,17 @@
 
       /* the heart that turns the pages: fixed at the bottom, in reach of the thumb */
       .dock { position: fixed; left: 50%; bottom: calc(14px + env(safe-area-inset-bottom)); z-index: 30; width: 260px; margin-left: -130px; display: flex; flex-direction: column; align-items: center; pointer-events: none; }
-      .heart-btn { position: relative; pointer-events: auto; width: 84px; height: 80px; padding: 0; border: 0; background: none; cursor: pointer; animation: beat 1.4s ease-in-out infinite; filter: drop-shadow(0 4px 8px rgba(200, 50, 43, .28)); touch-action: manipulation; }
+      .heart-btn { position: relative; pointer-events: auto; width: 84px; height: 80px; padding: 0; border: 0; background: none; cursor: pointer; filter: drop-shadow(0 4px 8px rgba(200, 50, 43, .28)); touch-action: manipulation; transition: transform .18s ease-out; }
+      /* a calm heartbeat: small, slow, two soft beats */
+      .heart-btn .beat { position: absolute; inset: 0; animation: beat 2s ease-in-out infinite; }
       /* the heart fills up page by page: an empty pencil heart under the red one, the red cut by a soft wave */
       .heart-btn span { position: absolute; left: 6px; top: 7px; width: 72px; height: 66px; background: url(art/heart-01.webp) center / contain no-repeat; }
       .heart-btn .h-empty { filter: grayscale(1) brightness(1.25); opacity: .38; }
-      .heart-btn:active { animation: none; transform: scale(.86); }
-      @keyframes beat { 0%, 100% { transform: scale(1); } 14% { transform: scale(1.14); } 28% { transform: scale(1); } 42% { transform: scale(1.08); } }
+      .heart-btn:active, .heart-btn.press { transform: scale(.93); }
+      @keyframes beat { 0%, 60%, 100% { transform: scale(1); } 15% { transform: scale(1.045); } 30% { transform: scale(1); } 42% { transform: scale(1.025); } }
+      /* a tap throws little ink marks out of the heart: dashes all round, two sparkles up (cut from the doodle sheet) */
+      .burst { position: absolute; left: 130px; top: 40px; width: 0; height: 0; pointer-events: none; }
+      .burst img { position: absolute; left: 0; top: 0; opacity: 0; will-change: transform, opacity; }
       .hint { min-height: 26px; margin: 2px 0 0; font: 400 22px/26px var(--script); color: var(--soft); }
       .back { position: fixed; left: 50%; bottom: calc(42px + env(safe-area-inset-bottom)); z-index: 30; margin-left: -150px; width: 80px; padding: 14px 0; border: 0; background: none; font: 400 21px var(--script); color: var(--soft); cursor: pointer; opacity: 0; pointer-events: none; transition: opacity .4s; }
       .back.on { opacity: 1; pointer-events: auto; }
@@ -260,7 +265,8 @@
     <div class="tiles" id="tiles"></div>
     <button class="back" id="back">‹ quay lại</button>
     <div class="dock">
-      <button class="heart-btn" id="next" aria-label="Tiếp"><span class="h-empty"></span><span class="h-full" id="fill"></span></button>
+      <div class="burst" id="burst"></div>
+      <button class="heart-btn" id="next" aria-label="Tiếp"><i class="beat"><span class="h-empty"></span><span class="h-full" id="fill"></span></i></button>
       <p class="hint" id="hint">chạm vào trái tim</p>
     </div>
 
@@ -366,6 +372,28 @@
       const mixS = (a, b, p) => { const o = {}; for (const k of KEYS) o[k] = a[k] + (b[k] - a[k]) * p; return o; };
       const btn = document.getElementById("next");
       const fillEl = document.getElementById("fill");
+      // the ink marks of the tap: 9 dashes in a ring, pointing out; 2 sparkles drifting up
+      const burstEl = document.getElementById("burst");
+      const MARKS = [];
+      for (let k = 0; k < 9; k++) MARKS.push({ src: `art/burst-0${1 + (k % 2)}.webp`, w: 7, ang: -90 + k * 40 + ((k * 17) % 11) - 5, r0: 40, r1: 64 + ((k * 13) % 14), dash: true });
+      MARKS.push({ src: "art/burst-03.webp", w: 15, ang: -128, r0: 38, r1: 84 });
+      MARKS.push({ src: "art/burst-04.webp", w: 10, ang: -48, r0: 40, r1: 90 });
+      MARKS.forEach((m) => { m.el = document.createElement("img"); m.el.src = m.src; m.el.style.width = `${m.w}px`; burstEl.appendChild(m.el); });
+      let burstT0 = -1e9;
+      const drawBurst = (t) => {
+        const q = (t - burstT0) / 620;
+        MARKS.forEach((m, k) => {
+          const u = clamp(q - (m.dash ? 0 : 0.08));
+          if (q < 0 || q > 1.2) { m.el.style.opacity = "0"; return; }
+          const r = m.r0 + (m.r1 - m.r0) * easeOut(u);
+          const a = (m.ang * Math.PI) / 180;
+          const o = u < 0.15 ? u / 0.15 : 1 - Math.pow((u - 0.15) / 0.85, 1.6);
+          const turn = m.dash ? m.ang + 90 : (k % 2 ? 1 : -1) * 25 * u;
+          const sc = m.dash ? 1 - 0.35 * u : 0.8 + 0.3 * Math.sin(Math.PI * u);
+          m.el.style.opacity = Math.max(0, o).toFixed(3);
+          m.el.style.transform = `translate(${(Math.cos(a) * r).toFixed(1)}px, ${(Math.sin(a) * r).toFixed(1)}px) translate(-50%, -50%) rotate(${turn.toFixed(1)}deg) scale(${sc.toFixed(3)})`;
+        });
+      };
       const btnAt = () => { const r = btn.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; };
       const seen = (tl, to) => (tl.from.a > 0.5 || to.a > 0.5 ? 1 : 0);
 
@@ -461,6 +489,7 @@
           const g = i === BIG ? 0 : 1 - c;
           tl.im.style.filter = g > 0.001 ? `grayscale(${g.toFixed(3)}) contrast(${(1 + 0.04 * g).toFixed(3)})` : "none";
         });
+        drawBurst(t);
         // the heart fills a little more with each page: the level rises over a second, its edge sloshes, then calms
         {
           const lv = (j) => (j + 1) / pages.length;
@@ -518,6 +547,7 @@
         prev = page;
         page = to;
         t0 = now();
+        burstT0 = t0;
         document.getElementById("back").classList.toggle("on", page > 1);
         document.getElementById("hint").textContent = page === LAST ? "xem lại" : "";
       };
