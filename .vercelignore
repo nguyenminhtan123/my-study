@@ -24,6 +24,7 @@
 !/my-wed/src/static/t33
 !/my-wed/src/static/t34
 !/my-wed/src/static/t35
+!/my-wed/src/static/t36
 /admin/node_modules
 /admin/dist
 /admin/.env.local

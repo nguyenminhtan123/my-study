@@ -59,10 +59,11 @@ export const serveIconFont = async (page) => {
 
 // gallery chrome that should not appear in screenshots or videos
 export const HIDE_CHROME =
-  ".gl-bar,.gl-peek,.gl-music{display:none!important} .gl-bar:not(.gl-bar-off) ~ .zaui-page{padding-bottom:0!important}";
+  ".gl-bar,.gl-peek,.gl-music{display:none!important} .gl-bar:not(.gl-bar-off) ~ .zaui-page{padding-bottom:0!important} .t36-stage{bottom:0!important}";
 
 // the intro of each template (doors, envelope, seal...): tapped to open it
 export const OPENERS = [
+  ".t36-heart",
   ".t35-intro",
   ".t03-cloth",
   ".t14-gate-btn",

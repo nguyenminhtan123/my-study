@@ -38,7 +38,19 @@ const files = [join(outDir, `${id}-00.png`)];
 await page.screenshot({ path: files[0] });
 if (await openIntro(page)) await page.waitForTimeout(3500);
 
-const pages = await page.evaluate(`(() => { const el = ${SCROLLER}; window.__sc = el; return Math.ceil(el.scrollHeight / el.clientHeight); })()`);
+// a one-screen template turned page by page (t36): tap its next button instead of scrolling
+const pager = await page.$("[data-pager-next]");
+const turns = pager ? await page.evaluate(() => Number(document.querySelector("[data-pages]")?.getAttribute("data-pages") || 1) - 1) : 0;
+for (let i = 1; pager && i <= turns; i++) {
+  if (i > 1) {
+    await pager.click({ force: true });
+    await page.waitForTimeout(Math.max(wait, 2600));
+  }
+  const file = join(outDir, `${id}-${String(i).padStart(2, "0")}.png`);
+  await page.screenshot({ path: file });
+  files.push(file);
+}
+const pages = pager ? 0 : await page.evaluate(`(() => { const el = ${SCROLLER}; window.__sc = el; return Math.ceil(el.scrollHeight / el.clientHeight); })()`);
 for (let i = 0; i < pages; i++) {
   await page.evaluate((i) => { window.__sc.scrollTop = i * window.__sc.clientHeight; }, i);
   await page.waitForTimeout(wait);

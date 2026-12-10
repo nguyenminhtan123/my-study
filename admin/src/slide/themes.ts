@@ -32,6 +32,8 @@ import t34paper from "../../../my-wed/src/static/t34/paper.jpg";
 import t35divider from "../../../my-wed/src/static/t35/divider.webp";
 import t35heart from "../../../my-wed/src/static/t35/heart.webp";
 import t35paper from "../../../my-wed/src/static/t35/paper.jpg";
+import t36board from "../../../my-wed/src/static/t36/board.jpg";
+import t36heart from "../../../my-wed/src/static/t36/heart.webp";
 
 export type Frame = "full" | "soft" | "arch" | "print";
 
@@ -107,6 +109,11 @@ export const THEMES: Record<string, SlideTheme> = {
   t35: {
     bg: "#f7f3ec", paper: t35paper, ink: "#5c3a26", muted: "#8a6a58", accent: "#8e1430", title: "Playfair Display", script: "Great Vibes", body: "Lora", frame: "print",
     top: t35heart, divider: t35divider, pin: t35heart,
+  },
+  // the guestbook board: black ink on a white board, one red ink heart; photos pinned up like prints
+  t36: {
+    bg: "#fbfaf8", paper: t36board, ink: "#1d1d1f", muted: "#7d7a76", accent: "#c8322b", title: "Playfair Display", script: "Ephesis", body: "Be Vietnam Pro", frame: "print",
+    top: t36heart, pin: t36heart,
   },
 };
 

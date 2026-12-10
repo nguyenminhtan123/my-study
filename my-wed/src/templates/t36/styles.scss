@@ -1,0 +1,665 @@
+// Template 36: Bảng ký tên. A white guestbook board with wishes and signatures in black ink, ink doodles, a paper
+// daisy; Playfair Display for names and numbers, Ephesis for the script, Be Vietnam Pro light for the text; one red
+// (the ink heart). One screen: the pages are stacked in place and turned by the heart (board.ts).
+// Approved mockup: design/t36/mockup.html.
+
+.t36-root {
+  // design tokens (from the mockup, unchanged)
+  --board: #fbfaf8;
+  --ink: #1d1d1f;
+  --soft: #7d7a76;
+  --line: rgba(29, 29, 31, 0.16);
+  --red: #c8322b;
+  --title: "Playfair Display", Georgia, serif;
+  --script: "Ephesis", cursive;
+  --body: "Be Vietnam Pro", system-ui, sans-serif;
+  // the kit and the waiting screen read these
+  --k-bg: var(--board);
+  --k-ink: var(--ink);
+  --k-muted: var(--soft);
+  --k-accent: var(--red);
+  --k-line: var(--line);
+  --k-card: transparent;
+  --k-display: var(--title);
+  --k-script: var(--script);
+  --k-body: var(--body);
+  height: 100%;
+  padding: 0;
+  overflow: hidden;
+  background: var(--board);
+  color: var(--ink);
+  font-family: var(--body);
+  text-align: center;
+  -webkit-tap-highlight-color: transparent;
+}
+
+// the whole screen; above the gallery's bar while it shows, above its round button while that shows
+.t36-stage {
+  position: fixed;
+  left: 0;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  max-width: 430px;
+  margin: 0 auto;
+  overflow: hidden;
+  overscroll-behavior: none;
+  background-color: var(--board);
+  background-size: 100% auto;
+  background-repeat: repeat-y;
+  transition: bottom 0.35s ease;
+}
+.gl-bar:not(.gl-bar-off) ~ .t36-root .t36-stage {
+  bottom: calc(76px + env(safe-area-inset-bottom, 0px));
+}
+.gl-peek-on ~ .t36-root .t36-stage {
+  bottom: calc(62px + env(safe-area-inset-bottom, 0px));
+}
+
+// ---------- pages, stacked; only the current one shows (board.ts fades them) ----------
+.t36-page {
+  position: absolute;
+  inset: 0;
+  visibility: hidden;
+  pointer-events: none;
+  overflow: hidden;
+  opacity: 0;
+}
+.t36-page.t36-on {
+  visibility: visible;
+  pointer-events: auto;
+}
+// a page too tall even scaled down (the RSVP form on a short phone) scrolls inside itself
+.t36-page.t36-scroll {
+  bottom: 132px;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+.t36-pg {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  box-sizing: border-box;
+  padding: 34px 22px 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transform-origin: 50% 0;
+}
+.t36-pg-cover {
+  padding-top: 64px;
+}
+.t36-pg-end {
+  padding-top: 96px;
+}
+.t36-ink {
+  position: absolute;
+  z-index: 1;
+  pointer-events: none;
+}
+.t36-daisy {
+  position: absolute;
+  z-index: 2;
+  pointer-events: none;
+  filter: drop-shadow(2px 4px 4px rgba(0, 0, 0, 0.12));
+}
+// short screens: fewer wishes, so ink never meets the words
+@media (max-height: 700px) {
+  .t36-opt,
+  .t36-tall {
+    display: none;
+  }
+}
+
+// ---------- type ----------
+.t36-caps {
+  margin: 0;
+  font: 500 10px/1.5 var(--body);
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--soft);
+}
+.t36-names {
+  margin: 0;
+  font: 400 25px/1.25 var(--title);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+
+  i {
+    margin: 0 6px;
+    font: 400 30px/1 var(--script);
+    letter-spacing: 0;
+    text-transform: none;
+  }
+}
+.t36-names-cover {
+  margin-top: 10px;
+  font-size: 22px;
+}
+.t36-names-stack {
+  width: 150px;
+  overflow-wrap: anywhere;
+}
+.t36-names-end {
+  margin-top: 10px;
+  font-size: 17px;
+}
+.t36-big {
+  margin: 0;
+  font: 400 46px/1.05 var(--title);
+  letter-spacing: 0.06em;
+}
+.t36-guest {
+  margin: 10px 0 8px;
+  font-size: 32px;
+  letter-spacing: 0.02em;
+}
+.t36-date {
+  margin: 12px 0 10px;
+  white-space: nowrap;
+}
+.t36-p {
+  margin: 0;
+  font: 300 14px/1.75 var(--body);
+  color: #4a4846;
+}
+.t36-script {
+  margin: 0;
+  font: 400 46px/1.1 var(--script);
+}
+.t36-thanks {
+  margin-top: 14px;
+  font-size: 62px;
+}
+.t36-rule {
+  width: 34px;
+  height: 1px;
+  margin: 20px auto;
+  background: var(--line);
+}
+.t36-lunar.k-lunar {
+  margin: 2px 0 0;
+  font: 300 13px/1.6 var(--body);
+  font-style: normal;
+  color: #4a4846;
+  opacity: 1;
+}
+.t36-venue {
+  margin-top: 10px;
+  font-size: 19px;
+}
+.t36-address {
+  margin-top: 6px;
+  font-size: 12.5px;
+}
+.t36-mt8 {
+  margin-top: 8px;
+}
+.t36-mt10 {
+  margin-top: 10px;
+}
+.t36-mt12 {
+  margin-top: 12px;
+}
+.t36-mt16 {
+  margin-top: 16px;
+}
+.t36-mt22 {
+  margin-top: 22px;
+}
+.t36-mt26 {
+  margin-top: 26px;
+}
+.t36-sd {
+  margin-top: 22px;
+}
+
+// ---------- spots: where photos land ----------
+.t36-spot {
+  flex: none;
+}
+.t36-heartgrid {
+  position: relative;
+  width: 300px;
+  height: 300px;
+  margin: 16px auto 0;
+
+  .t36-spot {
+    position: absolute;
+  }
+}
+.t36-heartgrid-end {
+  width: 270px;
+  height: 270px;
+  margin-top: 0;
+}
+.t36-row {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  align-items: center;
+}
+.t36-trio {
+  margin: 26px 0 30px;
+}
+.t36-pair {
+  margin: 6px 0 14px;
+}
+.t36-fan {
+  margin: 70px 0 34px;
+  gap: 0;
+}
+.t36-spread {
+  width: 100%;
+  justify-content: space-between;
+}
+.t36-album {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  width: 100%;
+  margin-top: 20px;
+
+  .t36-spot {
+    aspect-ratio: 3 / 4;
+  }
+  .t36-span2 {
+    grid-column: span 2;
+    aspect-ratio: auto;
+  }
+  .t36-span3 {
+    grid-column: span 3;
+    aspect-ratio: 3 / 1.7;
+  }
+}
+
+// ---------- the travelling photos ----------
+.t36-tiles {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  pointer-events: none;
+}
+.t36-tile {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100px;
+  height: 100px;
+  overflow: hidden;
+  opacity: 0;
+  background: #e8e6e2;
+  box-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.16),
+    0 4px 10px rgba(0, 0, 0, 0.06);
+  will-change: transform, opacity;
+
+  img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 30%;
+    user-select: none;
+    -webkit-user-drag: none;
+  }
+}
+
+// ---------- families ----------
+.t36-fams {
+  display: grid;
+  grid-template-columns: 1fr 1px 1fr;
+  gap: 14px;
+  width: 100%;
+  margin-top: 20px;
+  font: 300 13px/1.8 var(--body);
+
+  i {
+    background: var(--line);
+  }
+  b {
+    display: block;
+    margin-bottom: 6px;
+    font: 500 10px var(--body);
+    letter-spacing: 0.26em;
+    color: var(--soft);
+  }
+  span {
+    display: block;
+  }
+}
+
+// ---------- venue: "Chỉ đường" as a red underlined word ----------
+.t36-root .k-actions {
+  margin-top: 12px;
+
+  button {
+    padding: 0 0 2px;
+    border: 0;
+    border-bottom: 1px solid var(--red);
+    border-radius: 0;
+    font: 500 11px var(--body);
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--red);
+
+    svg {
+      width: 12px;
+      height: 12px;
+    }
+  }
+  button:active {
+    background: none;
+    color: var(--ink);
+  }
+}
+.t36-link {
+  margin-top: 12px;
+  padding: 0 0 2px;
+  border: 0;
+  border-bottom: 1px solid var(--red);
+  background: none;
+  font: 500 11px var(--body);
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--red);
+  cursor: pointer;
+}
+
+// ---------- countdown, calendar (the day ringed in red ink by hand), programme ----------
+.t36-rings {
+  width: 56px;
+}
+.t36-root .k-count {
+  display: flex;
+  justify-content: center;
+  gap: 18px;
+  margin-top: 12px;
+
+  div + div {
+    border: 0;
+  }
+  b {
+    font: 400 40px/1 var(--title);
+    color: var(--ink);
+  }
+  span {
+    margin-top: 6px;
+    font: 500 9px var(--body);
+    letter-spacing: 0.25em;
+    color: var(--soft);
+  }
+}
+.t36-root .k-cal {
+  width: 280px;
+  margin: 24px auto 0;
+  padding: 0;
+  background: none;
+  box-shadow: none;
+}
+.t36-root .k-cal-month {
+  font: 500 10px/1.5 var(--body);
+  letter-spacing: 0.3em;
+  color: var(--soft);
+}
+.t36-root .k-cal-grid {
+  gap: 0;
+  margin-top: 12px;
+  font: 300 13px var(--body);
+  color: var(--ink);
+}
+.t36-root .k-cal-dow {
+  font: 500 9px var(--body);
+  letter-spacing: 0.1em;
+  color: var(--soft);
+}
+.t36-root .k-cal-day {
+  height: 28px;
+}
+.t36-root .k-cal-hit {
+  color: var(--red);
+  font-weight: 500;
+
+  &::before {
+    width: 34px;
+    height: 30px;
+    border: 1.6px solid var(--red);
+    border-radius: 48% 52% 45% 55% / 55% 45% 55% 45%;
+    background: none;
+    clip-path: none;
+    opacity: 0.85;
+    transform: translate(-50%, -50%) rotate(-8deg);
+    animation: none;
+  }
+  b {
+    font-weight: 500;
+  }
+}
+.t36-prog {
+  width: 270px;
+  margin: 16px auto 0;
+  text-align: left;
+
+  div {
+    display: flex;
+    align-items: baseline;
+    gap: 18px;
+    padding: 9px 0;
+    border-bottom: 1px dashed var(--line);
+    font: 300 13px var(--body);
+    letter-spacing: 0.04em;
+  }
+  b {
+    flex: none;
+    width: 56px;
+    font: 400 18px var(--title);
+    letter-spacing: 0;
+  }
+}
+
+// ---------- rsvp: underlined fields, text choices, a black pill ----------
+.t36-root .k-form {
+  width: 100%;
+  gap: 8px;
+
+  h3 {
+    font: 500 10px/1.5 var(--body);
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--soft);
+  }
+  p {
+    font: 300 13px/1.7 var(--body);
+    color: #4a4846;
+  }
+  input,
+  textarea {
+    padding: 11px 2px 7px;
+    border: 0;
+    border-bottom: 1px solid var(--line);
+    border-radius: 0;
+    text-align: left;
+    font: 300 14px var(--body);
+    color: var(--ink);
+  }
+  input::placeholder,
+  textarea::placeholder {
+    color: var(--soft);
+  }
+}
+.t36-root .k-chips {
+  gap: 4px 18px;
+
+  button {
+    padding: 4px 0 2px;
+    border: 0;
+    border-bottom: 1px solid transparent;
+    border-radius: 0;
+    font: 400 13px var(--body);
+    color: var(--soft);
+  }
+  button.on {
+    background: none;
+    border-bottom-color: var(--red);
+    color: var(--red);
+  }
+}
+.t36-root .k-submit {
+  align-self: center;
+  margin-top: 10px;
+  padding: 13px 34px;
+  background: var(--ink);
+  color: var(--board);
+  font: 500 11px var(--body);
+  letter-spacing: 0.28em;
+}
+.t36-root .k-thanks {
+  padding: 30px 0;
+
+  h3 {
+    font: 400 46px/1.1 var(--script);
+    letter-spacing: 0;
+    text-transform: none;
+    color: var(--ink);
+  }
+}
+
+// ---------- gift ----------
+.t36-envelope {
+  width: 76px;
+}
+.t36-root .k-gift {
+  width: 100%;
+  margin-top: 14px;
+}
+.t36-root .k-gift-card {
+  border: 0;
+  border-top: 1px dashed var(--line);
+  border-bottom: 1px dashed var(--line);
+  padding: 16px;
+
+  b {
+    font: 400 24px var(--title);
+    letter-spacing: 0.06em;
+  }
+  button {
+    border: 0;
+    border-bottom: 1px solid var(--red);
+    border-radius: 0;
+    padding: 0 0 2px;
+    font: 500 11px var(--body);
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+  }
+}
+
+// ---------- the heart that turns the pages ----------
+.t36-dock {
+  position: absolute;
+  left: 50%;
+  bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+  z-index: 30;
+  width: 260px;
+  margin-left: -130px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  pointer-events: none;
+}
+.t36-heart {
+  position: relative;
+  width: 84px;
+  height: 80px;
+  padding: 0;
+  border: 0;
+  background: none;
+  pointer-events: auto;
+  cursor: pointer;
+  filter: drop-shadow(0 4px 8px rgba(200, 50, 43, 0.28));
+  touch-action: manipulation;
+  transition: transform 0.18s ease-out;
+
+  &:active {
+    transform: scale(0.93);
+  }
+  span {
+    position: absolute;
+    left: 6px;
+    top: 7px;
+    width: 72px;
+    height: 66px;
+    background: center / contain no-repeat;
+  }
+}
+// a calm heartbeat: small, slow, two soft beats
+.t36-beat {
+  position: absolute;
+  inset: 0;
+  animation: t36-beat 2s ease-in-out infinite;
+}
+@keyframes t36-beat {
+  0%,
+  60%,
+  100% {
+    transform: scale(1);
+  }
+  15% {
+    transform: scale(1.045);
+  }
+  30% {
+    transform: scale(1);
+  }
+  42% {
+    transform: scale(1.025);
+  }
+}
+// the heart fills up page by page: an empty pencil heart under the red one, the red cut by a soft wave
+.t36-empty {
+  filter: grayscale(1) brightness(1.25);
+  opacity: 0.38;
+}
+.t36-hint {
+  min-height: 26px;
+  margin: 2px 0 0;
+  font: 400 22px/26px var(--script);
+  color: var(--soft);
+}
+// a tap throws little ink marks out of the heart
+.t36-burst {
+  position: absolute;
+  left: 130px;
+  top: 40px;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+
+  img {
+    position: absolute;
+    left: 0;
+    top: 0;
+    opacity: 0;
+    will-change: transform, opacity;
+  }
+}
+.t36-back {
+  position: absolute;
+  left: 50%;
+  bottom: calc(42px + env(safe-area-inset-bottom, 0px));
+  z-index: 30;
+  width: 80px;
+  margin-left: -150px;
+  padding: 14px 0;
+  border: 0;
+  background: none;
+  font: 400 21px var(--script);
+  color: var(--soft);
+  cursor: pointer;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.4s;
+}
+.t36-back-on {
+  opacity: 1;
+  pointer-events: auto;
+}
