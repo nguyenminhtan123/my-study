@@ -68,6 +68,9 @@
       .tiles { position: fixed; inset: 0; pointer-events: none; z-index: 20; }
       .tile { position: absolute; left: 0; top: 0; width: 100px; height: 100px; will-change: transform, opacity; box-shadow: 0 1px 2px rgba(0,0,0,.16), 0 4px 10px rgba(0,0,0,.06); overflow: hidden; background: #e8e6e2; }
       .tile img { width: 100%; height: 100%; object-fit: cover; display: block; }
+      /* flip: the back of a print, plain photo paper */
+      .tile.back { background: #f4f2ee; }
+      .tile.back img { visibility: hidden; }
 
       .row { display: flex; gap: 10px; justify-content: center; align-items: center; }
       .s { flex: none; }
@@ -337,48 +340,110 @@
       const easeIO = (p) => (p <= 0 ? 0 : p >= 1 ? 1 : p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2);
       const now = () => (window.__manual ? window.__t : performance.now());
 
-      const DUR = 1100; // one flight
+      // transition trials, picked with ?tr=: arc (fly in an arc), deal (gather into a pile, then dealt out),
+      // beat (drawn into the heart, pumped back out), flip (paper turning over in the air)
+      const MODE = new URLSearchParams(location.search).get("tr") || "arc";
+      const DUR = { arc: 1100, deal: 1250, beat: 1000, flip: 1300 }[MODE];
+      const TEXT_IN = { arc: 420, deal: 900, beat: 620, flip: 560 }[MODE];
       const STAGGER = 22; // per photo, so they leave one after another
       let page = 0;
       let opened = false;
       let t0 = -1e9;
-      let color = 0; // 0 black and white, 1 colour
       let colorFrom = 0;
+      const clamp = (p) => (p < 0 ? 0 : p > 1 ? 1 : p);
+      const easeOut = (p) => 1 - Math.pow(1 - clamp(p), 3);
+      const easeIn = (p) => Math.pow(clamp(p), 2.4);
+      const backOut = (p) => { p = clamp(p); const c = 1.45; return 1 + (c + 1) * Math.pow(p - 1, 3) + c * Math.pow(p - 1, 2); };
+      const mixS = (a, b, p) => { const o = {}; for (const k of KEYS) o[k] = a[k] + (b[k] - a[k]) * p; return o; };
+      const btn = document.getElementById("next");
+      const btnAt = () => { const r = btn.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; };
+      const seen = (tl, to) => (tl.from.a > 0.5 || to.a > 0.5 ? 1 : 0);
+
+      // where photo i is at time e (ms since the tap) on its way from tl.from to `to`; also the end of its trip
+      const flight = (tl, i, to, e) => {
+        if (MODE === "deal") {
+          const S = { x: innerWidth / 2 + ((i * 13) % 11) - 5, y: innerHeight * 0.4 + ((i * 7) % 9) - 4, w: 118, h: 150, a: seen(tl, to), r: ((i * 17) % 15) - 7 };
+          const g = easeIO((e - i * 9) / 520);
+          const order = N - 1 - i; // the top of the pile goes first
+          const d = (e - 640 - order * 26) / 560;
+          if (d <= 0) return { s: mixS(tl.from, S, g), end: 640 + order * 26 + 560 };
+          const s = mixS(S, to, easeOut(d));
+          s.y -= Math.sin(Math.PI * clamp(d)) * 34;
+          return { s, end: 640 + order * 26 + 560 };
+        }
+        if (MODE === "beat") {
+          const B = btnAt();
+          const B0 = { x: B.x, y: B.y, w: 18, h: 18, a: seen(tl, to), r: 0 };
+          const q = easeIn((e - (N - 1 - i) * 7) / 360);
+          const o = (e - 470 - i * 24) / 820;
+          if (o <= 0) return { s: mixS(tl.from, B0, q), end: 470 + i * 24 + 820 };
+          const s = mixS(B0, to, backOut(o));
+          s.r += (i % 2 ? 1 : -1) * 14 * (1 - clamp(o));
+          return { s, end: 470 + i * 24 + 820 };
+        }
+        if (MODE === "flip") {
+          const u = (e - i * STAGGER) / DUR;
+          const p = easeIO(u);
+          const s = mixS(tl.from, to, p);
+          const arc = Math.sin(Math.PI * p);
+          s.y -= arc * (tl.lift || 60) * 0.7;
+          s.x += Math.cos(i * 2.399) * 26 * arc;
+          s.w *= 1 + 0.18 * arc;
+          s.h *= 1 + 0.18 * arc;
+          s.turn = 360 * p; // turns over once in the air
+          // lands like paper: a few small damped rocks
+          const after = e - i * STAGGER - DUR;
+          if (after > 0) s.r += Math.sin(after / 70) * 5 * Math.exp(-after / 260);
+          return { s, end: i * STAGGER + DUR + 500 };
+        }
+        const p = easeIO((e - i * STAGGER) / DUR);
+        const s = mixS(tl.from, to, p);
+        // the flight is an arc, not a straight slide: lift, swing and turn on the way
+        const arc = Math.sin(Math.PI * p);
+        const ang = i * 2.399;
+        const lift = tl.lift || 60;
+        s.x += Math.cos(ang) * lift * 0.6 * arc;
+        s.y += (Math.sin(ang) * 0.5 - 0.6) * lift * arc;
+        s.r += (i % 2 ? 1 : -1) * 18 * arc;
+        s.w *= 1 + 0.12 * arc;
+        s.h *= 1 + 0.12 * arc;
+        return { s, end: i * STAGGER + DUR };
+      };
 
       const step = () => {
         const t = now();
-        const cfade = Math.min(1, (t - t0) / 1200);
-        const c = opened ? colorFrom + (1 - colorFrom) * cfade : 0;
+        const e = t - t0;
+        const c = opened ? colorFrom + (1 - colorFrom) * Math.min(1, e / 1200) : 0;
         tiles.forEach((tl, i) => {
           const to = targetIn(page, i);
-          const p = easeIO((t - t0 - i * STAGGER) / DUR);
           let s;
+          let end = 0;
           if (!tl.cur || !tl.from) s = to;
-          else {
-            s = {};
-            for (const k of KEYS) s[k] = tl.from[k] + (to[k] - tl.from[k]) * p;
-            // the flight is an arc, not a straight slide: lift, swing and turn on the way
-            const arc = Math.sin(Math.PI * p);
-            const ang = i * 2.399;
-            const lift = tl.lift || 60;
-            s.x += Math.cos(ang) * lift * 0.6 * arc;
-            s.y += (Math.sin(ang) * 0.5 - 0.6) * lift * arc;
-            s.r += (i % 2 ? 1 : -1) * 18 * arc;
-            s.w *= 1 + 0.12 * arc;
-            s.h *= 1 + 0.12 * arc;
-          }
+          else ({ s, end } = flight(tl, i, to, e));
           // at rest the photos keep breathing, barely
-          const rest = Math.min(1, Math.max(0, (t - t0 - DUR - i * STAGGER) / 600));
+          const rest = clamp((e - end) / 600);
           s.y += Math.sin(t / 1400 + i * 1.7) * 1.4 * rest;
           s.r += Math.sin(t / 1900 + i * 1.1) * 0.5 * rest;
-          tl.cur = s;
+          tl.cur = { x: s.x, y: s.y, w: s.w, h: s.h, a: s.a, r: s.r };
+          const turn = s.turn || 0;
+          const sx = Math.cos((turn * Math.PI) / 180);
+          tl.el.classList.toggle("back", sx < 0);
           tl.el.style.opacity = s.a.toFixed(3);
-          tl.el.style.transform = `translate(${(s.x - s.w / 2).toFixed(1)}px, ${(s.y - s.h / 2).toFixed(1)}px) rotate(${s.r.toFixed(2)}deg)`;
+          tl.el.style.transform = `translate(${(s.x - s.w / 2).toFixed(1)}px, ${(s.y - s.h / 2).toFixed(1)}px) rotate(${s.r.toFixed(2)}deg)` + (turn ? ` scaleX(${(Math.sign(sx) * Math.max(0.03, Math.abs(sx))).toFixed(3)})` : "");
           tl.el.style.width = `${s.w.toFixed(1)}px`;
           tl.el.style.height = `${s.h.toFixed(1)}px`;
           const g = i === BIG ? 0 : 1 - c;
           tl.im.style.filter = g > 0.001 ? `grayscale(${g.toFixed(3)}) contrast(${(1 + 0.04 * g).toFixed(3)})` : "none";
         });
+        // beat: the heart swells as it takes the photos in, and pumps them out
+        if (MODE === "beat" && opened && e < 1400) {
+          const k = e < 470 ? 1 + 0.3 * easeIn(e / 470) : 1.3 - 0.3 * easeOut((e - 470) / 380);
+          btn.style.animation = "none";
+          btn.style.transform = `scale(${k.toFixed(3)})`;
+        } else if (MODE === "beat" && btn.style.animation === "none" && !window.__pressing) {
+          btn.style.animation = "";
+          btn.style.transform = "";
+        }
         // the words: the old page fades out at once, the new one comes in as the photos land
         pages.forEach((pg, j) => {
           const box = pg.querySelector(".pg");
@@ -386,7 +451,7 @@
           let o = 0;
           let dy = 0;
           if (j === page) {
-            const q = Math.min(1, Math.max(0, (t - t0 - 420) / 520));
+            const q = Math.min(1, Math.max(0, (t - t0 - TEXT_IN) / 520));
             o = q;
             dy = (1 - q) * 14;
           } else if (j === prev) {
