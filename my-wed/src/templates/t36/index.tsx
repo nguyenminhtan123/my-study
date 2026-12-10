@@ -150,7 +150,8 @@ const Template36 = ({ data }: { data: WeddingData }) => {
         {/* ---------- cover: the guestbook board, the heart of photos ---------- */}
         <section className="t36-page t36-on">
           <img className="t36-ink" src={wish1} alt="" style={{ left: 10, top: 18, width: 116, transform: "rotate(-4deg)" }} />
-          <img className="t36-ink" src={wish5} alt="" style={{ right: 8, top: 22, width: 108, transform: "rotate(3deg)" }} />
+          {/* top-right pieces sit a little lower on every page: Zalo's "••• ✕" button floats there */}
+          <img className="t36-ink" src={wish5} alt="" style={{ right: 8, top: 60, width: 108, transform: "rotate(3deg)" }} />
           <img className="t36-ink" src={note} alt="" style={{ left: 20, top: 150, width: 30 }} />
           <img className="t36-ink" src={bears} alt="" style={{ right: 12, top: 160, width: 62 }} />
           <img className="t36-ink t36-opt" src={wish11} alt="" style={{ right: 4, bottom: 140, width: 88, transform: "rotate(5deg)" }} />
@@ -167,7 +168,7 @@ const Template36 = ({ data }: { data: WeddingData }) => {
 
         {/* ---------- families, names, invitation ---------- */}
         <section className="t36-page">
-          <img className="t36-ink" src={inkHeart} alt="" style={{ right: 28, top: 20, width: 32, transform: "rotate(10deg)" }} />
+          <img className="t36-ink" src={inkHeart} alt="" style={{ right: 28, top: 56, width: 32, transform: "rotate(10deg)" }} />
           <img className="t36-ink" src={wish2} alt="" style={{ left: 6, bottom: 26, width: 100, transform: "rotate(-5deg)" }} />
           <div className="t36-pg">
             <p className="t36-caps t36-mt16">Trân trọng báo tin lễ thành hôn</p>
@@ -289,7 +290,7 @@ const Template36 = ({ data }: { data: WeddingData }) => {
 
         {/* ---------- gift ---------- */}
         <section className="t36-page">
-          <img className="t36-ink" src={wish7} alt="" style={{ right: 8, top: 24, width: 104, transform: "rotate(4deg)" }} />
+          <img className="t36-ink" src={wish7} alt="" style={{ right: 8, top: 58, width: 104, transform: "rotate(4deg)" }} />
           <img className="t36-ink" src={wish4} alt="" style={{ right: 6, bottom: 30, width: 100, transform: "rotate(-4deg)" }} />
           <div className="t36-pg">
             {!giftOpen && (
@@ -321,7 +322,7 @@ const Template36 = ({ data }: { data: WeddingData }) => {
         {/* ---------- thanks: the heart again ---------- */}
         <section className="t36-page">
           <img className="t36-ink" src={wish3} alt="" style={{ left: 8, top: 18, width: 108, transform: "rotate(-5deg)" }} />
-          <img className="t36-ink" src={wish15} alt="" style={{ right: 6, top: 26, width: 100, transform: "rotate(4deg)" }} />
+          <img className="t36-ink" src={wish15} alt="" style={{ right: 6, top: 60, width: 100, transform: "rotate(4deg)" }} />
           <img className="t36-daisy" src={daisy} alt="" style={{ right: -34, bottom: -64, width: 96, transform: "rotate(-14deg) scaleX(-1)" }} />
           <div className="t36-pg t36-pg-end">
             <HeartSpots className="t36-heartgrid-end" />

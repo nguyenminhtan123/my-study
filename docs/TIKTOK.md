@@ -22,6 +22,9 @@ Mẫu nào dùng lịch trình uốn lượn (`WindingTimeline`) cũng thêm m�
 Chủ repo muốn kéo chậm và dừng đúng từng phần: đặt `HOLD=1800 GLIDE=2000`. Phần nào dài hơn một màn hình thì tách nó thành nhiều section trong mẫu (như Mẫu 23), hoặc chỉ định điểm dừng bằng `SECTIONS`. Mẫu 1 (`t01`, cấu trúc cũ, không có `.t01-sec`):
 `SECTIONS=".wd-hero, .wd-sheet > :nth-child(2) > .wd-photo, .wd-invite + .wd-reveal, .wd-destiny, .wd-destiny + .wd-reveal, .wd-sheet > :nth-child(4) > .wd-reveal, .wd-sheet > .wd-reveal" HIDE_GIFT=".wd-sheet > .wd-reveal-zoom" HOLD=1800 GLIDE=2000 scripts/design/tiktok/make.sh t01 "mẫu phong thư hồng" out/`
 
+Mẫu 24 (`t36`) không cuộn mà bấm trái tim để sang trang: `tiktok-frames.mjs` tự nhận ra (nút `[data-pager-next]`) và bấm tim mỗi trang một lần thay vì cuộn; `intro` là thời gian dừng ở trang bìa, mỗi trang dừng `GLIDE + HOLD`:
+`PREROLL=2.5 HOLD=1900 GLIDE=1300 scripts/design/tiktok/make.sh t36 "mẫu bảng ký tên" out/ "" 2500`
+
 Lệnh trả về 3 file:
 - `tNN-video.mp4`
 - `tNN-cover.jpg`

@@ -76,7 +76,7 @@ export function startBoard(stage: HTMLElement) {
 
   // each page fits the screen above the heart: scaled down on short screens, centred in the free height
   const fit = () => {
-    const room = stage.clientHeight - DOCK;
+    const room = (pages[0]?.clientHeight ?? stage.clientHeight) - DOCK;
     pages.forEach((pg) => {
       const box = pg.querySelector<HTMLElement>(".t36-pg");
       if (!box) return;

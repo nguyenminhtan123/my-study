@@ -8,6 +8,7 @@
 //         "holds": { "<selector>": ms, ... } (a longer stop on the sections that match), "end": ms held on the last }
 // Env: TIKTOK_VIEW=WxH, TIKTOK_DPR (default 405x720 @3), TIKTOK_CSS (extra CSS, e.g. to hide the gift box),
 // TIKTOK_HIDE_ADDRESS=1 (hide street addresses), TIKTOK_NOW (an ISO date the page believes it is, so a demo card's countdown is not all zeros once its date has passed).
+// A one-screen template turned page by page ([data-pager-next], t36) is not scrolled: its button is tapped once a page.
 // Writes <out>.json: { "intro": s } (the second the scrolling starts).
 import { execFileSync } from "node:child_process";
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -106,14 +107,27 @@ const scrollAt = (t) => {
   return y;
 };
 
-await openIntro(page);
-let total = Infinity;
+// a one-screen template turned page by page (t36): no intro to open; after `intro` ms on the cover, its next button is
+// tapped once per page, `glide + hold` ms apart (the turn plays during the glide)
+const pages = await page.evaluate(() => Number(document.querySelector("[data-pages]")?.getAttribute("data-pages") || 0));
+const pager = pages > 1 && !!(await page.$("[data-pager-next]"));
+if (!pager) await openIntro(page);
+const turnAt = (k) => plan.intro + k * (plan.glide + plan.hold);
+let turned = 0;
+let total = pager ? turnAt(pages - 1) + plan.end : Infinity;
 let n = 0;
 // a lenticular card on the page reports how far it is turned; the phone in the video tilts with it (phone.py --turn)
 const turns = [];
 for (let t = 0; t <= total; t += DT, n++) {
-  if (total === Infinity && t >= plan.intro) total = (await sectionStops(t)) + plan.end;
-  await setScroll(scrollAt(t));
+  if (pager) {
+    if (turned < pages - 1 && t >= turnAt(turned)) {
+      await page.evaluate(() => document.querySelector("[data-pager-next]").click());
+      turned++;
+    }
+  } else {
+    if (total === Infinity && t >= plan.intro) total = (await sectionStops(t)) + plan.end;
+    await setScroll(scrollAt(t));
+  }
   await tick(DT);
   await page.screenshot({ path: join(dir, `f${String(n).padStart(5, "0")}.jpg`), type: "jpeg", quality: 92 });
   turns.push(await page.evaluate(() => window.__lenticularTurn ?? null));
