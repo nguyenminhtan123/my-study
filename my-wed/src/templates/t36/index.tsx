@@ -35,7 +35,7 @@ import wish3 from "@/static/t36/wish-03.webp";
 import wish4 from "@/static/t36/wish-04.webp";
 import wish5 from "@/static/t36/wish-05.webp";
 import wish7 from "@/static/t36/wish-07.webp";
-import wish11 from "@/static/t36/wish-11.webp";
+import wish16 from "@/static/t36/wish-16.webp";
 import wish13 from "@/static/t36/wish-13.webp";
 import wish15 from "@/static/t36/wish-15.webp";
 
@@ -154,7 +154,7 @@ const Template36 = ({ data }: { data: WeddingData }) => {
           <img className="t36-ink" src={wish5} alt="" style={{ right: 8, top: 60, width: 108, transform: "rotate(3deg)" }} />
           <img className="t36-ink" src={note} alt="" style={{ left: 20, top: 150, width: 30 }} />
           <img className="t36-ink" src={bears} alt="" style={{ right: 12, top: 160, width: 62 }} />
-          <img className="t36-ink t36-opt" src={wish11} alt="" style={{ right: 4, bottom: 140, width: 88, transform: "rotate(5deg)" }} />
+          <img className="t36-ink t36-opt" src={wish16} alt="" style={{ right: 4, bottom: 140, width: 104, transform: "rotate(4deg)" }} />
           <img className="t36-daisy t36-opt" src={daisy} alt="" style={{ left: -40, bottom: -34, width: 116, transform: "rotate(8deg)" }} />
           <div className="t36-pg t36-pg-cover">
             <p className="t36-caps t36-tall">Always and forever</p>
