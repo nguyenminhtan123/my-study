@@ -34,8 +34,8 @@ import t35heart from "../../../my-wed/src/static/t35/heart.webp";
 import t35paper from "../../../my-wed/src/static/t35/paper.jpg";
 import t36board from "../../../my-wed/src/static/t36/board.jpg";
 import t36heart from "../../../my-wed/src/static/t36/heart.webp";
-import t38divider from "../../../my-wed/src/static/t38/divider.webp";
-import t38fly from "../../../my-wed/src/static/t38/fly-top.webp";
+import t38rose from "../../../my-wed/src/static/t38/rose.webp";
+import t38seal from "../../../my-wed/src/static/t38/seal.webp";
 import t38paper from "../../../my-wed/src/static/t38/paper.jpg";
 
 export type Frame = "full" | "soft" | "arch" | "print";
@@ -118,10 +118,10 @@ export const THEMES: Record<string, SlideTheme> = {
     bg: "#fbfaf8", paper: t36board, ink: "#1d1d1f", muted: "#7d7a76", accent: "#c8322b", title: "Playfair Display", script: "Ephesis", body: "Be Vietnam Pro", frame: "print",
     top: t36heart, pin: t36heart,
   },
-  // the hand-written letter: laid paper, rose-red ink, a gold butterfly pinned to each photo
+  // minimal luxury: ivory paper, burgundy wax seal, a real garden rose
   t38: {
-    bg: "#f7eedc", paper: t38paper, ink: "#5a2e2a", muted: "#8a5f4c", accent: "#b23a48", title: "Lora", script: "Allura", body: "Lora", frame: "print",
-    top: t38fly, divider: t38divider, pin: t38fly,
+    bg: "#fbf6ef", paper: t38paper, ink: "#4a2c28", muted: "#94706a", accent: "#7d2230", title: "Cormorant Garamond", script: "Great Vibes", body: BODY, frame: "print",
+    top: t38rose, pin: t38seal,
   },
 };
 

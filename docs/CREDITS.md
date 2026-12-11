@@ -212,6 +212,6 @@ Tranh (`my-wed/src/static/t35/`, bản gốc ở `my-wed/design/t35/art/`): trá
 
 Tranh (`my-wed/src/static/t36/`, bản gốc ở `my-wed/design/t36/art/`): tờ lời chúc và chữ ký viết tay, tờ hình vẽ mực (nốt nhạc, trái tim, gấu bông, ngôi sao, đôi nhẫn, phong thư), trái tim mực đỏ và cành cúc giấy do chủ repo tạo bằng Gemini; việc tách nền và cắt rời từng lời chúc, từng hình làm bằng code. Các tia mực bay ra khi bấm tim (`burst-01..04.webp`) cắt từ mấy nét lấp lánh cạnh đôi nhẫn trong tờ hình vẽ mực. Nền bảng trắng (`board.jpg`) làm từ nền giấy cotton của Mẫu 22, tẩy trắng bằng code. Ảnh của thiệp mẫu dùng lại bộ ảnh của Mẫu 13 (t33). Tên người ký trong các lời chúc là chữ AI vẽ ra, không phải người thật.
 
-## Mẫu 25 · Thư tay bướm vàng (t38)
+## Mẫu 25 · Phong thư sáp đỏ (t38)
 
-Tranh (`my-wed/src/static/t38/`, bản gốc ở `my-wed/design/t38/art/`): phong thư đóng và mở, dấu sáp vỡ, tem thư răng cưa, dấu bưu điện, cành hoa hồng, đường phân cách và hai dáng bướm vàng, cùng một nét tranh khắc đồng tô vàng lá, tạo bằng Magnific (mô hình Ideogram) trong gói miễn phí. Bộ đầu tiên có vài tấm vẽ bằng Bing Image Creator, sau đó vẽ lại hết bằng Magnific cho đồng bộ nét. Việc tách nền, khoét ô ảnh trong tem thư và nền giấy kẻ (`paper.jpg`) làm bằng code. Ảnh của thiệp mẫu dùng lại bộ ảnh mẫu chung của repo (`sharedDemo` trong t28).
+Bản làm lại theo các thiệp bán chạy trên TikTok (tối giản, ảnh vật thật). Tranh (`my-wed/src/static/t38/`) dùng lại tranh của repo: bó hoa, cành hồng, cánh hoa và chùm hoa góc của Mẫu 3 (t32), dấu sáp và giấy ngà của t34 (dấu sáp đổi sang đỏ đô bằng code). Giấy phong thư hồng là giấy của t32 nhuộm màu bằng code; phong thư dựng bằng CSS để nắp mở được. Ảnh của thiệp mẫu dùng lại bộ ảnh mẫu chung của repo (`sharedDemo` trong t28).

@@ -3,10 +3,10 @@
   "items": [
     {
       "id": "t38",
-      "name": "mẫu thư tay bướm vàng",
-      "intro": 5800,
+      "name": "mẫu phong thư sáp đỏ",
+      "intro": 4600,
       "env": {
-        "PREROLL": 5.2,
+        "PREROLL": 4.6,
         "PHONE_ARGS": "--intro 0.3 --rise 0.5"
       }
     }

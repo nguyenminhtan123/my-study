@@ -257,7 +257,7 @@ export const templates: TemplateEntry[] = [
   },
   {
     id: "t38",
-    name: "Mẫu 25 · Thư tay bướm vàng",
+    name: "Mẫu 25 · Phong thư sáp đỏ",
     thumbnail: thumb38,
     Component: Template38,
     demoData: demoData38,
