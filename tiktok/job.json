@@ -4,9 +4,9 @@
     {
       "id": "t38",
       "name": "mẫu phong thư sáp đỏ",
-      "intro": 4600,
+      "intro": 4500,
       "env": {
-        "PREROLL": 4.6,
+        "PREROLL": 4.5,
         "PHONE_ARGS": "--intro 0.3 --rise 0.5"
       },
       "bg": "design/t38/bg.jpg"
