@@ -64,7 +64,9 @@ const Template38 = ({ data }: { data: WeddingData }) => {
       <span>{titleCase(d.weekday)}</span>
       <b>{d.day}</b>
       <span>
-        Tháng {Number(d.month)} · {d.year}
+        Tháng {Number(d.month)}
+        <br />
+        {d.year}
       </span>
     </div>
   );

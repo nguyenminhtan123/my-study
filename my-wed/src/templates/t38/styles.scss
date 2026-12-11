@@ -255,9 +255,10 @@ $env-in: url("@/static/t38/env-in.jpg");
   }
 }
 .t38-env-names {
-  margin: 6px 0 4px;
+  margin: 8px 0 6px;
   font-family: var(--k-script);
-  font-size: 30px;
+  font-size: 25px;
+  white-space: nowrap;
   line-height: 1.1;
   color: var(--main);
 
