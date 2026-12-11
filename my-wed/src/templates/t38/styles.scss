@@ -317,8 +317,8 @@ $env-in: url("@/static/t38/env-in.jpg");
     position: absolute;
     inset: 0;
     display: block;
-    clip-path: polygon(0 0, 100% 0, 50% 62%);
-    -webkit-clip-path: polygon(0 0, 100% 0, 50% 62%);
+    clip-path: polygon(0 0, 100% 0, 50% 56%);
+    -webkit-clip-path: polygon(0 0, 100% 0, 50% 56%);
   }
 }
 .t38-flap-out {
@@ -334,7 +334,7 @@ $env-in: url("@/static/t38/env-in.jpg");
   position: absolute;
   z-index: 6;
   left: 50%;
-  top: 62%;
+  top: 56%;
   width: 70px;
   transform: translate(-50%, -50%);
   filter: drop-shadow(0 4px 4px rgba(60, 20, 20, 0.35));
@@ -513,10 +513,13 @@ $env-in: url("@/static/t38/env-in.jpg");
 }
 
 // ---------- families and invitation ----------
+.t38-invite {
+  padding-top: 120px;
+}
 .t38-corner {
   position: absolute;
   right: -24px;
-  top: 6px;
+  top: -6px;
   width: 150px;
   transform: rotate(8deg);
   filter: drop-shadow(0 4px 5px rgba(90, 40, 30, 0.18));
@@ -805,7 +808,7 @@ $env-in: url("@/static/t38/env-in.jpg");
 // ---------- thanks ----------
 .t38-thanks {
   position: relative;
-  padding-bottom: 90px;
+  padding-bottom: 190px;
   overflow: hidden;
 }
 .t38-thanks-photo {
@@ -829,9 +832,9 @@ $env-in: url("@/static/t38/env-in.jpg");
 }
 .t38-thanks-bouquet {
   position: absolute;
-  right: -70px;
-  bottom: -70px;
-  width: 220px;
+  right: -60px;
+  bottom: -60px;
+  width: 210px;
   transform: rotate(-28deg);
   filter: drop-shadow(0 10px 12px rgba(90, 40, 30, 0.22));
 }
