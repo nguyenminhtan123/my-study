@@ -164,6 +164,8 @@ $paper: url("@/static/t38/paper.jpg");
   z-index: -1;
 }
 .t38-intro-names {
+  display: flex;
+  flex-direction: column;
   margin: 4px 0 6px;
   font-family: var(--k-script);
   font-size: 44px;
