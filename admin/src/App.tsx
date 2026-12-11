@@ -2,6 +2,7 @@ import { Session } from "@supabase/supabase-js";
 import { FormEvent, Suspense, lazy, useEffect, useState } from "react";
 
 import EditPage from "./pages/Edit";
+import GeminiPage from "./pages/Gemini";
 import GuestsPage from "./pages/Guests";
 import ListPage from "./pages/List";
 import RsvpsPage from "./pages/Rsvps";
@@ -10,7 +11,7 @@ import { supabase } from "./supabase";
 // the slideshow page brings its own fonts and video encoder: loaded only when opened
 const SlidePage = lazy(() => import("./pages/Slide"));
 
-// Simple hash routes: #/ list, #/new, #/edit/<code>, #/guests/<code>, #/rsvps/<code>, #/slide/<code>
+// Simple hash routes: #/ list, #/new, #/edit/<code>, #/guests/<code>, #/rsvps/<code>, #/slide/<code>, #/gemini
 const useRoute = () => {
   const [hash, setHash] = useState(location.hash);
   useEffect(() => {
@@ -102,6 +103,9 @@ const App = () => {
         <a href="#/" className="brand">
           Thiệp cưới · Quản lý
         </a>
+        <a href="#/gemini" className="small">
+          Vẽ hình Gemini
+        </a>
         <span className="muted small">{session.user.email}</span>
         <button className="link" onClick={() => supabase.auth.signOut()}>
           Đăng xuất
@@ -117,7 +121,8 @@ const App = () => {
             <SlidePage code={route.code} />
           </Suspense>
         )}
-        {!["new", "edit", "guests", "rsvps", "slide"].includes(route.page) && (
+        {route.page === "gemini" && <GeminiPage />}
+        {!["new", "edit", "guests", "rsvps", "slide", "gemini"].includes(route.page) && (
           <ListPage />
         )}
       </main>
