@@ -28,7 +28,9 @@ PX, PY = (W - PW) // 2, BOTTOM - PH
 
 
 def grab(path, t):
-    raw = subprocess.run([FF, "-v", "error", "-ss", str(t), "-i", path, "-frames:v", "1", "-vf", f"scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H}",
+    # no -ss for a still picture (ffmpeg outputs nothing when it seeks in a jpg)
+    seek = ["-ss", str(t)] if t else []
+    raw = subprocess.run([FF, "-v", "error", *seek, "-i", path, "-frames:v", "1", "-vf", f"scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H}",
                           "-f", "rawvideo", "-pix_fmt", "rgb24", "-"], capture_output=True, check=True).stdout
     return Image.frombytes("RGB", (W, H), raw[: W * H * 3])
 
