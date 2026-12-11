@@ -79,6 +79,9 @@
       .chips { display: flex; gap: 8px; justify-content: center; margin-top: 12px; }
       .chips span { padding: 6px 12px; border-radius: 99px; border: 1px solid var(--rose); font: 500 12px var(--body); }
       .chips .on { background: var(--rose); color: #fff; }
+      .cover .head { position: absolute; left: 0; right: 0; top: 54px; z-index: 5; }
+      .cover .bank { position: absolute; inset: 0; pointer-events: none; z-index: 4; }
+      .cover .note { position: absolute; left: 50%; bottom: 58px; z-index: 7; width: 262px; margin-left: -131px; padding: 18px 22px; transform: rotate(-1.2deg); }
       .album { display: grid; grid-template-columns: 1fr 1fr; gap: 18px 16px; width: 100%; margin-top: 18px; }
       .album .print { height: 190px; }
       .album .wide { grid-column: span 2; height: 180px; }
@@ -98,19 +101,26 @@
         <span class="label">Mở đầu · chạm → hoa bay về kết thành tên</span>
       </div>
 
-      <!-- 2 · cover: the names in flowers -->
-      <div class="screen">
-        <img class="corner tl" src="art/corner.webp" />
-        <img class="corner br" src="art/corner.webp" />
-        <img class="bf" src="art/butterfly-01.webp" style="width: 58px; right: 40px; top: 150px; transform: rotate(18deg)" />
-        <img class="bf" src="art/butterfly-02.webp" style="width: 44px; left: 34px; bottom: 210px; transform: rotate(-16deg)" />
-        <div class="in">
-          <p class="caps">Save the date</p>
-          <canvas class="fname" data-text="Khôi" style="width: 330px; margin-top: 10px"></canvas>
-          <p style="margin: -40px 0 -44px; font: 400 40px var(--hand); color: var(--rose)">&amp;</p>
-          <canvas class="fname" data-text="Hà" style="width: 330px"></canvas>
-          <p class="num" style="font-size: 26px; margin-top: 14px">26 . 12 . 2026</p>
-          <p class="caps" style="margin-top: 8px">Minh Khôi · Thu Hà</p>
+      <!-- 2 · cover, after the pressed-flower frame the owner sent: sprays in the top corners, the words in fine ink at
+           the top, the names in flowers big in the middle with butterflies, a deep bank of flowers along the bottom
+           rising up the sides, a kraft note with the invitation over it -->
+      <div class="screen cover">
+        <img class="corner tl" src="art/corner.webp" style="width: 190px" />
+        <img class="corner" src="art/corner.webp" style="width: 190px; right: -24px; top: -20px; transform: scaleX(-1)" />
+        <div class="bank" id="bank"></div>
+        <div class="head">
+          <p class="hand" style="font-size: 25px; color: #3d2b29">Save the date</p>
+          <p class="hand" style="font-size: 36px; line-height: 1.15; color: #3d2b29">Minh Khôi &amp; Thu Hà</p>
+          <p style="margin: 4px 0 0; font: 500 15px var(--body); letter-spacing: .18em; color: #3d2b29">26.12.2026</p>
+        </div>
+        <canvas class="fname" data-text="Khôi" style="position: absolute; left: 20px; top: 196px; width: 350px"></canvas>
+        <p style="position: absolute; left: 0; right: 0; top: 352px; margin: 0; font: 400 44px var(--hand); color: var(--rose)">&amp;</p>
+        <canvas class="fname" data-text="Hà" style="position: absolute; left: 20px; top: 372px; width: 350px"></canvas>
+        <img class="bf" src="art/butterfly-01.webp" style="width: 52px; right: 28px; top: 196px; transform: rotate(20deg)" />
+        <img class="bf" src="art/butterfly-02.webp" style="width: 46px; left: 22px; top: 430px; transform: rotate(-18deg)" />
+        <img class="bf" src="art/butterfly-01.webp" style="width: 40px; right: 46px; bottom: 236px; transform: rotate(-10deg) scaleX(-1); z-index: 6" />
+        <div class="kraft note">
+          <p class="hand" style="font-size: 15.5px; line-height: 1.55">Trân trọng kính mời quý khách<br />đến chung vui trong ngày trọng đại<br />của hai chúng mình.<br />Sự hiện diện của bạn là niềm hạnh phúc!</p>
         </div>
         <span class="label">Bìa</span>
       </div>
@@ -289,6 +299,22 @@
           if (Math.abs(x - 195) < 140 && Math.abs(y - 422) < 90) continue;
           sprite(intro, all[k % all.length], x, y, 34 + rnd() * 44, rnd() * 360);
         }
+        // the cover's bank of flowers: deep along the bottom, rising up both sides; leaves first, the front ones last
+        seed = 11;
+        const bank = document.getElementById("bank");
+        const items = [];
+        for (let k = 0; k < 260; k++) {
+          const x = rnd() * 410 - 10;
+          const side = Math.pow(Math.abs(x - 195) / 205, 3);
+          const depth = Math.pow(rnd(), 1.4);
+          const y = 844 - depth * (110 + 300 * side) + 8;
+          const r = rnd();
+          const n = r < 0.2 ? LEAVES[(rnd() * LEAVES.length) | 0] : r < 0.55 ? HYD[(rnd() * HYD.length) | 0] : ROSES[(rnd() * ROSES.length) | 0];
+          // smaller towards the top of the bank, so it thins out into single blooms
+          const w = (LEAVES.includes(n) ? 26 : 30) + rnd() * 18 * (1 - depth * 0.6);
+          items.push({ x, y, n, w, rot: rnd() * 360, leaf: LEAVES.includes(n) });
+        }
+        items.sort((a, b) => (a.leaf === b.leaf ? a.y - b.y : a.leaf ? -1 : 1)).forEach((it) => sprite(bank, it.n, it.x, it.y, it.w, it.rot));
         // the clusters tucked on photo corners
         for (const c of document.querySelectorAll(".clip")) {
           c.innerHTML = `<img src="art/bloom-15.webp" style="width:40px;left:24px;top:2px;transform:rotate(40deg)"><img src="art/bloom-07.webp" style="width:44px;left:0;top:16px"><img src="art/bloom-02.webp" style="width:48px;left:14px;top:-2px">`;
