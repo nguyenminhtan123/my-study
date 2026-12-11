@@ -1,0 +1,11 @@
+  #dbc2b3   22.4%  sáng 0.78  bão hoà 0.36
+  #efd1c0   21.3%  sáng 0.85  bão hoà 0.59
+  #f7efe6   16.4%  sáng 0.94  bão hoà 0.52
+  #f9f2e8   14.4%  sáng 0.94  bão hoà 0.59
+  #f5dccb   13.4%  sáng 0.88  bão hoà 0.68
+  #9f8a7e   12.0%  sáng 0.56  bão hoà 0.15
+
+  Nền (các sắc gần màu chủ đạo): 46%   (mục tiêu 65-90%; nhóm E mảng màu: 30-50%)
+  Độ dao động màu nền: 15.6   (mục tiêu >= 1.5: nền có vân, không phẳng)
+  Màu chính: bão hoà 0.52, sắc 32°   (mục tiêu: bão hoà >= 0.45 và tông ấm, sắc <= 60° hoặc >= 340°) ĐẠT
+  Nền: sắc 23°   (ấm: kem, hồng đào, vàng nhạt; không xám, không tím, không xanh)
