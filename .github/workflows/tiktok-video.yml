@@ -58,9 +58,11 @@ jobs:
             bg=$(jq -r '.bg // ""' <<<"$item"); intro=$(jq -r '.intro // 7000' <<<"$item")
             holds=$(jq -c '.holds // {}' <<<"$item")
             # biến môi trường riêng của mẫu (HOLD, GLIDE, PREROLL, SECTIONS, HIDE_GIFT, PHONE_ARGS)
-            envs=$(jq -r '(.env // {}) | to_entries[] | "\(.key)=\(.value)"' <<<"$item")
+            # mặc định: dừng ở MỌI section và footer của mẫu (không bỏ phần nào), kéo chậm như chủ repo muốn
+            extra=$(jq -r '(.env // {}) | to_entries[] | "\(.key)=\(.value|tostring)" | @sh' <<<"$item")
+            eval "envs=( SECTIONS='.$id-root section, .$id-root footer' HOLD=1800 GLIDE=2000 $extra )"
             echo "::group::$id $name"
-            env $envs bash scripts/design/tiktok/make.sh "$id" "$name" out "$bg" "$intro" "$holds"
+            env "${envs[@]}" bash scripts/design/tiktok/make.sh "$id" "$name" out "$bg" "$intro" "$holds"
             python scripts/design/palette.py "out/$id-cover.jpg" | tee "out/$id-palette.txt"
             echo "::endgroup::"
           done
