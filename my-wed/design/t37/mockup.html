@@ -1,0 +1,303 @@
+<!doctype html>
+<!--
+  Mẫu 25 (t37) "Tên kết hoa" mockup. After a pressed-flower frame the owner sent (the idea only: a name made of
+  flowers). The couple's names are written in flowers: a fat script (Pacifico) filled with the owner's photo of packed
+  roses and hydrangea, single blooms scattered along the strokes, for any name with its Vietnamese marks (the same
+  canvas code as name-test.html). Blush cream page, fresh rose corner sprays, two pink butterflies, kraft notes with
+  handwriting. Photos: white-edged prints with a small cluster of blooms tucked on a corner.
+  Opening: blooms scattered over the page round a kraft tag; a tap sends them flying in to make the names.
+  Art: design/t37/art (the owner's Gemini pieces, cut apart by code). Demo photos: t10's.
+-->
+<html lang="vi">
+  <head>
+    <meta charset="utf-8" />
+    <link rel="stylesheet" href="../../node_modules/@fontsource/pacifico/vietnamese-400.css" />
+    <link rel="stylesheet" href="../../node_modules/@fontsource/pacifico/latin-400.css" />
+    <link rel="stylesheet" href="../../node_modules/@fontsource/quicksand/vietnamese-400.css" />
+    <link rel="stylesheet" href="../../node_modules/@fontsource/quicksand/latin-400.css" />
+    <link rel="stylesheet" href="../../node_modules/@fontsource/quicksand/vietnamese-500.css" />
+    <link rel="stylesheet" href="../../node_modules/@fontsource/quicksand/latin-500.css" />
+    <link rel="stylesheet" href="../../node_modules/@fontsource/dancing-script/vietnamese-400.css" />
+    <link rel="stylesheet" href="../../node_modules/@fontsource/dancing-script/latin-400.css" />
+    <style>
+      :root {
+        /* design tokens: copy them unchanged into styles.scss after approval */
+        --bg: #fdf6f3;
+        --ink: #6b4a45;
+        --soft: #a1847e;
+        --rose: #c76b78;
+        --blush: #f3d3cf;
+        --line: rgba(199, 107, 120, 0.28);
+        --names: "Pacifico", cursive;
+        --hand: "Dancing Script", cursive;
+        --body: "Quicksand", system-ui, sans-serif;
+      }
+      body { margin: 0; background: #e9e6e1; }
+      .board { display: flex; gap: 18px; width: max-content; padding: 18px; background: #e9e6e1; }
+      .screen { position: relative; width: 390px; height: 844px; overflow: hidden; background: var(--bg); color: var(--ink); font-family: var(--body); text-align: center; }
+      .label { position: absolute; left: 8px; bottom: 6px; z-index: 30; padding: 2px 8px; border-radius: 99px; background: rgba(0,0,0,.55); color: #fff; font: 500 11px var(--body); }
+      .in { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 0 26px; box-sizing: border-box; }
+      .caps { margin: 0; font: 500 10px/1.6 var(--body); letter-spacing: .32em; text-transform: uppercase; color: var(--soft); }
+      .title { margin: 0; font: 400 30px/1.3 var(--names); color: var(--rose); }
+      .p { margin: 0; font: 400 14px/1.75 var(--body); }
+      .hand { margin: 0; font: 400 21px/1.5 var(--hand); color: var(--ink); }
+      .num { margin: 0; font: 400 44px/1.1 var(--body); letter-spacing: .08em; color: var(--ink); }
+      .corner { position: absolute; width: 210px; pointer-events: none; z-index: 3; filter: drop-shadow(0 4px 6px rgba(120,60,50,.15)); }
+      .tl { left: -24px; top: -20px; }
+      .br { right: -24px; bottom: -20px; transform: rotate(180deg); }
+      .bf { position: absolute; z-index: 4; filter: drop-shadow(0 6px 6px rgba(120,60,50,.18)); }
+      .sprite { position: absolute; filter: drop-shadow(0 3px 4px rgba(120,60,50,.2)); }
+      /* kraft notes: the words written by hand on torn kraft paper */
+      .kraft { position: relative; padding: 26px 30px; background: url(art/kraft.webp) center / 100% 100% no-repeat; filter: drop-shadow(0 6px 10px rgba(110,70,40,.18)); }
+      /* photos: white-edged prints with a little cluster of blooms tucked on one corner */
+      .print { position: relative; padding: 6px; background: #fff; box-shadow: 0 8px 18px rgba(120,60,50,.16); }
+      .print img.ph { display: block; width: 100%; height: 100%; object-fit: cover; }
+      .clip { position: absolute; width: 64px; height: 64px; pointer-events: none; }
+      .clip img { position: absolute; filter: drop-shadow(0 3px 4px rgba(120,60,50,.22)); }
+      .clip.tl2 { left: -22px; top: -22px; }
+      .clip.br2 { right: -22px; bottom: -22px; transform: rotate(180deg); }
+      .clip.tr2 { right: -22px; top: -22px; transform: scaleX(-1); }
+      .fams { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; width: 100%; margin: 14px 0 22px; font: 400 13px/1.8 var(--body); }
+      .fams b { display: block; font: 500 10px var(--body); letter-spacing: .26em; color: var(--rose); }
+      .count { display: flex; gap: 10px; margin-top: 12px; }
+      .count div { width: 64px; padding: 10px 0 8px; border-radius: 99px 99px 14px 14px; background: #fff; box-shadow: 0 4px 12px rgba(199,107,120,.15); }
+      .count b { display: block; font: 500 26px var(--body); color: var(--rose); }
+      .count small { font: 500 9px var(--body); letter-spacing: .2em; color: var(--soft); text-transform: uppercase; }
+      .cal { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px 0; width: 290px; margin-top: 12px; font: 400 13px var(--body); }
+      .cal span { height: 30px; display: flex; align-items: center; justify-content: center; position: relative; }
+      .cal .h { height: 20px; font: 500 9px var(--body); letter-spacing: .12em; color: var(--rose); }
+      /* the wedding day sits on a rose */
+      .cal .on { color: #fff; font-weight: 500; }
+      .cal .on img { position: absolute; width: 40px; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 0; }
+      .cal .on b { position: relative; z-index: 1; text-shadow: 0 1px 2px rgba(120,50,50,.5); }
+      .prog { width: 270px; margin-top: 14px; text-align: left; }
+      .prog div { display: flex; align-items: center; gap: 12px; padding: 7px 0; border-bottom: 1px dashed var(--line); font: 400 14px var(--body); }
+      .prog img { width: 20px; }
+      .prog b { width: 50px; font: 500 15px var(--body); color: var(--rose); }
+      .field { width: 100%; padding: 10px 2px 6px; border-bottom: 1px solid rgba(107,74,69,.3); text-align: left; font: 400 17px var(--hand); color: var(--soft); }
+      .pill { display: inline-block; margin-top: 16px; padding: 12px 30px; border-radius: 99px; background: var(--rose); color: #fff; font: 500 11px var(--body); letter-spacing: .24em; text-transform: uppercase; box-shadow: 0 6px 14px rgba(199,107,120,.3); }
+      .chips { display: flex; gap: 8px; justify-content: center; margin-top: 12px; }
+      .chips span { padding: 6px 12px; border-radius: 99px; border: 1px solid var(--rose); font: 500 12px var(--body); }
+      .chips .on { background: var(--rose); color: #fff; }
+      .album { display: grid; grid-template-columns: 1fr 1fr; gap: 18px 16px; width: 100%; margin-top: 18px; }
+      .album .print { height: 190px; }
+      .album .wide { grid-column: span 2; height: 180px; }
+    </style>
+  </head>
+  <body>
+    <div class="board">
+      <!-- 1 · opening: blooms scattered over the page round a kraft tag -->
+      <div class="screen" id="s-intro">
+        <div class="in">
+          <div class="kraft" style="width: 230px; transform: rotate(-3deg)">
+            <p class="caps" style="color: #7a5a40">Thiệp mời cưới</p>
+            <p class="hand" style="font-size: 30px; margin-top: 6px">Khôi &amp; Hà</p>
+            <p class="caps" style="margin-top: 10px; color: #7a5a40">chạm để mở</p>
+          </div>
+        </div>
+        <span class="label">Mở đầu · chạm → hoa bay về kết thành tên</span>
+      </div>
+
+      <!-- 2 · cover: the names in flowers -->
+      <div class="screen">
+        <img class="corner tl" src="art/corner.webp" />
+        <img class="corner br" src="art/corner.webp" />
+        <img class="bf" src="art/butterfly-01.webp" style="width: 58px; right: 40px; top: 150px; transform: rotate(18deg)" />
+        <img class="bf" src="art/butterfly-02.webp" style="width: 44px; left: 34px; bottom: 210px; transform: rotate(-16deg)" />
+        <div class="in">
+          <p class="caps">Save the date</p>
+          <canvas class="fname" data-text="Khôi" style="width: 330px; margin-top: 10px"></canvas>
+          <p style="margin: -40px 0 -44px; font: 400 40px var(--hand); color: var(--rose)">&amp;</p>
+          <canvas class="fname" data-text="Hà" style="width: 330px"></canvas>
+          <p class="num" style="font-size: 26px; margin-top: 14px">26 . 12 . 2026</p>
+          <p class="caps" style="margin-top: 8px">Minh Khôi · Thu Hà</p>
+        </div>
+        <span class="label">Bìa</span>
+      </div>
+
+      <!-- 3 · families, invitation on kraft, a photo -->
+      <div class="screen">
+        <img class="corner tl" src="art/corner.webp" style="width: 150px" />
+        <div class="in">
+          <p class="title">Lời mời</p>
+          <div class="fams">
+            <div><b>NHÀ TRAI</b>Ông Nguyễn Văn Hùng<br />Bà Trần Thị Mai</div>
+            <div><b>NHÀ GÁI</b>Ông Lê Minh Đức<br />Bà Phạm Thị Hoa</div>
+          </div>
+          <div class="print" style="width: 210px; height: 260px; transform: rotate(-2deg)">
+            <img class="ph" src="../../src/static/t10/demo/album4.webp" />
+            <div class="clip tr2"></div>
+          </div>
+          <div class="kraft" style="width: 300px; margin-top: 22px; transform: rotate(1.5deg)">
+            <p class="hand" style="font-size: 19px">Trân trọng kính mời <b style="font-weight: 400; color: var(--rose)">Quý khách</b><br />đến dự buổi tiệc chung vui<br />cùng gia đình chúng tôi</p>
+          </div>
+        </div>
+        <span class="label">Lời mời</span>
+      </div>
+
+      <!-- 4 · date and venue -->
+      <div class="screen">
+        <img class="bf" src="art/butterfly-01.webp" style="width: 46px; left: 40px; top: 70px; transform: rotate(-20deg)" />
+        <div class="in">
+          <div class="print" style="width: 270px; height: 300px; transform: rotate(1.5deg)">
+            <img class="ph" src="../../src/static/t10/demo/destiny.webp" />
+            <div class="clip tl2"></div>
+          </div>
+          <p class="caps" style="margin-top: 30px">Tiệc cưới · 17:30 · Thứ bảy</p>
+          <p class="num" style="margin-top: 8px">26 . 12 . 2026</p>
+          <p class="p" style="font-size: 12.5px; color: var(--soft)">(Tức ngày 18 tháng 11 năm Bính Ngọ)</p>
+          <p class="title" style="font-size: 22px; margin-top: 20px">Trung tâm tiệc cưới An Phúc</p>
+          <p class="p" style="font-size: 12.5px; margin-top: 4px">Sảnh Hoàng Kim, 68 Lê Lợi, Bến Thành, TP. Hồ Chí Minh</p>
+          <span class="pill">Chỉ đường</span>
+        </div>
+        <span class="label">Ngày giờ · Địa điểm</span>
+      </div>
+
+      <!-- 5 · album -->
+      <div class="screen">
+        <img class="corner br" src="art/corner.webp" style="width: 150px" />
+        <div class="in">
+          <p class="title">Khoảnh khắc</p>
+          <div class="album">
+            <div class="print" style="transform: rotate(-1.5deg)"><img class="ph" src="../../src/static/t10/demo/album2.webp" /><div class="clip tl2"></div></div>
+            <div class="print" style="transform: rotate(1.5deg); margin-top: 22px"><img class="ph" src="../../src/static/t10/demo/album3.webp" /></div>
+            <div class="print wide" style="transform: rotate(-.8deg)"><img class="ph" src="../../src/static/t10/demo/album1.webp" style="object-position: 50% 35%" /><div class="clip br2"></div></div>
+            <div class="print" style="transform: rotate(1deg)"><img class="ph" src="../../src/static/t10/demo/album5.webp" /></div>
+            <div class="print" style="transform: rotate(-1.5deg); margin-top: 22px"><img class="ph" src="../../src/static/t10/demo/album4.webp" /><div class="clip tr2"></div></div>
+          </div>
+        </div>
+        <span class="label">Album</span>
+      </div>
+
+      <!-- 6 · countdown, calendar, programme -->
+      <div class="screen">
+        <div class="in">
+          <p class="title">Đếm ngược</p>
+          <div class="count"><div><b>16</b><small>Ngày</small></div><div><b>08</b><small>Giờ</small></div><div><b>41</b><small>Phút</small></div><div><b>12</b><small>Giây</small></div></div>
+          <p class="caps" style="margin-top: 26px">Tháng 12 · 2026</p>
+          <div class="cal" id="cal"></div>
+          <p class="title" style="margin-top: 18px; font-size: 24px">Lịch trình</p>
+          <div class="prog">
+            <div><img src="art/bloom-13.webp" /><b>17:00</b>Đón khách</div>
+            <div><img src="art/bloom-06.webp" /><b>17:30</b>Lễ thành hôn</div>
+            <div><img src="art/bloom-16.webp" /><b>18:00</b>Khai tiệc</div>
+          </div>
+        </div>
+        <img class="bf" src="art/butterfly-02.webp" style="width: 42px; right: 30px; top: 60px; transform: rotate(14deg)" />
+        <span class="label">Đếm ngược · Lịch · Lịch trình</span>
+      </div>
+
+      <!-- 7 · rsvp and gift -->
+      <div class="screen">
+        <img class="corner tl" src="art/corner.webp" style="width: 140px" />
+        <div class="in">
+          <p class="title">Xác nhận tham dự</p>
+          <div class="kraft" style="width: 320px; margin-top: 12px; padding: 26px 34px 30px">
+            <div class="field" style="color: var(--ink)">Chị Thu Hương</div>
+            <div class="field">Gửi lời chúc đến cô dâu chú rể...</div>
+            <div class="chips"><span class="on">Sẽ tham dự</span><span>Không thể tham dự</span></div>
+            <span class="pill" style="margin-top: 18px">Xác nhận</span>
+          </div>
+          <p class="title" style="margin-top: 34px">Mừng cưới</p>
+          <p class="p" style="margin-top: 4px; font-size: 13px; color: var(--soft)">Gửi lời chúc phúc qua tài khoản của cô dâu chú rể</p>
+          <span class="pill" style="background: #fff; color: var(--rose); box-shadow: 0 0 0 1px var(--rose)">Xem thông tin</span>
+        </div>
+        <span class="label">Xác nhận tham dự · Mừng cưới</span>
+      </div>
+
+      <!-- 8 · thanks: "Cảm ơn" in flowers -->
+      <div class="screen">
+        <img class="corner tl" src="art/corner.webp" />
+        <img class="corner br" src="art/corner.webp" />
+        <img class="bf" src="art/butterfly-02.webp" style="width: 52px; right: 54px; top: 210px; transform: rotate(12deg)" />
+        <div class="in">
+          <canvas class="fname" data-text="Cảm ơn" data-size="300" style="width: 340px"></canvas>
+          <p class="hand" style="margin-top: 6px">vì đã đến và chung vui cùng chúng mình</p>
+          <p class="caps" style="margin-top: 18px">Minh Khôi · Thu Hà</p>
+        </div>
+        <span class="label">Cảm ơn</span>
+      </div>
+    </div>
+
+    <script>
+      const load = (src) => new Promise((ok) => { const i = new Image(); i.onload = () => ok(i); i.src = src; });
+      const ROSES = [2, 5, 11, 4, 13, 16];
+      const HYD = [6, 7, 12];
+      const LEAVES = [1, 3, 8, 15, 17];
+      let seed = 7;
+      const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+      const imgs = {};
+
+      // a word written in flowers (see name-test.html)
+      async function flowerName(c, text, size = 300) {
+        // the word as big as fits the width (the strokes need room for the flowers)
+        const W = 768, fat = 8;
+        const probe = document.createElement("canvas").getContext("2d");
+        probe.font = `100px Pacifico`;
+        size = Math.min(size, (100 * (W * 0.9)) / probe.measureText(text).width);
+        const H = Math.round(size * 1.75);
+        c.width = W; c.height = H;
+        const g = c.getContext("2d");
+        const m = document.createElement("canvas"); m.width = W; m.height = H;
+        const mg = m.getContext("2d");
+        mg.font = `${size}px Pacifico`; mg.textAlign = "center"; mg.textBaseline = "middle";
+        mg.lineJoin = "round"; mg.lineWidth = fat; mg.fillStyle = mg.strokeStyle = "#000";
+        mg.fillText(text, W / 2, H / 2 + 10); mg.strokeText(text, W / 2, H / 2 + 10);
+        g.save(); g.shadowColor = "rgba(120,60,50,.28)"; g.shadowBlur = 10; g.shadowOffsetY = 4; g.drawImage(m, 0, 0); g.restore();
+        const fill = document.createElement("canvas"); fill.width = W; fill.height = H;
+        const fg = fill.getContext("2d");
+        const tex = await load("art/texture.jpg");
+        const k = 0.26, tw = tex.width * k, th = tex.height * k;
+        for (let y = -30; y < H; y += th) for (let x = -50; x < W; x += tw) fg.drawImage(tex, x, y, tw, th);
+        fg.globalCompositeOperation = "destination-in"; fg.drawImage(m, 0, 0);
+        g.drawImage(fill, 0, 0);
+        const data = mg.getImageData(0, 0, W, H).data;
+        const on = (x, y) => x >= 0 && y >= 0 && x < W && y < H && data[(y * W + x) * 4 + 3] > 128;
+        const edge = [];
+        for (let y = 2; y < H - 2; y += 3) for (let x = 2; x < W - 2; x += 3) if (on(x, y) && (!on(x - 4, y) || !on(x + 4, y) || !on(x, y - 4) || !on(x, y + 4))) edge.push([x, y]);
+        edge.sort(() => rnd() - 0.5);
+        const placed = [];
+        for (const [x, y] of edge) if (!placed.some(([px, py]) => (px - x) ** 2 + (py - y) ** 2 < 44 * 44)) placed.push([x, y]);
+        for (const [x, y] of placed) {
+          if (rnd() > 0.55) continue;
+          const r = rnd();
+          const pick = r < 0.5 ? ROSES[(rnd() * ROSES.length) | 0] : r < 0.85 ? HYD[(rnd() * HYD.length) | 0] : LEAVES[(rnd() * LEAVES.length) | 0];
+          const im = imgs[pick];
+          const s = (26 * (0.75 + rnd() * 0.5)) / Math.max(im.width, im.height);
+          g.save(); g.translate(x + (rnd() - 0.5) * 6, y + (rnd() - 0.5) * 6); g.rotate(rnd() * Math.PI * 2);
+          g.shadowColor = "rgba(90,40,30,.25)"; g.shadowBlur = 4; g.shadowOffsetY = 2;
+          g.drawImage(im, (-im.width * s) / 2, (-im.height * s) / 2, im.width * s, im.height * s);
+          g.restore();
+        }
+      }
+      const sprite = (host, n, x, y, w, rot) => {
+        const i = document.createElement("img");
+        i.className = "sprite"; i.src = `art/bloom-${String(n).padStart(2, "0")}.webp`;
+        i.style.cssText = `left:${x}px;top:${y}px;width:${w}px;transform:translate(-50%,-50%) rotate(${rot}deg)`;
+        host.appendChild(i);
+      };
+      (async () => {
+        for (const n of [...ROSES, ...HYD, ...LEAVES]) imgs[n] = await load(`art/bloom-${String(n).padStart(2, "0")}.webp`);
+        await document.fonts.load("210px Pacifico", "Khôi Hà Cảm ơn");
+        for (const c of document.querySelectorAll("canvas.fname")) { seed = 7; await flowerName(c, c.dataset.text, Number(c.dataset.size || 300)); }
+        // the opening: blooms scattered over the page
+        seed = 3;
+        const intro = document.getElementById("s-intro");
+        const all = [...ROSES, ...HYD, ...ROSES, ...LEAVES];
+        for (let k = 0; k < 34; k++) {
+          const x = rnd() * 390, y = rnd() * 844;
+          if (Math.abs(x - 195) < 140 && Math.abs(y - 422) < 90) continue;
+          sprite(intro, all[k % all.length], x, y, 34 + rnd() * 44, rnd() * 360);
+        }
+        // the clusters tucked on photo corners
+        for (const c of document.querySelectorAll(".clip")) {
+          c.innerHTML = `<img src="art/bloom-15.webp" style="width:40px;left:24px;top:2px;transform:rotate(40deg)"><img src="art/bloom-07.webp" style="width:44px;left:0;top:16px"><img src="art/bloom-02.webp" style="width:48px;left:14px;top:-2px">`;
+        }
+        // calendar
+        const cal = document.getElementById("cal");
+        cal.innerHTML = ["T2", "T3", "T4", "T5", "T6", "T7", "CN"].map((d) => `<span class="h">${d}</span>`).join("") + "<span></span>".repeat(1) +
+          Array.from({ length: 31 }, (_, i) => (i + 1 === 26 ? `<span class="on"><img src="art/bloom-05.webp"><b>26</b></span>` : `<span>${i + 1}</span>`)).join("");
+      })();
+    </script>
+  </body>
+</html>
