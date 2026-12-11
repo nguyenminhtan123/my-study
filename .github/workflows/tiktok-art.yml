@@ -1,0 +1,55 @@
+name: tiktok-art
+# Vẽ bộ hình cho mẫu mới bằng scripts/design/ai_art.py (FLUX, gói miễn phí), rồi ghép bảng tranh để chủ repo duyệt.
+# Chạy khi tiktok/art-job.json thay đổi. Cần Secrets: CF_TOKEN + CF_ACCOUNT và/hoặc DEAPI_KEY.
+on:
+  push:
+    branches: [claude/tiktok-video]
+    paths: [tiktok/art-job.json]
+permissions:
+  contents: write
+concurrency: { group: tiktok-art, cancel-in-progress: false }
+jobs:
+  draw:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - name: Cài thư viện
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq jq
+          pip install -q pillow numpy
+      - name: Vẽ từng hình
+        env:
+          CF_TOKEN: ${{ secrets.CF_TOKEN }}
+          CF_ACCOUNT: ${{ secrets.CF_ACCOUNT }}
+          DEAPI_KEY: ${{ secrets.DEAPI_KEY }}
+        working-directory: my-wed
+        run: |
+          if [ -z "$CF_TOKEN$DEAPI_KEY" ]; then echo "Chưa có khoá CF_TOKEN/CF_ACCOUNT hoặc DEAPI_KEY trong Secrets"; exit 1; fi
+          id=$(jq -r .id ../tiktok/art-job.json)
+          style=$(jq -r .style ../tiktok/art-job.json)
+          dir=design/$id/art && mkdir -p "$dir"
+          jq -c '.pieces[]' ../tiktok/art-job.json | while read -r p; do
+            name=$(jq -r .name <<<"$p"); w=$(jq -r '.w // 1024' <<<"$p"); h=$(jq -r '.h // 1024' <<<"$p")
+            paper=$(jq -r '.paper // "light"' <<<"$p"); subject=$(jq -r .subject <<<"$p")
+            args=(); [ "$paper" != light ] && args=(--paper "$paper")
+            for try in 1 2 3; do
+              python scripts/design/ai_art.py "${args[@]}" "$dir/$name.webp" "$w" "$h" "$style $subject" && break
+              sleep 25
+            done
+            sleep 21   # deAPI: 3 hình mỗi phút
+          done
+          python scripts/design/board.py "$dir" "design/$id/board.jpg" "$(jq -r '.board_bg // "#f6ecd6"' ../tiktok/art-job.json)"
+      - name: Lưu vào nhánh
+        if: always()
+        run: |
+          id=$(jq -r .id tiktok/art-job.json)
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add "my-wed/design/$id" || true
+          git diff --cached --quiet && exit 0
+          git commit -qm "Bộ hình $id (lần chạy ${{ github.run_number }})"
+          for i in 1 2 3; do git pull -q --rebase && git push -q && exit 0; sleep 5; done
+          exit 1
