@@ -1,0 +1,75 @@
+# Quay video TikTok cho các mẫu ghi trong tiktok/job.json, theo docs/TIKTOK.md.
+# Chạy khi có commit đẩy lên nhánh claude/tiktok-video. Kết quả: artifact "tiktok-<số lần chạy>"
+# gồm tNN-video.mp4, tNN-cover.jpg, tNN-caption.txt và kết quả kiểm tra màu (palette.py).
+name: tiktok-video
+on:
+  push:
+    branches: [claude/tiktok-video]
+    paths: [tiktok/job.json, .github/workflows/tiktok-video.yml]
+permissions:
+  contents: read
+concurrency:
+  group: tiktok-video
+  cancel-in-progress: false
+jobs:
+  render:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    defaults:
+      run:
+        working-directory: my-wed
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: my-wed/package-lock.json
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Cài thư viện
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq fonts-inter fonts-noto-color-emoji jq
+          npm ci --no-audit --no-fund
+          npm i --no-save --no-audit --no-fund playwright
+          npx playwright install --with-deps chromium
+          npm i -g zmp-cli
+          python -m pip install -q pillow numpy opencv-python-headless
+      - name: Chạy trang thiệp (zmp start)
+        run: |
+          (zmp start -nF -P 3100 > /tmp/zmp.log 2>&1 &)
+          for i in $(seq 1 90); do
+            curl -sf -o /dev/null http://localhost:3100/ && break
+            sleep 2
+          done
+          curl -sf -o /dev/null http://localhost:3100/ || { cat /tmp/zmp.log; exit 1; }
+      - name: Quay các mẫu
+        env:
+          PYTHON: python
+        run: |
+          mkdir -p out
+          n=$(jq '.items | length' ../tiktok/job.json)
+          for i in $(seq 0 $((n - 1))); do
+            item=$(jq -c ".items[$i]" ../tiktok/job.json)
+            id=$(jq -r .id <<<"$item"); name=$(jq -r .name <<<"$item")
+            bg=$(jq -r '.bg // ""' <<<"$item"); intro=$(jq -r '.intro // 7000' <<<"$item")
+            holds=$(jq -c '.holds // {}' <<<"$item")
+            # biến môi trường riêng của mẫu (HOLD, GLIDE, PREROLL, SECTIONS, HIDE_GIFT, PHONE_ARGS)
+            envs=$(jq -r '(.env // {}) | to_entries[] | "\(.key)=\(.value)"' <<<"$item")
+            echo "::group::$id $name"
+            env $envs bash scripts/design/tiktok/make.sh "$id" "$name" out "$bg" "$intro" "$holds"
+            python scripts/design/palette.py "out/$id-cover.jpg" | tee "out/$id-palette.txt"
+            echo "::endgroup::"
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: tiktok-${{ github.run_number }}
+          path: |
+            my-wed/out/
+          retention-days: 14
+      - name: Log trang thiệp khi lỗi
+        if: failure()
+        run: tail -100 /tmp/zmp.log || true

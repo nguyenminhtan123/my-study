@@ -1,0 +1,6 @@
+{
+  "note": "Mỗi lần đẩy file này lên nhánh claude/tiktok-video, GitHub Actions quay các mẫu dưới đây bằng make.sh (docs/TIKTOK.md) và lưu video, ảnh bìa, caption vào mục Artifacts của lần chạy.",
+  "items": [
+    { "id": "t30", "name": "mẫu bình minh biển" }
+  ]
+}
