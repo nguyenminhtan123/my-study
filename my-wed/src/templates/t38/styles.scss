@@ -553,17 +553,20 @@ $paper: url("@/static/t38/paper.jpg");
     height: 30px;
   }
   // the wedding day sits under a gold butterfly instead of a heart
+  // the wedding day: a small gold butterfly perched just above the number, the number in rose red
   .k-cal-hit {
     &::before {
-      width: 64px;
-      height: 48px;
+      width: 40px;
+      height: 29px;
       clip-path: none;
       background: url("@/static/t38/fly-top.webp") center / contain no-repeat;
-      transform: translate(-50%, -52%);
+      transform: translate(-50%, -112%);
       animation: none;
     }
     b {
-      color: var(--k-ink);
+      position: relative;
+      z-index: 1;
+      color: var(--main);
       font-weight: 700;
     }
   }

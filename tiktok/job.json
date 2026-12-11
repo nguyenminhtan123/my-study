@@ -4,9 +4,9 @@
     {
       "id": "t38",
       "name": "mẫu thư tay bướm vàng",
-      "intro": 6300,
+      "intro": 5800,
       "env": {
-        "PREROLL": 5.7,
+        "PREROLL": 5.2,
         "PHONE_ARGS": "--intro 0.3 --rise 0.5"
       }
     }
