@@ -1,13 +1,14 @@
 # Quay video TikTok cho các mẫu ghi trong tiktok/job.json, theo docs/TIKTOK.md.
 # Chạy khi có commit đẩy lên nhánh claude/tiktok-video. Kết quả: artifact "tiktok-<số lần chạy>"
 # gồm tNN-video.mp4, tNN-cover.jpg, tNN-caption.txt và kết quả kiểm tra màu (palette.py).
+# Các file này cũng được commit vào thư mục tiktok/out/<số lần chạy>/ trên chính nhánh này.
 name: tiktok-video
 on:
   push:
     branches: [claude/tiktok-video]
     paths: [tiktok/job.json, .github/workflows/tiktok-video.yml]
 permissions:
-  contents: read
+  contents: write
 concurrency:
   group: tiktok-video
   cancel-in-progress: false
@@ -70,6 +71,20 @@ jobs:
           path: |
             my-wed/out/
           retention-days: 14
+      - name: Lưu kết quả vào nhánh
+        working-directory: .
+        run: |
+          dest=tiktok/out/${{ github.run_number }}
+          mkdir -p "$dest"
+          cp my-wed/out/* "$dest"/
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "$dest"
+          git commit -m "Video TikTok lần chạy ${{ github.run_number }}"
+          for i in 1 2 3; do
+            git pull --rebase -q origin claude/tiktok-video && git push origin HEAD:claude/tiktok-video && break
+            sleep 5
+          done
       - name: Log trang thiệp khi lỗi
         if: failure()
         run: tail -100 /tmp/zmp.log || true
