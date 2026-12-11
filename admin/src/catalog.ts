@@ -35,6 +35,7 @@ export const TEMPLATES: TemplateInfo[] = [
   { id: "t34", name: "Mẫu 22 · Ô cửa vòm", photos: ["cover", "flip2", "flip", "destiny"] },
   { id: "t35", name: "Mẫu 23 · Ngày ấy", photos: ["groom", "bride", "destiny", "thanks"] },
   { id: "t36", name: "Mẫu 24 · Bảng ký tên", photos: ["cover", "destiny"] },
+  { id: "t38", name: "Mẫu 25 · Thư tay bướm vàng", photos: ["cover", "destiny"] },
 ];
 
 export const PHOTO_LABELS: Record<string, string> = {

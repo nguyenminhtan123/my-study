@@ -73,6 +73,9 @@ import { demoData as demoData35 } from "@/templates/t35/demo-data";
 import Template36 from "@/templates/t36";
 import thumb36 from "@/static/thumbs/t36.jpg";
 import { demoData as demoData36 } from "@/templates/t36/demo-data";
+import Template38 from "@/templates/t38";
+import thumb38 from "@/static/thumbs/t38.jpg";
+import { demoData as demoData38 } from "@/templates/t38/demo-data";
 
 export interface TemplateEntry {
   id: string;
@@ -251,6 +254,13 @@ export const templates: TemplateEntry[] = [
     thumbnail: thumb36,
     Component: Template36,
     demoData: demoData36,
+  },
+  {
+    id: "t38",
+    name: "Mẫu 25 · Thư tay bướm vàng",
+    thumbnail: thumb38,
+    Component: Template38,
+    demoData: demoData38,
   },
 ];
 

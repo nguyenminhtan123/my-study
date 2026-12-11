@@ -1,6 +1,6 @@
 {
   "note": "Mỗi lần đẩy file này lên nhánh claude/tiktok-video, GitHub Actions quay các mẫu dưới đây bằng make.sh (docs/TIKTOK.md), mặc định dừng ở mọi section của mẫu, và lưu video, ảnh bìa, caption vào tiktok/out/<số lần chạy>/.",
   "items": [
-    { "id": "t30", "name": "mẫu bình minh biển" }
+    { "id": "t38", "name": "mẫu thư tay bướm vàng", "intro": 4500, "env": { "PREROLL": 4.5 } }
   ]
 }

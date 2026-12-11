@@ -63,6 +63,7 @@ export const HIDE_CHROME =
 
 // the intro of each template (doors, envelope, seal...): tapped to open it
 export const OPENERS = [
+  ".t38-intro",
   ".t36-heart",
   ".t35-intro",
   ".t03-cloth",
