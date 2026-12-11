@@ -7,6 +7,7 @@ Quy ước bắt buộc:
 - **Chỉ deploy khi chủ repo nói.**
 - Không commit `.env` hay bất kỳ token nào; không đưa ảnh/thông tin khách vào repo này (public).
 - Dựng mẫu mới từ ảnh thiết kế: dùng skill `new-template`.
+- **Màu: luôn tông ấm, tươi, vui** (đỏ, hồng đào, hồng san hô, cam, vàng kem, nâu ấm). **Không bao giờ tông lạnh hay nhạt nhoà** (xám, trắng lạnh, tím, hồng tím bụi, xanh xám): ở Việt Nam nhìn như đồ tang, chủ repo đã nhắc rất nhiều lần. Ảnh AI có tông lạnh thì chỉnh ấm trước khi dùng. Mọi mockup, ảnh chụp mẫu, video: chạy `my-wed/scripts/design/palette.py` và phải "ĐẠT" trước khi gửi.
 - Video TikTok cho mẫu (video + ảnh bìa + caption/hashtag): làm theo `docs/TIKTOK.md` (`my-wed/scripts/design/tiktok/make.sh`).
 - Nhánh chính là `main`: làm việc, pull và deploy từ `main`. Không cần đồng bộ sang nhánh `claude/...` nữa.
 

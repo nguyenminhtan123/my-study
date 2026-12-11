@@ -25,7 +25,7 @@ If the owner already named a story or gave a design image, derive everything. Ot
 
 ## Step 1: brief, one line per dimension
 
-Pick from `docs/design-guide.md` section 9 to suit the story:
+**Colour is always warm, bright and cheerful; never cold or washed out (the owner has said so many times: it reads as a funeral). See CLAUDE.md.** Pick from `docs/design-guide.md` section 9 to suit the story:
 group · story · **medium** (with its STYLE line) · **photo frame** · **intro** · **layout** · **type pair** · **background** · **palette** (hex and shares; the medium may override the default colour rules) · art list (hero, corner/accents, divider, gift item, footer, intro object(s), masks or frames if the photo frame needs drawn art).
 
 Diversity check before going on: compare with every row of `docs/templates-register.md`; the new template must differ from each row in at least 4 of: medium, photo frame, intro, layout, type pair, background, main colour. If not, change dimensions until it does. Show the brief and the check in a few lines, then continue without waiting.
