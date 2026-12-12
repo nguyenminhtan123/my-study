@@ -1,0 +1,12 @@
+  #7f7973   24.0%  sáng 0.47  bão hoà 0.05
+  #3a342c   21.5%  sáng 0.20  bão hoà 0.14
+  #efefe4   21.5%  sáng 0.92  bão hoà 0.26
+  #726961   19.6%  sáng 0.41  bão hoà 0.08
+  #908881    9.3%  sáng 0.54  bão hoà 0.06
+  #e4ddd2    4.1%  sáng 0.86  bão hoà 0.25
+
+  Nền (các sắc gần màu chủ đạo): 39%   (mục tiêu 65-90%; nhóm E mảng màu: 30-50%)
+  Độ dao động màu nền: 10.2   (mục tiêu >= 1.5: nền có vân, không phẳng)
+  Màu chính: bão hoà 0.14, sắc 34°   (mục tiêu: bão hoà >= 0.45 và tông ấm, sắc <= 60° hoặc >= 340°) KHÔNG ĐẠT
+  Nền: sắc 30°   (ấm: kem, hồng đào, vàng nhạt; không xám, không tím, không xanh)
+  >> Tông lạnh hoặc nhạt nhoà: chủ repo đã nói nhiều lần, nhìn như đồ tang. Sửa trước khi gửi.
