@@ -37,7 +37,8 @@ if (process.env.TIKTOK_NOW) await ctx.addInitScript(`window.__VCLOCK_BASE = ${Da
 await ctx.addInitScript(CLOCK);
 const page = await ctx.newPage();
 await serveIconFont(page);
-await page.goto(`${APP}/template/${id}`);
+// TIKTOK_QUERY="?khach=..." opens the card for one named guest (the "Kính gửi …" line shows their name)
+await page.goto(`${APP}/template/${id}${process.env.TIKTOK_QUERY || ""}`);
 await page.addStyleTag({ content: HIDE_CHROME });
 if (process.env.TIKTOK_CSS) await page.addStyleTag({ content: process.env.TIKTOK_CSS });
 // TIKTOK_HIDE_ADDRESS=1: hide every line that reads like a street address (TikTok removes videos showing one), whatever

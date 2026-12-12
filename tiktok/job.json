@@ -1,15 +1,32 @@
 {
-  "note": "Mỗi lần đẩy file này lên nhánh claude/tiktok-video, GitHub Actions quay các mẫu dưới đây bằng make.sh (docs/TIKTOK.md), mặc định dừng ở mọi section của mẫu, và lưu video, ảnh bìa, caption vào tiktok/out/<số lần chạy>/.",
+  "note": "Mỗi lần đẩy file này lên nhánh claude/tiktok-video, GitHub Actions quay các mẫu dưới đây bằng make.sh (docs/TIKTOK.md), mặc định dừng ở mọi section của mẫu, và lưu video, ảnh bìa, caption vào tiktok/out/<số lần chạy>/. Lần này: 3 video tuần 14–20/12 (cưới cuối năm, trước Tết).",
   "items": [
     {
-      "id": "t38",
-      "name": "mẫu phong thư sáp đỏ",
-      "intro": 4600,
+      "id": "t26",
+      "name": "mẫu song hỷ đỏ",
+      "intro": 2600,
       "env": {
-        "PREROLL": 4.6,
-        "PHONE_ARGS": "--intro 0.3 --rise 0.5"
-      },
-      "bg": "design/t38/bg.jpg"
+        "PREROLL": 2.6,
+        "PHONE_ARGS": "--intro 0.3 --rise 0.5 --dy 300"
+      }
+    },
+    {
+      "id": "t35",
+      "name": "mẫu ngày ấy",
+      "bg": "src/static/t35/demo/together.webp",
+      "env": {
+        "PHONE_ARGS": "--intro 1.2 --rise 0.8 --dy 300"
+      }
+    },
+    {
+      "id": "t31",
+      "name": "mẫu lễ đường",
+      "bg": "src/static/t31/aisle.webp",
+      "holds": { ".t31-root section:has(.t31-guest)": 3600 },
+      "env": {
+        "TIKTOK_QUERY": "?khach=B%C3%A1c%20T%C6%B0",
+        "PHONE_ARGS": "--intro 1.0 --rise 0.8 --dy 300"
+      }
     }
   ]
 }
