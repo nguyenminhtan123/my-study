@@ -1,6 +1,7 @@
-# Vẽ ảnh AI cho mẫu mới bằng Gemini API, theo design/art-requests.json.
+# Vẽ ảnh AI cho mẫu mới theo design/art-requests.json, bằng my-wed/scripts/design/ai_art.py
+# (FLUX.2 [klein] 4B trên Cloudflare Workers AI, hết lượt miễn phí thì sang deAPI; cả hai đều miễn phí).
 # Chạy khi có commit đổi design/art-gen.txt trên nhánh claude/art-requests.
-# Khoá API lấy từ secret GEMINI_API_KEY của repo (chủ repo tự thêm, không bao giờ ghi vào repo).
+# Khoá lấy từ secret của repo (CF_TOKEN, CF_ACCOUNT, DEAPI_KEY), không bao giờ ghi vào repo.
 # Ảnh đã có trong design/art-inbox/<bộ>/ thì bỏ qua; muốn vẽ lại ảnh nào thì xoá file đó.
 name: art-gen
 on:
@@ -15,47 +16,40 @@ concurrency:
 jobs:
   gen:
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
       - name: Vẽ ảnh
         env:
-          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          CF_TOKEN: ${{ secrets.CF_TOKEN }}
+          CF_ACCOUNT: ${{ secrets.CF_ACCOUNT }}
+          DEAPI_KEY: ${{ secrets.DEAPI_KEY }}
         run: |
-          [ -n "$GEMINI_API_KEY" ] || { echo "Chưa có secret GEMINI_API_KEY"; exit 1; }
-          api=https://generativelanguage.googleapis.com/v1beta
-          # chọn mẫu vẽ ảnh: dòng đầu art-gen.txt nếu là tên model, không thì lấy model ảnh rẻ nhất có sẵn
-          want=$(head -1 design/art-gen.txt | tr -d '[:space:]')
-          models=$(curl -sf -H "x-goog-api-key: $GEMINI_API_KEY" "$api/models?pageSize=200" | jq -r '.models[].name' | sed 's#models/##')
-          echo "$models" | grep -i image || true
-          model=""
-          for m in "$want" gemini-2.5-flash-image gemini-3.1-flash-image gemini-3.1-flash-image-preview; do
-            [ -n "$m" ] && grep -qx "$m" <<<"$models" && { model=$m; break; }
-          done
-          [ -n "$model" ] || { echo "Không thấy model vẽ ảnh"; exit 1; }
-          echo "Dùng $model"
-          made=0
+          echo "CF_TOKEN: $([ -n "$CF_TOKEN" ] && echo có || echo thiếu), CF_ACCOUNT: $([ -n "$CF_ACCOUNT" ] && echo có || echo thiếu), DEAPI_KEY: $([ -n "$DEAPI_KEY" ] && echo có || echo thiếu)"
+          { [ -n "$CF_TOKEN" ] && [ -n "$CF_ACCOUNT" ]; } || [ -n "$DEAPI_KEY" ] || { echo "Chưa có secret CF_TOKEN + CF_ACCOUNT hoặc DEAPI_KEY"; exit 1; }
+          python -m pip install -q pillow numpy
+          made=0; fail=0
           while read -r row; do
             set=$(jq -r .set <<<"$row"); name=$(jq -r .name <<<"$row")
-            ratio=$(jq -r '.ratio // "1:1"' <<<"$row")
+            case "$(jq -r '.ratio // "1:1"' <<<"$row")" in
+              3:4) w=768; h=1024 ;; 4:3) w=1024; h=768 ;; 3:2) w=1152; h=768 ;; 2:3) w=768; h=1152 ;;
+              9:16) w=768; h=1344 ;; 16:9) w=1344; h=768 ;; *) w=1024; h=1024 ;;
+            esac
             dir=design/art-inbox/$set; mkdir -p "$dir"
             ls "$dir/$name".* >/dev/null 2>&1 && { echo "đã có $set/$name"; continue; }
-            body=$(jq -n --arg p "$(jq -r .prompt <<<"$row")" --arg r "$ratio" \
-              '{contents:[{parts:[{text:$p}]}],generationConfig:{responseModalities:["IMAGE"],imageConfig:{aspectRatio:$r}}}')
-            for try in 1 2 3; do
-              code=$(curl -s -o /tmp/r.json -w '%{http_code}' -H "x-goog-api-key: $GEMINI_API_KEY" \
-                -H 'Content-Type: application/json' -d "$body" "$api/models/$model:generateContent")
-              part=$(jq -c '[.candidates[0].content.parts[]? | select(.inlineData)][0] // empty' /tmp/r.json 2>/dev/null)
-              [ "$code" = 200 ] && [ -n "$part" ] && break
-              echo "lỗi $set/$name lần $try (HTTP $code): $(jq -c '.error.message // .promptFeedback // .candidates[0].finishReason' /tmp/r.json 2>/dev/null | head -c 300)"
-              part=""; sleep 10
+            prompt=$(jq -r .prompt <<<"$row")
+            ok=""
+            for try in 1 2; do
+              if python my-wed/scripts/design/ai_art.py --paper none "$dir/$name.png" $w $h "$prompt"; then ok=1; break; fi
+              sleep 20
             done
-            [ -n "$part" ] || continue
-            mime=$(jq -r .inlineData.mimeType <<<"$part"); e=${mime#image/}; [ "$e" = jpeg ] && e=jpg
-            jq -r .inlineData.data <<<"$part" | base64 -d > "$dir/$name.$e"
-            echo "xong $set/$name.$e"; made=$((made + 1))
+            if [ -n "$ok" ]; then made=$((made + 1)); else fail=$((fail + 1)); echo "không vẽ được $set/$name"; fi
+            sleep 3
           done < <(jq -c '.sets[] | .id as $s | .items[] | . + {set: $s}' design/art-requests.json)
-          echo "Đã vẽ $made ảnh bằng $model" | tee -a "$GITHUB_STEP_SUMMARY"
+          echo "Đã vẽ $made ảnh, lỗi $fail ảnh" | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Lưu vào nhánh
         if: always()
         run: |
@@ -63,5 +57,5 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add design/art-inbox
           git diff --cached --quiet && { echo "không có ảnh mới"; exit 0; }
-          git commit -m "Ảnh AI vẽ bằng Gemini API (lần chạy ${{ github.run_number }})"
+          git commit -m "Ảnh AI vẽ bằng FLUX.2 klein (lần chạy ${{ github.run_number }})"
           git pull --rebase -q && git push
