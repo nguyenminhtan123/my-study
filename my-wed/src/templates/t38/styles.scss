@@ -158,15 +158,15 @@ $vine: url("@/static/t38/vine.webp");
   flex-direction: column;
   align-items: center;
   min-height: 100vh;
-  padding: 74px 0 26px;
+  padding: 124px 0 26px;
   overflow: hidden;
 }
 .t38-lights {
   position: absolute;
-  top: 0;
+  top: calc(env(safe-area-inset-top) + 46px);
   left: -4%;
   right: -4%;
-  height: 64px;
+  height: 62px;
 
   svg {
     position: absolute;
@@ -183,9 +183,9 @@ $vine: url("@/static/t38/vine.webp");
   }
   i {
     position: absolute;
-    width: 9px;
-    height: 13px;
-    margin: -1px 0 0 -4.5px;
+    width: 10px;
+    height: 14px;
+    margin: -1px 0 0 -5px;
     border-radius: 45% 45% 50% 50%;
     background: #efe6d6;
     box-shadow: inset 0 0 0 1px rgba(110, 75, 64, 0.35);
@@ -548,6 +548,10 @@ $vine: url("@/static/t38/vine.webp");
 }
 
 // ---------- the day as a winding path ----------
+.t38-plan {
+  padding-left: 30px;
+  padding-right: 30px;
+}
 .t38-path {
   position: relative;
   margin-top: 34px;
@@ -581,10 +585,10 @@ $vine: url("@/static/t38/vine.webp");
   display: flex;
   align-items: center;
   justify-content: flex-end;
-  gap: 8px;
+  gap: 6px;
   width: 50%;
   height: 104px;
-  padding-right: 26px;
+  padding-right: 20px;
   text-align: right;
   opacity: 0;
   transform: translateY(12px) scale(0.92);
@@ -610,7 +614,7 @@ $vine: url("@/static/t38/vine.webp");
 .t38-step-r {
   flex-direction: row-reverse;
   margin-left: 50%;
-  padding: 0 0 0 26px;
+  padding: 0 0 0 20px;
   text-align: left;
 
   &::after {
@@ -624,8 +628,8 @@ $vine: url("@/static/t38/vine.webp");
 }
 .t38-ico {
   flex: none;
-  width: 58px;
-  height: 58px;
+  width: 52px;
+  height: 52px;
   object-fit: contain;
 }
 .t38-step-text {
@@ -850,6 +854,9 @@ $vine: url("@/static/t38/vine.webp");
 .t38-meadow {
   width: 100%;
   height: auto;
+  // the painting fades in from the paper above it
+  -webkit-mask-image: linear-gradient(180deg, transparent, #000 9%);
+  mask-image: linear-gradient(180deg, transparent, #000 9%);
 }
 .t38-thanks-text {
   position: absolute;
@@ -873,11 +880,11 @@ $vine: url("@/static/t38/vine.webp");
 // the little car drives in along the path and stops
 .t38-drive {
   position: absolute;
-  bottom: 22px;
-  left: 16px;
+  bottom: 40px;
+  left: 22px;
 
   img {
-    width: 128px;
+    width: 156px;
     transform: translateX(110vw);
     transition: transform 2.6s cubic-bezier(0.2, 0.75, 0.3, 1) 0.6s;
   }
