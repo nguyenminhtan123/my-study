@@ -610,3 +610,44 @@ details summary {
 .slide .savebar progress {
   width: 180px;
 }
+
+/* Ảnh AI (#/art) */
+.art-set {
+  margin: 20px 0;
+  display: grid;
+  gap: 10px;
+}
+.art-item {
+  display: grid;
+  grid-template-columns: 96px 1fr;
+  gap: 12px;
+}
+.art-thumb {
+  width: 96px;
+  height: 96px;
+  border-radius: 8px;
+  background: #faf6f1;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+.art-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.art-prompt {
+  white-space: pre-wrap;
+  background: #fbf8f4;
+  border-radius: 8px;
+  padding: 8px;
+  max-height: 120px;
+  overflow: auto;
+  -webkit-user-select: all;
+  user-select: all;
+}
+.art-body {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
