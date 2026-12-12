@@ -45,8 +45,10 @@ turn=()
 "$py" "$here/phone.py" "$tmp/rec.mp4" "$start" "$bg" "" "$tmp/phone.mp4" --intro 1.0 --rise 0.9 ${PHONE_ARGS:-} "${turn[@]}"
 cp "$tmp/phone.mp4" "$out/$id-video.mp4"
 
-# 4. the cover: the phone at 2.6 s, inside the part of the cover the profile grid shows
-"$py" "$here/cover.py" "$out/$id-video.mp4" 2.6 "$bg" "$out/$id-cover.jpg"
+# 4. the cover: the phone at 2.6 s (COVER_AT), inside the part of the cover the profile grid shows
+# (the same --dy the video was made with, or the phone is cut from the wrong place; COVER_PH: the phone's height there)
+dy=$(grep -oE -- '--dy [0-9]+' <<<"${PHONE_ARGS:-}" | grep -oE '[0-9]+' || echo 28)
+"$py" "$here/cover.py" "$out/$id-video.mp4" ${COVER_AT:-2.6} "$bg" "$out/$id-cover.jpg" --dy "$dy" --ph "${COVER_PH:-1330}"
 
 # 5. caption with hashtags
 echo "thiệp cưới online $name #thiepcuoionline #thiepcuoidientu #thiepcuoi #damcuoi" > "$out/$id-caption.txt"

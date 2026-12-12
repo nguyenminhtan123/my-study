@@ -16,6 +16,7 @@ ap.add_argument("at", type=float)
 ap.add_argument("bg")
 ap.add_argument("out")
 ap.add_argument("--dy", type=int, default=28, help="the same --dy the video was made with")
+ap.add_argument("--ph", type=int, default=1330, help="the phone's height on the cover; 1440 fills the grid's 3:4 (y 240-1680), so a pale card outweighs the background in the colour check")
 a = ap.parse_args()
 
 # the phone's place in the video, worked out exactly as phone.py does
@@ -41,7 +42,7 @@ light = bg.convert("L").resize((1, 1), Image.BOX).getpixel((0, 0)) > 150
 bg = Image.blend(bg, Image.new("RGB", (W, H), (246, 226, 206) if light else (8, 12, 8)), 0.25 if light else 0.35).convert("RGBA")
 
 ph = frame.crop((PX - 30, PY - 10, PX + PW + 30, PY + PH + 10))
-s = 1330 / PH
+s = a.ph / PH
 ph = ph.resize((round(ph.width * s), round(ph.height * s)), Image.LANCZOS)
 mask = Image.new("L", ph.size, 0)
 ImageDraw.Draw(mask).rounded_rectangle((round(30 * s), round(10 * s), round((30 + PW) * s), round((10 + PH) * s)), round(118 * s), fill=255)
