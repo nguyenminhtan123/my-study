@@ -1,37 +1,40 @@
-// Template 38: Phong thư sáp đỏ. Minimal luxury after the cards that sell on TikTok: warm ivory paper and a lot of
-// room, burgundy as the only strong colour, blush paper, real garden roses with soft shadows, the names in a large
-// calligraphy script over small spaced serif capitals, big wedding photos. The envelope is built from real paper
-// (blush texture) so its flap can open in 3D.
+// Template 38: Tranh vẽ tay màu nước, after the hand-drawn picture-book cards the owner sent (12/12): warm cream
+// paper with coloured fibres, a cartoon couple under a rose arch, watercolour flowers, a string of lights, a cute
+// rounded handwriting (Mali) in coral pink and warm brown ink. Opening: a pencil sketch that a tap colours in with a
+// spreading watercolour wash (a soft-edged blob as a mask, three of them growing). Zalo: no mix-blend-mode, no :has(),
+// -webkit- prefixes on mask and clip-path.
 $paper: url("@/static/t38/paper.jpg");
-$env: url("@/static/t38/env.jpg");
-$env-in: url("@/static/t38/env-in.jpg");
+$bleed: url("@/static/t38/bleed.png");
+$vine: url("@/static/t38/vine.webp");
 
 .t38-root {
-  --k-bg: #fbf6ef;
-  --k-ink: #4a2c28;
-  --k-muted: #94706a;
-  --k-accent: #7d2230;
-  --k-accent2: #c99a8c;
-  --k-line: rgba(125, 34, 48, 0.22);
-  --k-card: transparent;
-  --k-display: "Cormorant Garamond", "Times New Roman", Georgia, serif;
-  --k-script: "Great Vibes", Georgia, serif;
-  --k-body: "Cormorant Garamond", "Times New Roman", Georgia, serif;
-  --main: #7d2230;
-  --blush: #e7c3b9;
+  --main: #e06f78;
+  --peach: #f4a585;
+  --butter: #f3cf6b;
+  --sage: #94b383;
+  --ink: #6e4b40;
+  --k-bg: #fbf4e9;
+  --k-ink: #6e4b40;
+  --k-muted: #a5857a;
+  --k-accent: #e06f78;
+  --k-accent2: #f4a585;
+  --k-line: rgba(224, 111, 120, 0.28);
+  --k-card: rgba(255, 251, 245, 0.85);
+  --k-display: "Mali", "Quicksand", "Segoe UI", sans-serif;
+  --k-script: "Mali", "Quicksand", sans-serif;
+  --k-body: "Mali", "Quicksand", "Segoe UI", sans-serif;
   padding: 0;
-  background: #fbf6ef $paper repeat;
-  background-size: 420px;
-  color: var(--k-ink);
-  font-family: var(--k-display);
-  font-size: 18px;
+  background: #fbf4e9 $paper repeat;
+  background-size: 360px;
+  color: var(--ink);
+  font-family: var(--k-body);
+  font-size: 15px;
   font-weight: 500;
-  line-height: 1.55;
+  line-height: 1.6;
   text-align: center;
   overflow-x: hidden;
-  isolation: isolate;
 
-  :where(h1, h2, h3, p) {
+  :where(h1, h2, h3, p, figure) {
     margin: 0;
   }
   img {
@@ -39,624 +42,689 @@ $env-in: url("@/static/t38/env-in.jpg");
     max-width: none;
   }
 }
-
 .t38-art {
   pointer-events: none;
+  user-select: none;
 }
-.t38-caps {
-  font: 600 11px/1.8 var(--k-display);
-  letter-spacing: 0.34em;
-  text-transform: uppercase;
-  text-wrap: balance;
+
+// a little heart drawn with a curve
+.t38-heart {
+  display: inline-block;
+  width: 22px;
+  height: 20px;
+  background: var(--main);
+  clip-path: path("M11 19C-3 10 1 0 11 5C21 0 25 10 11 19Z");
+  -webkit-clip-path: path("M11 19C-3 10 1 0 11 5C21 0 25 10 11 19Z");
+}
+.t38-beat {
+  animation: t38-beat 1.6s ease-in-out infinite;
+}
+@keyframes t38-beat {
+  0%,
+  60%,
+  100% {
+    transform: scale(1);
+  }
+  20% {
+    transform: scale(1.22);
+  }
+  40% {
+    transform: scale(0.95);
+  }
+}
+
+.t38-title {
+  font: 600 34px/1.2 var(--k-display);
   color: var(--main);
+  letter-spacing: 0.01em;
 }
-.t38-pad {
-  padding: 0 8px;
-}
-.t38-script {
-  font-family: var(--k-script);
-  font-weight: 400;
-  line-height: 1.05;
-  color: var(--main);
-}
-.t38-photo {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
+.t38-lead {
+  color: var(--ink);
 }
 
-// a thin rule with a small diamond
-.t38-rule {
-  position: relative;
-  width: 150px;
-  height: 1px;
-  margin: 34px auto;
-  background: linear-gradient(90deg, transparent, var(--k-line) 20%, var(--k-line) 80%, transparent);
-
-  i {
-    position: absolute;
-    left: 50%;
-    top: 50%;
-    width: 6px;
-    height: 6px;
-    background: var(--main);
-    transform: translate(-50%, -50%) rotate(45deg);
-  }
-}
-
-.t38-sec {
-  position: relative;
-  padding: 70px 30px;
-}
-
-// the date: weekday | big day | month and year
-.t38-date {
-  display: grid;
-  grid-template-columns: 1fr auto 1fr;
-  align-items: center;
-  gap: 14px;
-  width: 290px;
-  margin: 0 auto;
-
-  span {
-    padding: 7px 0;
-    border-width: 1px 0;
-    border-style: solid;
-    border-color: var(--k-line);
-    font: 600 10.5px/1.4 var(--k-display);
-    letter-spacing: 0.22em;
-    text-transform: uppercase;
-    color: var(--k-ink);
-  }
-  b {
-    font: 500 64px/1 var(--k-display);
-    color: var(--main);
-  }
-}
-
-// ---------- intro: the envelope on ivory paper, a bouquet and a rose beside it ----------
+// ---------- opening ----------
 .t38-intro {
   position: fixed;
   inset: 0;
   z-index: 60;
   display: flex;
-  flex-direction: column;
-  align-items: center;
+  align-items: flex-end;
   justify-content: center;
-  overflow: hidden;
-  background:
-    radial-gradient(120% 80% at 50% 55%, transparent 55%, rgba(201, 154, 140, 0.18)),
-    #fbf6ef $paper repeat;
-  background-size: auto, 420px;
-  isolation: isolate;
+  padding-bottom: calc(34px + env(safe-area-inset-bottom));
   cursor: pointer;
 }
-.t38-intro-head {
-  position: relative;
-  z-index: 3;
-  margin-top: -20px;
-}
-.t38-intro-names {
+.t38-hint {
   display: flex;
-  flex-direction: column;
-  margin: 10px 0 8px;
-  font-family: var(--k-script);
-  font-size: 58px;
-  line-height: 1.02;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 20px 10px 12px;
+  border: 1.5px dashed rgba(224, 111, 120, 0.55);
+  border-radius: 999px;
+  background: rgba(255, 250, 242, 0.92);
+  box-shadow: 0 8px 20px -12px rgba(120, 60, 40, 0.45);
+  font-size: 14px;
+  font-weight: 600;
   color: var(--main);
-
-  i {
-    font-size: 34px;
-    font-style: normal;
-    line-height: 1.1;
-    color: var(--k-accent2);
-  }
+  animation: t38-bob 1.8s ease-in-out infinite;
 }
-.t38-intro-day {
-  color: var(--k-muted);
-}
-.t38-scene {
+// a round brush tip dabbing paint
+.t38-brush {
   position: relative;
-  width: 300px;
-  height: 250px;
-  margin-top: 70px;
-}
-.t38-scene-bouquet {
-  position: absolute;
-  z-index: 0;
-  left: -100px;
-  top: -18px;
-  width: 230px;
-  transform: rotate(-38deg);
-  filter: drop-shadow(0 12px 14px rgba(90, 40, 30, 0.22));
-}
-.t38-scene-rose {
-  position: absolute;
-  z-index: 8;
-  right: -46px;
-  bottom: 6px;
-  width: 190px;
-  transform: rotate(-16deg);
-  filter: drop-shadow(0 8px 8px rgba(90, 40, 30, 0.25));
-}
-.t38-scene-petal {
-  position: absolute;
-  z-index: 8;
   width: 30px;
-  filter: drop-shadow(0 3px 3px rgba(90, 40, 30, 0.2));
-}
-.t38-petal-a {
-  left: -18px;
-  bottom: 8px;
-  transform: rotate(40deg);
-}
-.t38-petal-b {
-  left: 34px;
-  bottom: -22px;
-  width: 22px;
-  transform: rotate(-70deg);
-}
-.t38-petal-c {
-  right: 30px;
-  top: 14px;
-  width: 20px;
-  transform: rotate(120deg);
-}
-.t38-intro-hint {
-  position: relative;
-  z-index: 3;
-  margin-top: 40px;
-  color: var(--k-muted);
-  animation: t38-pulse 2.2s ease-in-out infinite;
-}
-@keyframes t38-pulse {
-  50% {
-    opacity: 0.4;
-  }
-}
-
-// ---------- the envelope: back, card, pocket (three folds), flap, seal ----------
-.t38-env {
-  position: absolute;
-  z-index: 2;
-  left: 0;
-  top: 40px;
-  width: 300px;
-  height: 200px;
-  perspective: 1100px;
-  -webkit-perspective: 1100px;
-}
-.t38-env-back {
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  border-radius: 3px;
-  background: $env-in;
-  background-size: 300px;
-  box-shadow:
-    0 2px 3px rgba(90, 40, 30, 0.16),
-    0 22px 34px -10px rgba(90, 40, 30, 0.34);
-}
-.t38-env-card {
-  position: absolute;
-  z-index: 2;
-  left: 14px;
-  right: 14px;
-  top: 10px;
-  height: 182px;
-  padding-top: 20px;
-  box-sizing: border-box;
-  background: #fffaf3 $paper;
-  background-size: 300px;
-  box-shadow: 0 1px 3px rgba(90, 40, 30, 0.18);
-
-  .t38-caps {
-    font-size: 9px;
-  }
-}
-.t38-env-names {
-  margin: 8px 0 6px;
-  font-family: var(--k-script);
-  font-size: 25px;
-  white-space: nowrap;
-  line-height: 1.1;
-  color: var(--main);
+  height: 30px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 40% 40%, #f7a9a4, var(--main) 70%);
 
   i {
-    font-size: 22px;
-    font-style: normal;
-    color: var(--k-accent2);
-  }
-}
-.t38-env-pocket {
-  position: absolute;
-  inset: 0;
-  z-index: 3;
-
-  > i {
     position: absolute;
-    inset: 0;
-    display: block;
+    inset: -6px;
+    border: 2px solid rgba(224, 111, 120, 0.5);
+    border-radius: 50%;
+    animation: t38-ring 1.6s ease-out infinite;
   }
 }
-.t38-pocket-l,
-.t38-pocket-r,
-.t38-pocket-b b {
-  background-image: $env;
-  background-size: 300px;
-}
-.t38-pocket-l {
-  clip-path: polygon(0 0, 52% 56%, 0 100%);
-  -webkit-clip-path: polygon(0 0, 52% 56%, 0 100%);
-  background-image: linear-gradient(100deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0)), $env;
-}
-.t38-pocket-r {
-  clip-path: polygon(100% 0, 48% 56%, 100% 100%);
-  -webkit-clip-path: polygon(100% 0, 48% 56%, 100% 100%);
-  background-image: linear-gradient(260deg, rgba(120, 60, 50, 0.08), rgba(120, 60, 50, 0)), $env;
-}
-.t38-pocket-b {
-  filter: drop-shadow(0 -1px 1.5px rgba(90, 40, 30, 0.2));
-
-  b {
-    position: absolute;
-    inset: 0;
-    display: block;
-    clip-path: polygon(0 100%, 50% 44%, 100% 100%);
-    -webkit-clip-path: polygon(0 100%, 50% 44%, 100% 100%);
-    background-image: linear-gradient(0deg, rgba(255, 255, 255, 0.1), rgba(120, 60, 50, 0.05)), $env;
-  }
-}
-.t38-env-flap {
-  position: absolute;
-  inset: 0;
-  z-index: 5;
-  transform-origin: 50% 0;
-  filter: drop-shadow(0 2px 2px rgba(90, 40, 30, 0.24));
-
-  > i {
-    position: absolute;
-    inset: 0;
-    display: block;
-    clip-path: polygon(0 0, 100% 0, 50% 56%);
-    -webkit-clip-path: polygon(0 0, 100% 0, 50% 56%);
-  }
-}
-.t38-flap-out {
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.12), rgba(120, 60, 50, 0.06)), $env;
-  background-size: auto, 300px;
-}
-.t38-flap-in {
-  opacity: 0;
-  background: $env-in;
-  background-size: 300px;
-}
-.t38-env-seal {
-  position: absolute;
-  z-index: 6;
-  left: 50%;
-  top: 56%;
-  width: 70px;
-  transform: translate(-50%, -50%);
-  filter: drop-shadow(0 4px 4px rgba(60, 20, 20, 0.35));
-}
-
-// ---------- opening: seal lifts away, flap opens, card slides out, the intro fades ----------
-.t38-intro-opening {
-  cursor: default;
-  animation: t38-out 0.6s ease-in 1.7s both;
-
-  .t38-intro-hint {
-    animation: t38-hide 0.3s both;
-  }
-  .t38-env-seal {
-    animation: t38-seal 0.5s ease-in both;
-  }
-  .t38-env-flap {
-    animation: t38-flap 0.8s cubic-bezier(0.45, 0, 0.3, 1) 0.25s both;
-  }
-  .t38-flap-out {
-    animation: t38-face-out 0.8s 0.25s both;
-  }
-  .t38-flap-in {
-    animation: t38-face-in 0.8s 0.25s both;
-  }
-  .t38-env-card {
-    animation: t38-card 0.9s cubic-bezier(0.3, 0, 0.2, 1) 0.8s both;
-  }
-}
-@keyframes t38-hide {
-  to {
-    opacity: 0;
-  }
-}
-@keyframes t38-seal {
-  30% {
-    transform: translate(-50%, -50%) scale(1.12);
-    opacity: 1;
-  }
-  100% {
-    transform: translate(-50%, -110%) scale(0.9);
-    opacity: 0;
-  }
-}
-@keyframes t38-flap {
-  0% {
-    z-index: 5;
-    transform: rotateX(0);
-  }
-  49% {
-    z-index: 5;
-  }
+@keyframes t38-bob {
   50% {
-    z-index: 1;
-  }
-  100% {
-    z-index: 1;
-    transform: rotateX(180deg);
+    transform: translateY(-5px);
   }
 }
-@keyframes t38-face-out {
-  0%,
-  49% {
+@keyframes t38-ring {
+  from {
+    transform: scale(0.6);
     opacity: 1;
   }
-  50%,
-  100% {
-    opacity: 0;
-  }
-}
-@keyframes t38-face-in {
-  0%,
-  49% {
-    opacity: 0;
-  }
-  50%,
-  100% {
-    opacity: 1;
-  }
-}
-@keyframes t38-card {
   to {
-    transform: translateY(-124px);
+    transform: scale(1.5);
+    opacity: 0;
   }
 }
-@keyframes t38-out {
+.t38-painting .t38-intro {
+  pointer-events: none;
+}
+.t38-painting .t38-hint {
+  animation: t38-gone 0.45s ease forwards;
+}
+@keyframes t38-gone {
   to {
     opacity: 0;
-    transform: scale(1.06);
+    transform: translateY(14px) scale(0.92);
   }
 }
 
-// ---------- cover: a big photo fading into the paper, the names, the date ----------
+// ---------- cover ----------
 .t38-cover {
   position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
   min-height: 100vh;
-  padding-bottom: 60px;
-  box-sizing: border-box;
+  padding: 74px 0 26px;
   overflow: hidden;
 }
-.t38-hero {
-  position: relative;
-  height: 64vh;
-  min-height: 470px;
+.t38-lights {
+  position: absolute;
+  top: 0;
+  left: -4%;
+  right: -4%;
+  height: 64px;
 
-  &::after {
-    content: "";
+  svg {
     position: absolute;
-    inset: auto 0 0;
-    height: 46%;
-    background: linear-gradient(180deg, rgba(251, 246, 239, 0), #fbf6ef 92%);
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
   }
-  img {
-    object-position: 50% 30%;
+  path {
+    fill: none;
+    stroke: #7a6a5a;
+    stroke-width: 1.4;
+    vector-effect: non-scaling-stroke;
+  }
+  i {
+    position: absolute;
+    width: 9px;
+    height: 13px;
+    margin: -1px 0 0 -4.5px;
+    border-radius: 45% 45% 50% 50%;
+    background: #efe6d6;
+    box-shadow: inset 0 0 0 1px rgba(110, 75, 64, 0.35);
+    transition:
+      background 0.4s,
+      box-shadow 0.4s;
+    transition-delay: calc(2.9s + var(--i) * 0.09s);
   }
 }
-.t38-cover-text {
-  position: relative;
-  z-index: 1;
-  margin-top: -96px;
-  padding: 0 20px;
+.t38-painting,
+.t38-done {
+  .t38-lights i {
+    background: #ffe9a8;
+    box-shadow:
+      inset 0 0 0 1px rgba(214, 160, 60, 0.6),
+      0 0 10px 4px rgba(255, 214, 120, 0.75);
+  }
+}
+.t38-done .t38-lights i {
+  transition-delay: 0s;
+  animation: t38-twinkle 2.4s ease-in-out infinite;
+  animation-delay: calc(var(--i) * -0.37s);
+}
+@keyframes t38-twinkle {
+  50% {
+    box-shadow:
+      inset 0 0 0 1px rgba(214, 160, 60, 0.6),
+      0 0 5px 2px rgba(255, 214, 120, 0.45);
+  }
+}
+
+.t38-kicker {
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--k-muted);
 }
 .t38-names {
   display: flex;
-  flex-direction: column;
-  margin: 8px 0 22px;
-  font-family: var(--k-script);
-  font-size: 62px;
-  font-weight: 400;
-  line-height: 1;
-  color: var(--main);
+  align-items: center;
+  gap: 12px;
+  margin-top: 4px;
+  font: 600 31px/1.25 var(--k-display);
+  color: var(--ink);
+  transition: color 1s 2.2s;
 
-  i {
-    font-size: 36px;
-    font-style: normal;
-    line-height: 1.15;
-    color: var(--k-accent2);
+  .t38-heart {
+    flex: none;
+    background: var(--ink);
+    transition: background 1s 2.2s;
   }
 }
-.t38-cover-rose {
-  position: absolute;
-  left: -60px;
-  bottom: 8px;
-  width: 170px;
-  transform: rotate(24deg) scaleX(-1);
-  filter: drop-shadow(0 6px 6px rgba(90, 40, 30, 0.2));
+.t38-painting,
+.t38-done {
+  .t38-names {
+    color: var(--main);
+  }
+  .t38-names .t38-heart {
+    background: var(--main);
+  }
 }
-// the cover comes in once the envelope is opened
-.t38-cover-text > *,
-.t38-hero {
+
+.t38-scene {
+  position: relative;
+  width: min(100%, 430px);
+  margin-top: 6px;
+  aspect-ratio: 3 / 4;
+
+  .t38-art {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+}
+.t38-colour {
   opacity: 0;
+}
+.t38-painting .t38-colour {
+  opacity: 1;
+  -webkit-mask-image: $bleed, $bleed, $bleed;
+  mask-image: $bleed, $bleed, $bleed;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-position:
+    50% 60%,
+    20% 18%,
+    82% 26%;
+  mask-position:
+    50% 60%,
+    20% 18%,
+    82% 26%;
+  animation: t38-bleed 3.1s cubic-bezier(0.33, 0.55, 0.35, 1) 0.6s both;
+}
+.t38-done .t38-colour {
+  opacity: 1;
+}
+@keyframes t38-bleed {
+  0% {
+    -webkit-mask-size:
+      4% 3%,
+      0% 0%,
+      0% 0%;
+    mask-size:
+      4% 3%,
+      0% 0%,
+      0% 0%;
+  }
+  30% {
+    -webkit-mask-size:
+      80% 60%,
+      0% 0%,
+      0% 0%;
+    mask-size:
+      80% 60%,
+      0% 0%,
+      0% 0%;
+  }
+  55% {
+    -webkit-mask-size:
+      140% 105%,
+      70% 52%,
+      62% 46%;
+    mask-size:
+      140% 105%,
+      70% 52%,
+      62% 46%;
+  }
+  100% {
+    -webkit-mask-size:
+      320% 240%,
+      260% 195%,
+      260% 195%;
+    mask-size:
+      320% 240%,
+      260% 195%,
+      260% 195%;
+  }
+}
+// the pencil lines fade once the paint has dried, so the colour drawing's own lines stay
+.t38-painting .t38-sketch {
+  animation: t38-dry 1.2s ease 2.7s forwards;
+}
+.t38-done .t38-sketch {
+  opacity: 0;
+}
+@keyframes t38-dry {
+  to {
+    opacity: 0;
+  }
+}
+// the bulbs on the arch
+.t38-glow {
+  position: absolute;
+  width: 34px;
+  height: 34px;
+  margin: -17px 0 0 -17px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 236, 170, 0.95) 0 18%, rgba(255, 210, 120, 0.45) 40%, transparent 70%);
+  opacity: 0;
+  transform: scale(0.4);
   transition:
-    opacity 1.1s ease,
-    transform 1.1s ease;
+    opacity 0.5s,
+    transform 0.5s;
+  transition-delay: calc(3s + var(--i) * 0.1s);
 }
-.t38-hero {
-  transform: scale(1.05);
-}
-.t38-cover-text > * {
-  transform: translateY(12px);
-}
-@for $i from 1 through 3 {
-  .t38-cover-text > :nth-child(#{$i}) {
-    transition-delay: #{1.75s + $i * 0.15s};
-  }
-}
-.t38-hero {
-  transition-delay: 1.6s;
-}
-.t38-open {
-  .t38-hero,
-  .t38-cover-text > * {
+.t38-painting,
+.t38-done {
+  .t38-glow {
     opacity: 1;
-    transform: none;
+    transform: scale(1);
   }
+}
+.t38-done .t38-glow {
+  animation: t38-glow 2.2s ease-in-out infinite;
+  animation-delay: calc(var(--i) * -0.4s);
+}
+@keyframes t38-glow {
+  50% {
+    opacity: 0.55;
+    transform: scale(0.85);
+  }
+}
+.t38-cover-date {
+  margin-top: 4px;
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  color: var(--ink);
 }
 
-// ---------- families and invitation ----------
-.t38-invite {
-  padding-top: 120px;
+// ---------- pages ----------
+.t38-sec {
+  position: relative;
+  padding: 56px 40px 60px;
+  overflow: hidden;
+}
+// a vine on each side: the drawing repeated down the page, fading at both ends
+.t38-vine {
+  position: absolute;
+  top: 26px;
+  bottom: 26px;
+  width: 30px;
+  background: $vine repeat-y center top;
+  background-size: 30px auto;
+  opacity: 0.9;
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(180deg, transparent, #000 12%, #000 88%, transparent);
+  mask-image: linear-gradient(180deg, transparent, #000 12%, #000 88%, transparent);
+}
+.t38-vine-l {
+  left: 6px;
+}
+.t38-vine-r {
+  right: 6px;
+  transform: scaleX(-1);
+  background-position: center 140px;
+}
+.t38-garland {
+  width: 250px;
+  margin: 0 auto -54px;
 }
 .t38-corner {
   position: absolute;
-  right: -24px;
-  top: -6px;
+  right: -34px;
+  bottom: -26px;
   width: 150px;
-  transform: rotate(8deg);
-  filter: drop-shadow(0 4px 5px rgba(90, 40, 30, 0.18));
+  transform: rotate(-16deg);
+}
+
+// ---------- invitation ----------
+.t38-pair {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 26px;
+
+  figure {
+    width: 116px;
+  }
+  figcaption {
+    display: flex;
+    flex-direction: column;
+    margin-top: 8px;
+    font-size: 19px;
+    font-weight: 600;
+    line-height: 1.3;
+    color: var(--ink);
+  }
+  small {
+    font-size: 12px;
+    letter-spacing: 0.12em;
+    color: var(--k-muted);
+  }
+}
+.t38-face {
+  width: 104px;
+  height: 104px;
+  margin: 0 auto;
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 4px #fdf0e6,
+    0 0 0 6px rgba(224, 111, 120, 0.45);
 }
 .t38-fams {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 12px;
-  margin-top: 26px;
+  gap: 10px;
+  margin: 28px 0 26px;
+  font-size: 13.5px;
+  line-height: 1.5;
 }
 .t38-fam {
   display: flex;
   flex-direction: column;
-  gap: 2px;
-  font-size: 16.5px;
 
   b {
-    margin-bottom: 6px;
+    margin-bottom: 4px;
+    font-size: 15px;
+    color: var(--main);
   }
-}
-.t38-couple {
-  margin-top: 40px;
-
-  .t38-script {
-    font-size: 52px;
-  }
-}
-.t38-role {
-  margin-top: 2px;
-  font: 600 10px var(--k-display);
-  letter-spacing: 0.34em;
-  text-transform: uppercase;
-  color: var(--k-muted);
-}
-.t38-amp {
-  display: block;
-  margin: 10px 0;
-  font-family: var(--k-script);
-  font-size: 34px;
-  font-style: normal;
-  line-height: 1;
-  color: var(--k-accent2);
 }
 .t38-guest {
-  margin: 8px 0 2px;
-  font-family: var(--k-script);
-  font-size: 40px;
+  margin: 6px auto 8px;
+  font: 600 26px/1.3 var(--k-display);
   color: var(--main);
 }
-.t38-lead {
-  margin-top: 8px;
-  font-size: 18px;
-  font-style: italic;
-}
 
-// ---------- date and venue ----------
-.t38-time {
-  margin: 6px 0 26px;
-  font: 500 30px var(--k-display);
+// ---------- when and where ----------
+.t38-day {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--ink);
+
+  b {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 92px;
+    height: 92px;
+    font-size: 46px;
+    color: var(--main);
+  }
+  // a wobbly hand-drawn circle round the day
+  b::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border: 2.5px solid var(--peach);
+    border-radius: 52% 46% 55% 44% / 48% 56% 44% 52%;
+    transform: rotate(-8deg);
+  }
+  span {
+    width: 86px;
+  }
+}
+.t38-at {
+  margin-top: 12px;
+  font-size: 18px;
+  font-weight: 600;
   color: var(--main);
 }
 .t38-lunar {
-  margin-top: 12px;
-  font-size: 15.5px;
-  font-style: italic;
+  margin-top: 4px;
+  font-size: 13px;
   color: var(--k-muted);
 }
-.t38-venue {
-  margin-top: 8px;
-  font: 600 22px/1.3 var(--k-display);
-  color: var(--main);
+.t38-place {
+  margin-top: 34px;
+
+  h3 {
+    margin-top: 6px;
+    font: 600 22px/1.35 var(--k-display);
+    color: var(--ink);
+  }
 }
 .t38-addr {
-  margin: 6px 10px 0;
-  font-size: 16px;
+  margin-top: 4px;
+  font-size: 13.5px;
   color: var(--k-muted);
 }
-.t38-actions .k-actions {
-  margin-top: 18px;
+// a map pin: a drop shape with a hole
+.t38-pin {
+  display: block;
+  width: 26px;
+  height: 34px;
+  margin: 0 auto;
+  background: radial-gradient(circle at 50% 38%, #fbf4e9 0 4.5px, var(--main) 5.5px);
+  clip-path: path("M13 34C13 34 0 20 0 13A13 13 0 0 1 26 13C26 20 13 34 13 34Z");
+  -webkit-clip-path: path("M13 34C13 34 0 20 0 13A13 13 0 0 1 26 13C26 20 13 34 13 34Z");
+}
+.t38-actions {
+  margin-top: 16px;
+}
 
-  button {
-    padding: 9px 18px;
-    border: 1px solid var(--main);
+// ---------- the day as a winding path ----------
+.t38-path {
+  position: relative;
+  margin-top: 34px;
+
+  svg {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 50%;
+    width: 40px;
+    height: 100%;
+    margin-left: -20px;
+    overflow: visible;
+  }
+  path {
+    fill: none;
+    stroke: #f2b3b5;
+    stroke-width: 7;
+    stroke-linecap: round;
+    vector-effect: non-scaling-stroke;
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    transition: stroke-dashoffset 2.2s ease-in-out 0.2s;
+  }
+  &.k-in path {
+    stroke-dashoffset: 0;
+  }
+}
+.t38-step {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  width: 50%;
+  height: 104px;
+  padding-right: 26px;
+  text-align: right;
+  opacity: 0;
+  transform: translateY(12px) scale(0.92);
+  transition:
+    opacity 0.5s,
+    transform 0.5s cubic-bezier(0.3, 1.5, 0.5, 1);
+  transition-delay: calc(0.5s + var(--i) * 0.38s);
+
+  // the stop on the path
+  &::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    right: -7px;
+    width: 14px;
+    height: 14px;
+    margin-top: -7px;
+    border: 3px solid #fff8f0;
+    border-radius: 50%;
+    background: var(--main);
+  }
+}
+.t38-step-r {
+  flex-direction: row-reverse;
+  margin-left: 50%;
+  padding: 0 0 0 26px;
+  text-align: left;
+
+  &::after {
+    right: auto;
+    left: -7px;
+  }
+}
+.t38-path.k-in .t38-step {
+  opacity: 1;
+  transform: none;
+}
+.t38-ico {
+  flex: none;
+  width: 58px;
+  height: 58px;
+  object-fit: contain;
+}
+.t38-step-text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.3;
+
+  b {
+    display: inline-block;
+    align-self: inherit;
+    padding: 1px 10px;
     border-radius: 999px;
-    background: transparent;
-    font: 600 10px var(--k-display);
-    letter-spacing: 0.26em;
-    text-transform: uppercase;
+    background: #fbe0d6;
+    font-size: 15px;
     color: var(--main);
   }
-  button:active {
-    background: var(--main);
-    color: #fbf6ef;
+  span {
+    margin-top: 4px;
+    font-size: 13px;
+    color: var(--ink);
   }
-  svg {
-    display: none;
-  }
+}
+.t38-step:not(.t38-step-r) .t38-step-text b {
+  align-self: flex-end;
+}
+.t38-step-r .t38-step-text b {
+  align-self: flex-start;
+}
+.t38-note {
+  display: inline-block;
+  margin-top: 26px;
+  padding: 4px 14px;
+  border-radius: 999px;
+  background: rgba(243, 207, 107, 0.35);
+  font-size: 13.5px;
+  color: var(--ink);
 }
 
-// ---------- album ----------
-.t38-title {
-  margin-top: 4px;
-  font-size: 46px;
+// ---------- album: polaroids, coloured in as they come into view ----------
+.t38-album {
+  padding-left: 22px;
+  padding-right: 22px;
 }
-.t38-grid {
+.t38-pols {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 10px;
-  margin: 30px -14px 0;
-
-  > div {
-    aspect-ratio: 3 / 4;
-    overflow: hidden;
-    border-radius: 2px;
-    box-shadow: 0 10px 22px -12px rgba(90, 40, 30, 0.45);
-  }
-  > .t38-wide {
-    grid-column: 1 / -1;
-    aspect-ratio: 3 / 2;
-  }
-  > .t38-crop {
-    aspect-ratio: 4 / 3;
-  }
-}
-.t38-quote {
+  gap: 18px 14px;
   margin-top: 34px;
-  font-size: 21px;
-  font-style: italic;
-  line-height: 1.5;
-  color: var(--main);
+}
+.t38-pol-in {
+  position: relative;
+  padding: 8px 8px 26px;
+  background: #fffdf8;
+  box-shadow: 0 8px 16px -10px rgba(110, 75, 64, 0.5);
+
+  img {
+    width: 100%;
+    aspect-ratio: 4 / 5;
+    object-fit: cover;
+    filter: grayscale(1) sepia(0.35) contrast(1.35) brightness(1.12);
+    transition: filter 1.6s ease 0.35s;
+  }
+}
+.t38-pol.k-in img {
+  filter: none;
+}
+.t38-pol-0 .t38-pol-in {
+  transform: rotate(-3deg);
+}
+.t38-pol-1 .t38-pol-in {
+  transform: rotate(2.5deg) translateY(10px);
+}
+.t38-pol-2 .t38-pol-in {
+  transform: rotate(2deg);
+}
+.t38-pol-3 .t38-pol-in {
+  transform: rotate(-2.5deg) translateY(10px);
+}
+// washi tape
+.t38-tape {
+  position: absolute;
+  top: -9px;
+  left: 50%;
+  z-index: 1;
+  width: 58px;
+  height: 18px;
+  margin-left: -29px;
+  background: repeating-linear-gradient(45deg, rgba(244, 165, 133, 0.75) 0 6px, rgba(250, 200, 170, 0.75) 6px 12px);
+  transform: rotate(-4deg);
+}
+.t38-pol-1 .t38-tape,
+.t38-pol-3 .t38-tape {
+  background: repeating-linear-gradient(45deg, rgba(243, 207, 107, 0.75) 0 6px, rgba(248, 226, 160, 0.75) 6px 12px);
+  transform: rotate(5deg);
 }
 
-// ---------- calendar, countdown, programme ----------
+// ---------- calendar and countdown ----------
 .t38-month {
-  margin-bottom: 8px;
-  font-size: 50px;
+  margin-bottom: 6px;
 }
 .t38-cal {
   .k-cal {
@@ -669,12 +737,11 @@ $env-in: url("@/static/t38/env-in.jpg");
     display: none;
   }
   .k-cal-grid {
-    font-size: 17px;
-    color: var(--k-ink);
+    font-size: 15px;
+    color: var(--ink);
   }
   .k-cal-dow {
-    font: 600 9.5px var(--k-display);
-    letter-spacing: 0.15em;
+    font: 600 11px var(--k-display);
     color: var(--main);
   }
   .k-cal-day {
@@ -683,6 +750,7 @@ $env-in: url("@/static/t38/env-in.jpg");
   .k-cal-hit::before {
     width: 30px;
     height: 28px;
+    background: #f6b8b6;
     clip-path: path("M15 27C-6 13 4 -1 15 7C26 -1 36 13 15 27Z");
     -webkit-clip-path: path("M15 27C-6 13 4 -1 15 7C26 -1 36 13 15 27Z");
   }
@@ -693,92 +761,66 @@ $env-in: url("@/static/t38/env-in.jpg");
       border: 0;
     }
     b {
-      font: 500 38px var(--k-display);
+      font: 600 32px var(--k-display);
       color: var(--main);
     }
     span {
-      font: 600 9px var(--k-display);
-      letter-spacing: 0.3em;
+      font: 500 11px var(--k-display);
       color: var(--k-muted);
     }
   }
-  > :nth-child(2) {
-    margin-top: 28px;
-  }
-}
-.t38-steps {
-  width: 240px;
-  margin: 12px auto 0;
-  text-align: left;
-
-  div {
-    display: grid;
-    grid-template-columns: 70px 22px 1fr;
-    align-items: center;
-    height: 38px;
-  }
-  b {
-    font: 500 22px var(--k-display);
-    color: var(--main);
-  }
-  i {
-    width: 6px;
-    height: 6px;
-    background: var(--main);
-    transform: rotate(45deg);
+  > :nth-child(3) {
+    margin-top: 26px;
   }
 }
 
 // ---------- RSVP and gift ----------
+.t38-letter {
+  width: 74px;
+  margin: 0 auto 6px;
+}
 .t38-rsvp {
   .k-form {
+    border: 1.5px dashed rgba(224, 111, 120, 0.4);
+    border-radius: 18px;
+
     h3 {
-      font-family: var(--k-script);
-      font-size: 46px;
-      font-weight: 400;
+      font: 600 26px var(--k-display);
       color: var(--main);
-    }
-    p {
-      font-size: 16px;
     }
     input,
     textarea,
     select {
-      padding: 8px 2px;
-      border-width: 0 0 1px;
-      border-color: var(--k-line);
-      border-radius: 0;
-      background: transparent;
-      font-size: 17px;
-      font-style: italic;
+      border-color: rgba(224, 111, 120, 0.3);
+      border-radius: 12px;
+      background: #fffaf3;
+      font-family: var(--k-body);
     }
   }
   .k-chips button {
-    padding: 6px 12px;
-    border: 1px solid var(--k-line);
+    border: 1px solid rgba(224, 111, 120, 0.35);
     border-radius: 999px;
-    background: transparent;
-    font-size: 16px;
-    color: var(--k-muted);
+    background: #fffaf3;
+    font-family: var(--k-body);
+    color: var(--ink);
   }
   .k-chips button.on {
     border-color: var(--main);
     background: var(--main);
-    color: #fbf6ef;
+    color: #fff8f0;
   }
   .k-submit {
     border-radius: 999px;
     background: var(--main);
-    font: 600 11px var(--k-display);
-    letter-spacing: 0.3em;
-    color: #fbf6ef;
+    font: 600 15px var(--k-display);
+    color: #fff8f0;
   }
 }
 .t38-giftbtn {
   display: flex;
   flex-direction: column;
   align-items: center;
-  margin: 46px auto 0;
+  margin: 36px auto 0;
   padding: 0;
   border: 0;
   background: none;
@@ -786,56 +828,60 @@ $env-in: url("@/static/t38/env-in.jpg");
   cursor: pointer;
 
   img {
-    width: 74px;
-    filter: drop-shadow(0 4px 4px rgba(60, 20, 20, 0.3));
+    width: 78px;
+    animation: t38-bob 2.2s ease-in-out infinite;
   }
   span {
-    margin-top: 10px;
-    font: 600 10.5px var(--k-display);
-    letter-spacing: 0.3em;
-    text-transform: uppercase;
+    margin-top: 6px;
+    font-size: 15px;
+    font-weight: 600;
     color: var(--main);
   }
 }
 .t38-gift {
   margin-top: 18px;
-
-  .k-gift-card {
-    background: rgba(255, 252, 247, 0.8);
-    box-shadow: 0 10px 24px -14px rgba(90, 40, 30, 0.4);
-  }
 }
 
-// ---------- thanks ----------
+// ---------- thanks: the painted meadow ----------
 .t38-thanks {
   position: relative;
-  padding-bottom: 190px;
   overflow: hidden;
 }
-.t38-thanks-photo {
-  position: relative;
-  height: 74vh;
-  min-height: 520px;
+.t38-meadow {
+  width: 100%;
+  height: auto;
+}
+.t38-thanks-text {
+  position: absolute;
+  top: 46px;
+  left: 0;
+  right: 0;
+  padding: 0 30px;
 
-  &::after {
-    content: "";
-    position: absolute;
-    inset: auto 0 0;
-    height: 40%;
-    background: linear-gradient(180deg, rgba(251, 246, 239, 0), #fbf6ef 94%);
+  .t38-lead {
+    margin-top: 8px;
+    font-size: 15px;
+    color: #6a4436;
   }
 }
-.t38-thanks-title {
-  position: relative;
-  z-index: 1;
-  margin: -70px 0 8px;
-  font-size: 54px;
+.t38-sign {
+  margin-top: 12px;
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--main);
 }
-.t38-thanks-bouquet {
+// the little car drives in along the path and stops
+.t38-drive {
   position: absolute;
-  right: -60px;
-  bottom: -60px;
-  width: 210px;
-  transform: rotate(-28deg);
-  filter: drop-shadow(0 10px 12px rgba(90, 40, 30, 0.22));
+  bottom: 22px;
+  left: 16px;
+
+  img {
+    width: 128px;
+    transform: translateX(110vw);
+    transition: transform 2.6s cubic-bezier(0.2, 0.75, 0.3, 1) 0.6s;
+  }
+  &.k-in img {
+    transform: none;
+  }
 }

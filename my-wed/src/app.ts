@@ -54,6 +54,10 @@ import "@fontsource/cousine/latin-400.css";
 import "@fontsource/cousine/vietnamese-400.css";
 import "@fontsource/cousine/latin-700.css";
 import "@fontsource/cousine/vietnamese-700.css";
+import "@fontsource/mali/latin-500.css";
+import "@fontsource/mali/vietnamese-500.css";
+import "@fontsource/mali/latin-600.css";
+import "@fontsource/mali/vietnamese-600.css";
 // ZaUI stylesheet
 import "zmp-ui/zaui.css";
 // Tailwind stylesheet
