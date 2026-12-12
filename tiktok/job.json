@@ -1,5 +1,5 @@
 {
-  "note": "Mỗi lần đẩy file này lên nhánh claude/tiktok-video, GitHub Actions quay các mẫu dưới đây bằng make.sh (docs/TIKTOK.md), mặc định dừng ở mọi section của mẫu, và lưu video, ảnh bìa, caption vào tiktok/out/<số lần chạy>/. Lần này (lần 2, quay lại sau khi chỉnh dây đèn, xe hoa, cánh đồng): Mẫu 25 làm lại kiểu tranh vẽ tay màu nước (bản phác chì, chạm vào thì màu nước loang).",
+  "note": "Mỗi lần đẩy file này lên nhánh claude/tiktok-video, GitHub Actions quay các mẫu dưới đây bằng make.sh (docs/TIKTOK.md), mặc định dừng ở mọi section của mẫu, và lưu video, ảnh bìa, caption vào tiktok/out/<số lần chạy>/. Lần này (lần 3, xe hoa tách nền đặc, quay lại sau khi chỉnh dây đèn, xe hoa, cánh đồng): Mẫu 25 làm lại kiểu tranh vẽ tay màu nước (bản phác chì, chạm vào thì màu nước loang).",
   "items": [
     {
       "id": "t38",
