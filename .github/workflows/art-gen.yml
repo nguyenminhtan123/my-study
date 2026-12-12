@@ -55,7 +55,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add design/art-inbox
+          mkdir -p design/art-inbox && git add design/art-inbox
           git diff --cached --quiet && { echo "không có ảnh mới"; exit 0; }
           git commit -m "Ảnh AI vẽ bằng FLUX.2 klein (lần chạy ${{ github.run_number }})"
           git pull --rebase -q && git push
