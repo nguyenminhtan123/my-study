@@ -1,6 +1,91 @@
 {
   "sets": [
     {
+      "id": "t38b",
+      "title": "Mẫu 25 · Tranh vẽ tay màu nước (theo ảnh mẫu anh Tan gửi 12/12)",
+      "note": "Vẽ bằng FLUX.2 klein qua Cloudflare. Vật lẻ nằm trên nền trắng để tách nền.",
+      "items": [
+        {
+          "name": "couple",
+          "title": "Cặp đôi dưới cổng hoa",
+          "ratio": "3:4",
+          "prompt": "A happy young Asian bride and groom standing side by side, full body, under a rounded wooden garden arch covered in blush pink roses, peach peonies, small yellow daisies and white baby's breath, warm string of tiny round light bulbs draped across the top of the arch. The groom has short black hair and round glasses, wears a cream shirt with rolled sleeves and dark trousers and white sneakers; the bride has a shoulder-length bob and a soft veil, wears a simple off-shoulder white gown and holds a round bouquet of peach and yellow flowers. They smile and lean slightly toward each other, standing on a small patch of green grass with tiny pink and yellow wildflowers. Plain pure white background outside the arch. Cute hand-drawn wedding picture-book illustration: thin warm brown ink outlines, soft colored pencil and gentle watercolor wash, flat soft shading, warm pastel palette of blush pink, peach, coral, butter yellow, sage green and cream, light paper grain, no text, no letters, no logos, no watermark, no signature. Aspect ratio 3:4."
+        },
+        {
+          "name": "garland",
+          "title": "Vòm hoa trên đầu trang",
+          "ratio": "3:2",
+          "prompt": "A gently curved horizontal floral garland of blush pink roses, peach ranunculus, butter yellow daisies, tiny white blossoms and sage green leaves and stems, shaped like a soft arch. Isolated in the center of a plain pure white background with lots of empty space around it. Cute hand-drawn wedding picture-book illustration: thin warm brown ink outlines, soft colored pencil and gentle watercolor wash, flat soft shading, warm pastel palette of blush pink, peach, coral, butter yellow, sage green and cream, light paper grain, no text, no letters, no logos, no watermark, no signature. Aspect ratio 3:2."
+        },
+        {
+          "name": "vine",
+          "title": "Dây hoa dọc viền trang",
+          "ratio": "9:16",
+          "prompt": "One tall slender vertical climbing vine of tiny blush pink and butter yellow wildflowers with small sage green leaves, a thin single stem running straight from the bottom edge to the top edge. Plain pure white background. Cute hand-drawn wedding picture-book illustration: thin warm brown ink outlines, soft colored pencil and gentle watercolor wash, flat soft shading, warm pastel palette of blush pink, peach, coral, butter yellow, sage green and cream, light paper grain, no text, no letters, no logos, no watermark, no signature. Aspect ratio 9:16."
+        },
+        {
+          "name": "corner",
+          "title": "Cụm hoa góc",
+          "ratio": "1:1",
+          "prompt": "A small round cluster of two blush pink peonies, one peach rose, a few yellow daisies, buds and sage green leaves. Isolated in the center of a plain pure white background with lots of empty space around it. Cute hand-drawn wedding picture-book illustration: thin warm brown ink outlines, soft colored pencil and gentle watercolor wash, flat soft shading, warm pastel palette of blush pink, peach, coral, butter yellow, sage green and cream, light paper grain, no text, no letters, no logos, no watermark, no signature. Aspect ratio 1:1."
+        },
+        {
+          "name": "rings",
+          "title": "Icon nhẫn cưới",
+          "ratio": "1:1",
+          "prompt": "A single cute icon of two interlocked gold wedding rings, one with a small pink gem, with two tiny sparkles. Isolated in the center of a plain pure white background with lots of empty space around it. Cute hand-drawn wedding picture-book illustration: thin warm brown ink outlines, soft colored pencil and gentle watercolor wash, flat soft shading, warm pastel palette of blush pink, peach, coral, butter yellow, sage green and cream, light paper grain, no text, no letters, no logos, no watermark, no signature. Aspect ratio 1:1."
+        },
+        {
+          "name": "cheers",
+          "title": "Icon ly cụng",
+          "ratio": "1:1",
+          "prompt": "A single cute icon of two champagne glasses clinking together with a few small bubbles and a tiny heart. Isolated in the center of a plain pure white background with lots of empty space around it. Cute hand-drawn wedding picture-book illustration: thin warm brown ink outlines, soft colored pencil and gentle watercolor wash, flat soft shading, warm pastel palette of blush pink, peach, coral, butter yellow, sage green and cream, light paper grain, no text, no letters, no logos, no watermark, no signature. Aspect ratio 1:1."
+        },
+        {
+          "name": "cake",
+          "title": "Icon bánh cưới",
+          "ratio": "1:1",
+          "prompt": "A single cute icon of a small two-tier cream wedding cake decorated with pink roses and a tiny heart on top. Isolated in the center of a plain pure white background with lots of empty space around it. Cute hand-drawn wedding picture-book illustration: thin warm brown ink outlines, soft colored pencil and gentle watercolor wash, flat soft shading, warm pastel palette of blush pink, peach, coral, butter yellow, sage green and cream, light paper grain, no text, no letters, no logos, no watermark, no signature. Aspect ratio 1:1."
+        },
+        {
+          "name": "camera",
+          "title": "Icon máy ảnh",
+          "ratio": "1:1",
+          "prompt": "A single cute icon of a small vintage coral-pink instant camera with a round lens and a tiny flash sparkle. Isolated in the center of a plain pure white background with lots of empty space around it. Cute hand-drawn wedding picture-book illustration: thin warm brown ink outlines, soft colored pencil and gentle watercolor wash, flat soft shading, warm pastel palette of blush pink, peach, coral, butter yellow, sage green and cream, light paper grain, no text, no letters, no logos, no watermark, no signature. Aspect ratio 1:1."
+        },
+        {
+          "name": "car",
+          "title": "Icon xe hoa",
+          "ratio": "1:1",
+          "prompt": "A single cute icon of a small round peach-pink vintage wedding car seen from the side, with a little bouquet on the hood and three pastel heart balloons tied to the back. Isolated in the center of a plain pure white background with lots of empty space around it. Cute hand-drawn wedding picture-book illustration: thin warm brown ink outlines, soft colored pencil and gentle watercolor wash, flat soft shading, warm pastel palette of blush pink, peach, coral, butter yellow, sage green and cream, light paper grain, no text, no letters, no logos, no watermark, no signature. Aspect ratio 1:1."
+        },
+        {
+          "name": "gift",
+          "title": "Icon hộp quà",
+          "ratio": "1:1",
+          "prompt": "A single cute icon of a small cream gift box tied with a blush pink ribbon bow and a sprig of leaves. Isolated in the center of a plain pure white background with lots of empty space around it. Cute hand-drawn wedding picture-book illustration: thin warm brown ink outlines, soft colored pencil and gentle watercolor wash, flat soft shading, warm pastel palette of blush pink, peach, coral, butter yellow, sage green and cream, light paper grain, no text, no letters, no logos, no watermark, no signature. Aspect ratio 1:1."
+        },
+        {
+          "name": "letter",
+          "title": "Icon thư mời",
+          "ratio": "1:1",
+          "prompt": "A single cute icon of a small open cream envelope with a pink heart-shaped card peeking out. Isolated in the center of a plain pure white background with lots of empty space around it. Cute hand-drawn wedding picture-book illustration: thin warm brown ink outlines, soft colored pencil and gentle watercolor wash, flat soft shading, warm pastel palette of blush pink, peach, coral, butter yellow, sage green and cream, light paper grain, no text, no letters, no logos, no watermark, no signature. Aspect ratio 1:1."
+        },
+        {
+          "name": "meadow",
+          "title": "Phong cảnh trang cảm ơn",
+          "ratio": "9:16",
+          "prompt": "A peaceful countryside landscape at golden hour, painted in soft gouache picture-book style: a warm peach and apricot sky with fluffy cream clouds, rolling sage green hills, a winding sandy path through a meadow of tiny yellow and pink wildflowers, a small cottage with a coral roof, and far along the path two tiny figures, a bride in white and a groom, walking hand in hand. Leave the upper third of the picture as open sky. Cute hand-drawn wedding picture-book illustration: thin warm brown ink outlines, soft colored pencil and gentle watercolor wash, flat soft shading, warm pastel palette of blush pink, peach, coral, butter yellow, sage green and cream, light paper grain, no text, no letters, no logos, no watermark, no signature. Aspect ratio 9:16."
+        },
+        {
+          "name": "paper",
+          "title": "Nền giấy màu nước",
+          "ratio": "1:1",
+          "prompt": "A flat seamless sheet of warm cream watercolor paper texture seen straight on, evenly lit, with very faint scattered tiny flecks of pink, yellow and green fibers. Nothing else in the picture. Cute hand-drawn wedding picture-book illustration: thin warm brown ink outlines, soft colored pencil and gentle watercolor wash, flat soft shading, warm pastel palette of blush pink, peach, coral, butter yellow, sage green and cream, light paper grain, no text, no letters, no logos, no watermark, no signature. Aspect ratio 1:1."
+        }
+      ]
+    },
+    {
       "id": "t38",
       "title": "Mẫu 25 · Phong thư sáp đỏ (bản làm lại)",
       "note": "9 ảnh, vẽ hết trong một cuộc trò chuyện Gemini để cùng màu và cùng ánh sáng. Vật nằm trên nền trắng trơn để em tách ra, khung ảnh theo số ghi ở mỗi ô.",
