@@ -9,7 +9,13 @@
           "name": "couple",
           "title": "Cặp đôi dưới cổng hoa",
           "ratio": "3:4",
-          "prompt": "A happy young Asian bride and groom standing side by side, full body, under a rounded wooden garden arch covered in blush pink roses, peach peonies, small yellow daisies and white baby's breath, warm string of tiny round light bulbs draped across the top of the arch. The groom has short black hair and round glasses, wears a cream shirt with rolled sleeves and dark trousers and white sneakers; the bride has a shoulder-length bob and a soft veil, wears a simple off-shoulder white gown and holds a round bouquet of peach and yellow flowers. They smile and lean slightly toward each other, standing on a small patch of green grass with tiny pink and yellow wildflowers. Plain pure white background outside the arch. Cute hand-drawn wedding picture-book illustration: thin warm brown ink outlines, soft colored pencil and gentle watercolor wash, flat soft shading, warm pastel palette of blush pink, peach, coral, butter yellow, sage green and cream, light paper grain, no text, no letters, no logos, no watermark, no signature. Aspect ratio 3:4."
+          "prompt": "A cute flat cartoon illustration in hand-drawn Korean picture-book style, thin warm brown ink outlines, soft colored pencil and light watercolor fill, simple rounded faces with small dot eyes and rosy pink cheeks, not a photo, not realistic. A young Asian bride and groom standing side by side, full body, smiling, under a rounded garden arch covered in blush pink roses, peach peonies and little yellow daisies, a string of tiny round warm light bulbs along the arch. The groom has short black hair and round glasses, a cream shirt and dark trousers; the bride has a short bob and a soft veil, a simple white gown, holding a round bouquet of peach and yellow flowers. They stand on a small patch of green grass with tiny wildflowers. Plain pure white background around the arch, no sky, no trees. Warm pastel colors: blush pink, peach, butter yellow, sage green, cream. No text, no watermark. Aspect ratio 3:4."
+        },
+        {
+          "name": "couple2",
+          "title": "Cặp đôi dưới cổng hoa (bản 2)",
+          "ratio": "3:4",
+          "prompt": "A cute flat cartoon illustration in hand-drawn Xiaohongshu wedding invitation style, thin warm brown ink outlines, soft colored pencil and light watercolor fill, simple rounded faces with small dot eyes and rosy pink cheeks, not a photo, not realistic. A young Asian bride and groom standing side by side, full body, smiling, under a rounded garden arch covered in blush pink roses, peach peonies and little yellow daisies, a string of tiny round warm light bulbs along the arch. The groom has short black hair and round glasses, a light beige suit with a small boutonniere; the bride has a short bob and a soft veil, a simple white gown, holding a round bouquet of peach and yellow flowers. They stand on a small patch of green grass with tiny wildflowers. Plain pure white background around the arch, no sky, no trees. Warm pastel colors: blush pink, peach, butter yellow, sage green, cream. No text, no watermark. Aspect ratio 3:4."
         },
         {
           "name": "garland",
@@ -76,12 +82,6 @@
           "title": "Phong cảnh trang cảm ơn",
           "ratio": "9:16",
           "prompt": "A peaceful countryside landscape at golden hour, painted in soft gouache picture-book style: a warm peach and apricot sky with fluffy cream clouds, rolling sage green hills, a winding sandy path through a meadow of tiny yellow and pink wildflowers, a small cottage with a coral roof, and far along the path two tiny figures, a bride in white and a groom, walking hand in hand. Leave the upper third of the picture as open sky. Cute hand-drawn wedding picture-book illustration: thin warm brown ink outlines, soft colored pencil and gentle watercolor wash, flat soft shading, warm pastel palette of blush pink, peach, coral, butter yellow, sage green and cream, light paper grain, no text, no letters, no logos, no watermark, no signature. Aspect ratio 9:16."
-        },
-        {
-          "name": "paper",
-          "title": "Nền giấy màu nước",
-          "ratio": "1:1",
-          "prompt": "A flat seamless sheet of warm cream watercolor paper texture seen straight on, evenly lit, with very faint scattered tiny flecks of pink, yellow and green fibers. Nothing else in the picture. Cute hand-drawn wedding picture-book illustration: thin warm brown ink outlines, soft colored pencil and gentle watercolor wash, flat soft shading, warm pastel palette of blush pink, peach, coral, butter yellow, sage green and cream, light paper grain, no text, no letters, no logos, no watermark, no signature. Aspect ratio 1:1."
         }
       ]
     },
