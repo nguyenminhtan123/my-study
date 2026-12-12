@@ -1,0 +1,65 @@
+{
+  "sets": [
+    {
+      "id": "t38",
+      "title": "Mẫu 25 · Phong thư sáp đỏ (bản làm lại)",
+      "note": "9 ảnh, vẽ hết trong một cuộc trò chuyện Gemini để cùng màu và cùng ánh sáng. Vật nằm trên nền trắng trơn để em tách ra, khung ảnh theo số ghi ở mỗi ô.",
+      "items": [
+        {
+          "name": "env-closed",
+          "title": "Phong thư đóng sáp",
+          "ratio": "1:1",
+          "prompt": "A closed blush-pink handmade cotton paper wedding envelope with soft deckled edges, sealed with a round deep burgundy wax seal embossed with a single rose. Centered on a plain warm white background with lots of empty space around it. Photorealistic fine-art wedding stationery photo, shot straight from above, soft diffused window light from the upper left, gentle natural soft shadow, warm ivory and blush tones with deep burgundy accents, very high detail, no text, no letters, no logos, no people. Aspect ratio 1:1."
+        },
+        {
+          "name": "env-open",
+          "title": "Phong thư đã mở (trống)",
+          "ratio": "1:1",
+          "prompt": "The same blush-pink cotton paper envelope, opened: the triangular flap is folded up and the empty inside pocket is visible, lined with slightly darker blush paper. Centered on a plain warm white background with lots of empty space around it. Photorealistic fine-art wedding stationery photo, shot straight from above, soft diffused window light from the upper left, gentle natural soft shadow, warm ivory and blush tones with deep burgundy accents, very high detail, no text, no letters, no logos, no people. Aspect ratio 1:1."
+        },
+        {
+          "name": "seal",
+          "title": "Dấu sáp nguyên",
+          "ratio": "1:1",
+          "prompt": "A single round deep burgundy wax seal, glossy with an irregular poured edge, embossed with a single rose, close-up. Centered on a plain warm white background with lots of empty space around it. Photorealistic fine-art wedding stationery photo, shot straight from above, soft diffused window light from the upper left, gentle natural soft shadow, warm ivory and blush tones with deep burgundy accents, very high detail, no text, no letters, no logos, no people. Aspect ratio 1:1."
+        },
+        {
+          "name": "seal-broken",
+          "title": "Dấu sáp đã bẻ",
+          "ratio": "1:1",
+          "prompt": "The same deep burgundy rose wax seal cracked cleanly into two halves lying slightly apart, close-up. Centered on a plain warm white background with lots of empty space around it. Photorealistic fine-art wedding stationery photo, shot straight from above, soft diffused window light from the upper left, gentle natural soft shadow, warm ivory and blush tones with deep burgundy accents, very high detail, no text, no letters, no logos, no people. Aspect ratio 1:1."
+        },
+        {
+          "name": "paper",
+          "title": "Tờ giấy cotton",
+          "ratio": "3:4",
+          "prompt": "One flat sheet of handmade ivory cotton paper with torn deckled edges and fine visible fibres, completely blank, filling most of the frame. Centered on a plain warm white background with lots of empty space around it. Photorealistic fine-art wedding stationery photo, shot straight from above, soft diffused window light from the upper left, gentle natural soft shadow, warm ivory and blush tones with deep burgundy accents, very high detail, no text, no letters, no logos, no people. Aspect ratio 3:4."
+        },
+        {
+          "name": "bouquet",
+          "title": "Hoa góc",
+          "ratio": "1:1",
+          "prompt": "A flat-lay corner spray of loose garden roses in blush and ivory with a few deep burgundy ranunculus, silver eucalyptus leaves and fine greenery, arranged diagonally. Centered on a plain warm white background with lots of empty space around it. Photorealistic fine-art wedding stationery photo, shot straight from above, soft diffused window light from the upper left, gentle natural soft shadow, warm ivory and blush tones with deep burgundy accents, very high detail, no text, no letters, no logos, no people. Aspect ratio 1:1."
+        },
+        {
+          "name": "ribbon",
+          "title": "Ruy băng",
+          "ratio": "3:2",
+          "prompt": "A long deep burgundy silk ribbon tied in a loose elegant bow with long flowing tails curving across the frame. Centered on a plain warm white background with lots of empty space around it. Photorealistic fine-art wedding stationery photo, shot straight from above, soft diffused window light from the upper left, gentle natural soft shadow, warm ivory and blush tones with deep burgundy accents, very high detail, no text, no letters, no logos, no people. Aspect ratio 3:2."
+        },
+        {
+          "name": "petals",
+          "title": "Cánh hoa rơi",
+          "ratio": "1:1",
+          "prompt": "Six loose rose petals, blush and deep burgundy, scattered naturally with small gaps between them. Centered on a plain warm white background with lots of empty space around it. Photorealistic fine-art wedding stationery photo, shot straight from above, soft diffused window light from the upper left, gentle natural soft shadow, warm ivory and blush tones with deep burgundy accents, very high detail, no text, no letters, no logos, no people. Aspect ratio 1:1."
+        },
+        {
+          "name": "linen",
+          "title": "Nền khăn lanh",
+          "ratio": "9:16",
+          "prompt": "Ivory linen tablecloth texture with soft gentle folds, warm morning window light, nothing else on it, filling the whole frame edge to edge. Photorealistic fine-art wedding stationery photo, shot straight from above, soft diffused window light from the upper left, gentle natural soft shadow, warm ivory and blush tones with deep burgundy accents, very high detail, no text, no letters, no logos, no people. Aspect ratio 9:16."
+        }
+      ]
+    }
+  ]
+}

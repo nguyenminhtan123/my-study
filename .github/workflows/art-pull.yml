@@ -1,0 +1,41 @@
+# Kéo ảnh AI chủ repo đã tải lên trang admin "Ảnh AI" (Supabase media/art/<bộ>/<tên>.<đuôi>)
+# về thư mục design/art-inbox/<bộ>/ trên nhánh claude/art-requests, theo design/art-requests.json.
+# Chạy khi có commit đổi design/art-requests.json hoặc design/art-pull.txt.
+name: art-pull
+on:
+  push:
+    branches: [claude/art-requests]
+    paths: [design/art-requests.json, design/art-pull.txt, .github/workflows/art-pull.yml]
+permissions:
+  contents: write
+concurrency:
+  group: art-pull
+  cancel-in-progress: false
+jobs:
+  pull:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Tải ảnh về
+        run: |
+          base=https://pguaakunmaryjgfhfqzf.supabase.co/storage/v1/object/public/media/art
+          jq -r '.sets[] | .id as $s | .items[] | "\($s) \(.name)"' design/art-requests.json |
+          while read -r set name; do
+            mkdir -p "design/art-inbox/$set"
+            for e in png jpg webp; do
+              if curl -sf -o "/tmp/a.$e" "$base/$set/$name.$e?t=$(date +%s)"; then
+                rm -f "design/art-inbox/$set/$name".*
+                mv "/tmp/a.$e" "design/art-inbox/$set/$name.$e"
+                echo "có: $set/$name.$e"
+              fi
+            done
+          done
+      - name: Lưu vào nhánh
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add design/art-inbox
+          git diff --cached --quiet && { echo "không có ảnh mới"; exit 0; }
+          git commit -m "Ảnh AI kéo về từ admin (lần chạy ${{ github.run_number }})"
+          git pull --rebase -q && git push
