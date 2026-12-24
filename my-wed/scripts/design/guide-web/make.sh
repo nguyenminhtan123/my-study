@@ -12,8 +12,8 @@ for f in album1 album2 album3 album4 cover destiny; do
   v=$warm; [ $f = album4 ] && v=$gold
   ffmpeg -v error -i "$root/my-wed/src/static/t33/demo/$f.webp" -vf "$v" -q:v 2 $f.jpg
 done
-pids=(); for g in hook,make,end pick,more names,open photos,guest; do node "$here/rec.mjs" $g & pids+=($!); done
+pids=(); for g in hook,make pick,more names,open photos,guest slide,end; do node "$here/rec.mjs" $g & pids+=($!); done
 for p in "${pids[@]}"; do wait "$p"; done
-i=0; for k in hook pick names photos make guest open more end; do for f in fr/$k/*.jpg; do ln -s "../$f" "all/$(printf %05d $i).jpg"; i=$((i+1)); done; done
+i=0; for k in hook pick names photos make guest open more slide end; do for f in fr/$k/*.jpg; do ln -s "../$f" "all/$(printf %05d $i).jpg"; i=$((i+1)); done; done
 ffmpeg -v error -y -framerate 30 -i all/%05d.jpg -vf "scale=out_range=tv:out_color_matrix=bt709,format=yuv420p" \
   -color_primaries bt709 -color_trc bt709 -colorspace bt709 -c:v libx264 -preset fast -crf 18 -movflags +faststart "$out/t33-huong-dan.mp4"

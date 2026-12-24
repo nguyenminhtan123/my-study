@@ -75,6 +75,7 @@ const Player = ({ show }: { show: Show }) => {
   const [awake, setAwake] = useState(true);
   const time = useRef(live ? 0 : TITLE_AT);
   const bar = useRef<HTMLInputElement>(null);
+  const woke = useRef(false);
 
   const key = JSON.stringify([show, w, h]);
   useEffect(() => {
@@ -170,7 +171,13 @@ const Player = ({ show }: { show: Show }) => {
   const idle = playing && !awake;
   return (
     <div className={idle ? "show idle" : "show"} style={{ background: themeOf(show.template).bg }}>
-      <canvas ref={canvas} onClick={() => started && !live && play(!playing)} aria-label={`Slide cưới ${show.text.groom} và ${show.text.bride}`} />
+      <canvas
+        ref={canvas}
+        aria-label={`Slide cưới ${show.text.groom} và ${show.text.bride}`}
+        onPointerDown={() => (woke.current = idle)}
+        // a tap that only brings the controls back does not stop the show
+        onClick={() => started && !live && !woke.current && play(!playing)}
+      />
       {!scene && <p className="s-wait">Đang tải ảnh…</p>}
       {!live && <audio ref={audio} src={show.song || undefined} loop muted={muted} preload="auto" />}
       {scene && !started && (
