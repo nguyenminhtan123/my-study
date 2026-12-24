@@ -4,16 +4,18 @@
 // AAC encoder. Needs a browser with WebCodecs: Chrome or Edge on a computer (Safari 17+ also works).
 import { ArrayBufferTarget, Muxer } from "mp4-muxer";
 
-import { FPS, Scene, drawFrame } from "./render";
+import { FPS, Scene, drawFrame, want } from "./render";
 
 export const canExport = () => typeof VideoEncoder !== "undefined" && typeof VideoFrame !== "undefined";
 
 const RATE = 48000;
 
-const videoConfig = async (w: number, h: number) => {
+const videoConfig = async (w: number, h: number, seconds: number) => {
+  // the file is put together in memory: a long show, which moves slowly anyway, stays under about 350 MB
+  const bitrate = Math.round(Math.min(10_000_000, 2_800_000_000 / seconds));
   // High, Main, then Baseline profile, all at a level that allows 1920x1080 at 30 fps
   for (const codec of ["avc1.640028", "avc1.4d0028", "avc1.42e028", "avc1.42001f"]) {
-    const cfg: VideoEncoderConfig = { codec, width: w, height: h, bitrate: 10_000_000, framerate: FPS, avc: { format: "avc" } };
+    const cfg: VideoEncoderConfig = { codec, width: w, height: h, bitrate, framerate: FPS, avc: { format: "avc" } };
     const ok = await VideoEncoder.isConfigSupported(cfg).catch(() => null);
     if (ok?.supported) return cfg;
   }
@@ -56,7 +58,7 @@ export interface ExportResult {
 /** Draws and encodes the whole slideshow; onProgress gets 0..1. Stops early when `signal` is aborted. */
 export const exportMp4 = async (sc: Scene, song: ArrayBuffer | null, onProgress: (k: number) => void, signal?: AbortSignal): Promise<ExportResult> => {
   const { width: W, height: H } = sc.opt;
-  const vcfg = await videoConfig(W, H);
+  const vcfg = await videoConfig(W, H, sc.duration);
   const acfg = song ? await audioConfig() : null;
   const target = new ArrayBufferTarget();
   const muxer = new Muxer({
@@ -106,6 +108,7 @@ export const exportMp4 = async (sc: Scene, song: ArrayBuffer | null, onProgress:
   for (let f = 0; f < frames; f++) {
     if (signal?.aborted) throw new DOMException("Đã huỷ", "AbortError");
     if (failed) throw failed;
+    for (let w = want(sc, f / FPS); w; w = want(sc, f / FPS)) await w;
     drawFrame(ctx, sc, f / FPS);
     const frame = new VideoFrame(cv, { timestamp: Math.round((f * 1e6) / FPS), duration: Math.round(1e6 / FPS) });
     venc.encode(frame, { keyFrame: f % (FPS * 2) === 0 });

@@ -34,7 +34,7 @@ dựng video chạy ảnh dâu rể theo đúng tông của mẫu thiệp (màu,
 trang rồi xuất file MP4 về máy.
 
 - Bố cục như sách ảnh cưới in, trên mảng màu tươi của mẫu: trang mở đầu (tên, ngày, ảnh đầu), rồi xen kẽ trang hai ảnh lệch
-  cỡ, trang ba ảnh sát nhau, ảnh ngang tràn màn hình, trang ngày cưới số lớn, trang "Cảm ơn". Ảnh mở dần từng lớp, trang sau
+  cỡ, trang ba ảnh sát nhau, ảnh ngang tràn màn hình, cuối là trang "Cảm ơn". Ít ảnh thì chạy thêm vòng nữa, xếp cạnh ảnh khác, cho đủ 90 giây. Ảnh mở dần từng lớp, trang sau
   trượt lên trang trước. Ảnh cuối danh sách nằm ở trang "Cảm ơn"; ảnh tối tự được nâng sáng.
 - Khổ ngang 16:9 (1920×1080, chiếu màn hình tiệc cưới) hoặc dọc 9:16 (1080×1920, điện thoại, story); 4–8 giây mỗi trang;
   chọn, bỏ, đổi thứ tự ảnh; sửa chữ trên slide.

@@ -4,7 +4,7 @@ import { WeddingData } from "@/core/types";
 
 import { fontsReady } from "../../../admin/src/slide/fonts";
 import { slideOrder } from "../../../admin/src/slide/order";
-import { SlideText, buildScene, loadImage } from "../../../admin/src/slide/render";
+import { SlidePhoto, SlideText, buildScene, loadImage } from "../../../admin/src/slide/render";
 import { themeOf } from "../../../admin/src/slide/themes";
 import { ownPhotos, withPhotos } from "../card/photos";
 import { code, fetchCard, samples } from "../card/row";
@@ -15,7 +15,9 @@ const isSample = /^t\d\d$/.test(code);
 export interface Show {
   template: string;
   text: SlideText;
-  photos: string[];
+  photos: SlidePhoto[];
+  /** the photos are the template's, not the couple's */
+  sample: boolean;
   song: string;
 }
 
@@ -23,9 +25,11 @@ export const showOf = async (template: string, own: Partial<WeddingData>): Promi
   const { data, sample } = await withPhotos(template, own);
   const all = slideOrder(data.photos, data.album).map((p) => p.src);
   const [y, m, d] = (data.weddingISO ?? "").slice(0, 10).split("-");
+  const stock = sample || isSample;
   return {
     template,
-    photos: ownPhotos(all, sample || isSample ? template : "").srcs,
+    sample: stock,
+    photos: ownPhotos(all, stock ? template : "").srcs.map((src) => ({ src })),
     song: musicUrl(data.music),
     text: {
       opening: "Lễ thành hôn",
@@ -47,10 +51,14 @@ export const load = async (): Promise<Show | null> => {
   return sample ? showOf(code, (await sample()).demoData) : null;
 };
 
-/** The show drawn for a screen of this size. A photo that does not load is left out. */
-export const prepare = async (show: Show, width: number, height: number) => {
+/** With the photos the couple added on this device: these take the place of a sample's. */
+export const withMine = (show: Show, mine: SlidePhoto[]): Show =>
+  mine.length ? { ...show, photos: [...(show.sample ? [] : show.photos), ...mine.map(({ src, ar }) => ({ src, ar }))] } : show;
+
+/** The show drawn for a screen of this size, without end or as a video. A photo that does not load is left out. */
+export const prepare = async (show: Show, width: number, height: number, loop: boolean) => {
   const theme = themeOf(show.template);
-  const [tried] = await Promise.all([Promise.allSettled(show.photos.map(loadImage)), fontsReady(theme)]);
+  const [tried] = await Promise.all([Promise.allSettled(show.photos.map((p) => (p.ar ? null : loadImage(p.src)))), fontsReady(theme)]);
   const photos = show.photos.filter((_, i) => tried[i].status === "fulfilled");
-  return buildScene(theme, show.text, photos, { width, height, perPhoto: 5, card: 5 });
+  return buildScene(theme, show.text, photos, { width, height, perPhoto: 5, card: 5, loop });
 };

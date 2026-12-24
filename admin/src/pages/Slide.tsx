@@ -5,7 +5,7 @@ import { Invitation, PhotoSlot } from "../data";
 import { canExport, exportMp4 } from "../slide/export";
 import { fontsReady } from "../slide/fonts";
 import { slideOrder } from "../slide/order";
-import { FPS, Scene, SlideText, buildScene, drawFrame } from "../slide/render";
+import { FPS, Scene, SlideText, buildScene, drawFrame, want } from "../slide/render";
 import { themeOf } from "../slide/themes";
 import { supabase } from "../supabase";
 
@@ -82,7 +82,7 @@ const SlidePage = ({ code }: { code: string }) => {
     let gone = false;
     setPreparing(true);
     fontsReady(theme)
-      .then(() => buildScene(theme, shown, chosen.map((p) => p.src), { width: fmt.w / 2, height: fmt.h / 2, perPhoto: per, card: 5 }))
+      .then(() => buildScene(theme, shown, chosen, { width: fmt.w / 2, height: fmt.h / 2, perPhoto: per, card: 5 }))
       .then((sc) => {
         if (gone) return;
         setScene(sc);
@@ -107,6 +107,7 @@ const SlidePage = ({ code }: { code: string }) => {
     const tick = (now: number) => {
       const c = clock.current;
       const t = playing ? (c.at + (now - c.start) / 1000) % scene.duration : c.at;
+      want(scene, t);
       drawFrame(ctx, scene, t);
       raf = requestAnimationFrame(tick);
     };
@@ -141,7 +142,7 @@ const SlidePage = ({ code }: { code: string }) => {
     abort.current = ac;
     try {
       await fontsReady(theme);
-      const sc = await buildScene(theme, text, chosen.map((p) => p.src), { width: fmt.w, height: fmt.h, perPhoto: per, card: 5 });
+      const sc = await buildScene(theme, text, chosen, { width: fmt.w, height: fmt.h, perPhoto: per, card: 5 });
       let song: ArrayBuffer | null = null;
       if (music === "card" && row.data.music) song = await fetch(row.data.music).then((r) => r.arrayBuffer());
       if (music === "file" && songFile) song = await songFile.arrayBuffer();
@@ -174,8 +175,8 @@ const SlidePage = ({ code }: { code: string }) => {
         <a href={`#/edit/${code}`}>‹ Về thiệp</a>
       </div>
       <p className="muted small">
-        Video chạy ảnh cưới theo tông của {tpl?.name ?? row.template_id}: mở đầu là tên và ngày cưới, rồi các trang một, hai hoặc ba ảnh, trang
-        ngày cưới, cuối là lời cảm ơn. Xem thử bên dưới rồi bấm “Xuất video MP4”.
+        Video chạy ảnh cưới theo tông của {tpl?.name ?? row.template_id}: mở đầu là tên và ngày cưới, rồi các trang một, hai hoặc ba ảnh, cuối
+        là lời cảm ơn. Ít ảnh thì ảnh chạy thêm vòng nữa cho đủ một phút rưỡi. Xem thử bên dưới rồi bấm “Xuất video MP4”.
       </p>
       {!canExport() && (
         <p className="warn">Trình duyệt này chưa xuất được video. Hãy mở trang này bằng Chrome hoặc Edge bản mới trên máy tính.</p>

@@ -4,6 +4,9 @@ import { canExport, exportMp4 } from "../../../admin/src/slide/export";
 import { visit } from "../track";
 import { Show, prepare } from "./show";
 
+/** 95 → "1 phút 35 giây" */
+const long = (s: number) => `${Math.floor(s / 60)} phút${Math.round(s % 60) ? ` ${Math.round(s % 60)} giây` : ""}`;
+
 const FORMATS = {
   wide: { label: "Ngang 16:9", use: "Màn hình tiệc cưới, máy tính", w: 1920, h: 1080 },
   tall: { label: "Dọc 9:16", use: "Điện thoại, story", w: 1080, h: 1920 },
@@ -17,12 +20,24 @@ const Download = ({ show, onClose }: { show: Show; onClose: () => void }) => {
   const [progress, setProgress] = useState<number | null>(null);
   const [file, setFile] = useState<{ url: string; name: string; note: string } | null>(null);
   const [error, setError] = useState("");
+  const [seconds, setSeconds] = useState(0);
   const job = useRef<AbortController | null>(null);
 
   useEffect(() => {
     if (box.current && !box.current.open) box.current.showModal();
     return () => job.current?.abort();
   }, []);
+  useEffect(() => {
+    let gone = false;
+    prepare(show, FORMATS[format].w, FORMATS[format].h, false).then(
+      (sc) => !gone && setSeconds(sc.duration),
+      () => undefined,
+    );
+    return () => {
+      gone = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [format]);
   useEffect(() => () => void (file && URL.revokeObjectURL(file.url)), [file]);
 
   const run = async () => {
@@ -34,7 +49,7 @@ const Download = ({ show, onClose }: { show: Show; onClose: () => void }) => {
     try {
       const { w, h } = FORMATS[format];
       const [scene, song] = await Promise.all([
-        prepare(show, w, h),
+        prepare(show, w, h, false),
         show.song ? fetch(show.song).then((r) => (r.ok ? r.arrayBuffer() : null), () => null) : null,
       ]);
       const { blob, audio } = await exportMp4(scene, song, setProgress, ac.signal);
@@ -79,6 +94,11 @@ const Download = ({ show, onClose }: { show: Show; onClose: () => void }) => {
               </label>
             ))}
           </fieldset>
+          {seconds > 0 && progress === null && !file && (
+            <p>
+              Video có {show.photos.length} ảnh, dài {long(seconds)}, mở đầu bằng tên hai bạn và kết thúc bằng lời cảm ơn.
+            </p>
+          )}
           {progress !== null && (
             <p>
               <progress value={progress} max={1} aria-label="Tiến độ tạo video" />

@@ -49,7 +49,8 @@ body {
   background: #cf2a34;
   color: #fffaf2;
 }
-.show button:disabled {
+.show button:disabled,
+.show label.off {
   opacity: 0.55;
 }
 .show :focus-visible {
@@ -72,6 +73,12 @@ body {
 }
 .s-start {
   gap: 12px;
+}
+.s-start {
+  flex-wrap: wrap;
+  justify-content: center;
+  width: max-content;
+  max-width: calc(100vw - 24px);
 }
 .s-start button {
   box-shadow: 0 6px 22px rgba(90, 25, 15, 0.28);
@@ -169,6 +176,60 @@ body {
   gap: 10px;
   margin-top: 20px;
 }
+.s-photos {
+  width: min(560px, calc(100vw - 32px));
+}
+.s-photos h2 {
+  margin: 0;
+}
+.s-photos ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
+  gap: 10px;
+  max-height: 38vh;
+  margin: 16px 0 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+.s-photos li img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: 10px;
+  object-fit: cover;
+}
+.show .s-photos li button {
+  width: 100%;
+  min-height: 44px;
+  padding: 0;
+  background: none;
+}
+.show .s-photos label {
+  display: inline-flex;
+  position: relative;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 0 20px;
+  border: 0;
+  border-radius: 999px;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+}
+.s-photos label input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+.show .s-photos label:focus-within {
+  outline: 3px solid #cf2a34;
+  outline-offset: 2px;
+}
 .s-notice {
   position: fixed;
   inset: 0;
@@ -183,6 +244,21 @@ body {
 }
 .s-notice p {
   margin: 0;
+}
+/* upright: the names are at the bottom, so the first buttons go over the foot of the photo */
+@media (max-aspect-ratio: 1/1) {
+  .s-start {
+    bottom: 39%;
+  }
+}
+/* no room to drag */
+@media (max-width: 350px) {
+  .s-bar {
+    justify-content: space-around;
+  }
+  .s-bar input {
+    display: none;
+  }
 }
 @media (prefers-reduced-motion: reduce) {
   .s-bar {

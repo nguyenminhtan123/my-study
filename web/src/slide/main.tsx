@@ -3,15 +3,17 @@ import "./slide.css";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 
-import { Scene, drawFrame } from "../../../admin/src/slide/render";
+import { Scene, drawFrame, lap, want } from "../../../admin/src/slide/render";
 import { themeOf } from "../../../admin/src/slide/themes";
 import { code } from "../card/row";
 import Download from "./Download";
-import { Expand, Pause, Play, Save, Sound, SoundOff } from "./icons";
-import { Show, load, prepare, showOf } from "./show";
+import { Expand, Images, Pause, Play, Save, Sound, SoundOff } from "./icons";
+import Photos from "./Photos";
+import { Mine, loadMine } from "./mine";
+import { Show, load, prepare, showOf, withMine } from "./show";
 
 // The wedding slideshow of a card: same names, date, photos, song and look. Plays full screen in the browser, to
-// show at the party, or is saved as a video. The drawing is the admin web's (admin/src/slide).
+// show at the party (the names once, then the photos round and round), or is saved as a video. The drawing is the admin web's (admin/src/slide).
 
 const live = new URLSearchParams(location.search).get("live") === "1";
 
@@ -62,7 +64,9 @@ const useAwake = (on: boolean) => {
 
 const TITLE_AT = 2.5; // seconds in, the opening card is fully drawn
 
-const Player = ({ show }: { show: Show }) => {
+const Player = ({ show: card }: { show: Show }) => {
+  const [mine, setMine] = useState<Mine[]>([]);
+  const show = withMine(card, mine);
   const canvas = useRef<HTMLCanvasElement>(null);
   const audio = useRef<HTMLAudioElement>(null);
   const { w, h } = useScreen();
@@ -71,16 +75,19 @@ const Player = ({ show }: { show: Show }) => {
   const [started, setStarted] = useState(live);
   const [playing, setPlaying] = useState(live);
   const [muted, setMuted] = useState(false);
-  const [saving, setSaving] = useState(false);
+  const [box, setBox] = useState<"save" | "photos" | null>(null);
   const [awake, setAwake] = useState(true);
   const time = useRef(live ? 0 : TITLE_AT);
   const bar = useRef<HTMLInputElement>(null);
   const woke = useRef(false);
 
+  useEffect(() => {
+    if (!live) loadMine(code).then(setMine);
+  }, []);
   const key = JSON.stringify([show, w, h]);
   useEffect(() => {
     let gone = false;
-    prepare(show, w, h).then(
+    prepare(show, w, h, true).then(
       (sc) => !gone && setScene(sc),
       () => !gone && setFailed(true),
     );
@@ -96,15 +103,15 @@ const Player = ({ show }: { show: Show }) => {
     cv.width = scene.opt.width;
     cv.height = scene.opt.height;
     const ctx = cv.getContext("2d")!;
-    time.current %= scene.duration;
     let raf = 0;
     let last = 0;
     const tick = (now: number) => {
       // a tab left in the background picks up where it was
-      if (playing && last) time.current = (time.current + Math.min(0.25, (now - last) / 1000)) % scene.duration;
+      // and waits for a photo that is not ready yet
+      if (!want(scene, time.current) && playing && last) time.current += Math.min(0.25, (now - last) / 1000);
       last = now;
       drawFrame(ctx, scene, time.current);
-      if (bar.current) bar.current.value = String(time.current / scene.duration);
+      if (bar.current) bar.current.value = String(lap(scene, time.current) / scene.duration);
       raf = requestAnimationFrame(tick);
     };
     raf = requestAnimationFrame(tick);
@@ -129,9 +136,9 @@ const Player = ({ show }: { show: Show }) => {
     (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen()).catch(
       () => undefined,
     );
-  const save = () => {
+  const open = (which: "save" | "photos") => {
     play(false);
-    setSaving(true);
+    setBox(which);
   };
 
   // the controls step aside while nobody touches anything
@@ -153,19 +160,19 @@ const Player = ({ show }: { show: Show }) => {
   }, []);
 
   useEffect(() => {
-    if (!started || live || saving) return undefined;
+    if (!started || live || box) return undefined;
     const on = (e: KeyboardEvent) => {
       if ((e.target as HTMLElement).closest("button, input")) return;
       if (e.key === " ") play(!playing);
       else if (e.key === "f") fullscreen();
-      else if (e.key === "ArrowRight" && scene) time.current = (time.current + 5) % scene.duration;
+      else if (e.key === "ArrowRight" ) time.current += 5;
       else if (e.key === "ArrowLeft") time.current = Math.max(0, time.current - 5);
       else return;
       e.preventDefault();
     };
     addEventListener("keydown", on);
     return () => removeEventListener("keydown", on);
-  }, [started, saving, playing, scene, play]);
+  }, [started, box, playing, play]);
 
   if (failed) return <Notice title="Chưa mở được slide" text="Vui lòng tải lại trang." />;
   const idle = playing && !awake;
@@ -185,7 +192,10 @@ const Player = ({ show }: { show: Show }) => {
           <button type="button" className="s-main" onClick={start}>
             <Play /> Phát slide
           </button>
-          <button type="button" onClick={save}>
+          <button type="button" onClick={() => open("photos")}>
+            <Images /> Thêm ảnh
+          </button>
+          <button type="button" onClick={() => open("save")}>
             <Save /> Tải video
           </button>
         </div>
@@ -208,7 +218,10 @@ const Player = ({ show }: { show: Show }) => {
           <button type="button" onClick={() => setMuted(!muted)} aria-label={muted ? "Bật nhạc" : "Tắt nhạc"}>
             {muted ? <SoundOff /> : <Sound />}
           </button>
-          <button type="button" onClick={save} aria-label="Tải video">
+          <button type="button" onClick={() => open("photos")} aria-label="Thêm ảnh">
+            <Images />
+          </button>
+          <button type="button" onClick={() => open("save")} aria-label="Tải video">
             <Save />
           </button>
           {document.fullscreenEnabled && (
@@ -218,7 +231,10 @@ const Player = ({ show }: { show: Show }) => {
           )}
         </div>
       )}
-      {saving && <Download show={show} onClose={() => setSaving(false)} />}
+      {box === "save" && <Download show={show} onClose={() => setBox(null)} />}
+      {box === "photos" && (
+        <Photos code={code} card={card.sample ? 0 : card.photos.length} mine={mine} onChange={setMine} onClose={() => setBox(null)} />
+      )}
     </div>
   );
 };

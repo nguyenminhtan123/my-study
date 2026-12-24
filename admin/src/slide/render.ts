@@ -6,11 +6,15 @@
 // photo is uncovered from one side while it settles back into place, each page slides over the one before.
 //
 //   open   names and date on the colour, beside (above, on an upright screen) the first photo
-//   duo    a large and a small photo on paper, the small one over the edge of the colour block
+//   duo    a large and a small photo on paper, the small one over the edge of the colour block; or one photo
 //   trio   three photos edge to edge
-//   solo   one landscape photo all over a landscape screen
-//   date   the day as a large number, with a photo
+//   solo   one photo of the screen's own shape all over it
 //   close  "Cảm ơn", mirrored from the opening
+//
+// It plays behind a party: guests look up now and then for hours, and the couple may bring two hundred photos or
+// four. So on a screen (`loop`) the opening is shown once and then photos go round without end, in new company each
+// round; a video holds every photo, goes round again if there are few, and ends with the thanks. Only the photos of
+// the pages at hand are kept in memory (`want`).
 import { Frame, SlideTheme } from "./themes";
 
 export interface SlideText {
@@ -33,22 +37,32 @@ export interface SlideOptions {
   perPhoto: number;
   /** seconds of the opening page */
   card: number;
+  /** plays on a screen without end, instead of being saved as a video */
+  loop?: boolean;
+}
+
+export interface SlidePhoto {
+  src: string;
+  /** width / height, when already known: the photo is then loaded only when its page comes */
+  ar?: number;
 }
 
 export const FPS = 30;
 const TURN = 1.2; // seconds one page takes to slide over the other
+const LEAST = { loop: 600, video: 90 }; // seconds to fill, showing photos again if needed
 
 interface Photo {
-  img: HTMLCanvasElement;
+  src: string;
+  /** ready to draw; only near its page */
+  img: HTMLCanvasElement | null;
+  busy: boolean;
   /** width / height */
   ar: number;
   /** where the people are, 0..1: kept in sight when the photo is cropped */
   fx: number;
   fy: number;
-  /** how bright its middle is, 0..1 */
-  light: number;
 }
-type Kind = "open" | "duo" | "trio" | "solo" | "date" | "close";
+type Kind = "open" | "duo" | "trio" | "solo" | "close";
 interface Slide {
   kind: Kind;
   pics: Photo[];
@@ -64,7 +78,11 @@ export interface Scene {
   text: SlideText;
   opt: SlideOptions;
   slides: Slide[];
+  /** seconds; of the first round when it goes round without end */
   duration: number;
+  /** the photos needed now and next, and the work of getting them ready one after another */
+  near: Set<Photo>;
+  queue: Promise<void>;
   art: Partial<Record<(typeof ART)[number], HTMLImageElement>>;
   /** the paper and the colour, drawn once at this size */
   paper: HTMLCanvasElement;
@@ -131,8 +149,11 @@ const study = (im: HTMLImageElement) => {
 
 const DARK = 0.42;
 /** The photo at the size it is needed, with a touch of warm light over it so that all of them belong together. */
-const developed = (im: HTMLImageElement, opt: SlideOptions): Photo => {
-  const k = Math.min(1, (Math.max(opt.width, opt.height) * 1.1) / Math.min(im.naturalWidth, im.naturalHeight));
+const develop = async (p: Photo, opt: SlideOptions) => {
+  const im = await loadImage(p.src);
+  // large enough for the largest place it can get
+  const [w, h] = opt.width > opt.height ? [opt.width * (wide(p) ? 1 : 0.56), opt.height] : [opt.width, opt.height * (wide(p) ? 0.64 : 1)];
+  const k = Math.min(1, Math.max(w / im.naturalWidth, h / im.naturalHeight) * 1.12);
   const img = canvas(im.naturalWidth * k, im.naturalHeight * k);
   const ctx = img.getContext("2d")!;
   ctx.imageSmoothingQuality = "high";
@@ -140,60 +161,90 @@ const developed = (im: HTMLImageElement, opt: SlideOptions): Photo => {
   ctx.globalCompositeOperation = "soft-light";
   ctx.fillStyle = "rgba(255,176,96,.22)";
   ctx.fillRect(0, 0, img.width, img.height);
-  const seen = study(im);
-  if (seen.light < DARK) {
+  const { light, fx, fy } = study(im);
+  if (light < DARK) {
     // a dark photo looks like a hole in the page: let some light in
     const own = canvas(img.width, img.height);
     own.getContext("2d")!.drawImage(img, 0, 0);
     ctx.globalCompositeOperation = "screen";
-    ctx.globalAlpha = clamp((DARK - seen.light) * 5, 0, 0.9);
+    ctx.globalAlpha = clamp((DARK - light) * 5, 0, 0.9);
     ctx.drawImage(own, 0, 0);
-    ctx.globalAlpha = 1;
   }
-  return { img, ar: im.naturalWidth / im.naturalHeight, ...seen };
+  Object.assign(p, { img, fx, fy });
 };
 
 const wide = (p: Photo) => p.ar > 1.15;
 
-/** Deals the photos out over the pages. With few photos the date and the last page show an earlier one again. */
-const plan = (photos: Photo[], opt: SlideOptions, dated: boolean) => {
-  const landscape = opt.width > opt.height;
-  const rest = photos.slice(1);
-  const spare = rest.length > 2 ? rest.pop() : photos[0];
-  const bright = rest.slice(-3).sort((a, b) => b.light - a.light)[0];
-  const onDate = dated && rest.length > 2 ? rest.splice(rest.indexOf(bright), 1)[0] : photos[photos.length > 1 ? 1 : 0];
+/** One round after another of the photos: first in the couple's order, then each time next to different ones. */
+const rounds = (story: Photo[], all: Photo[]) => {
+  const n = all.length;
+  const gcd = (a: number, b: number): number => (b ? gcd(b, a % b) : a);
+  let step = Math.max(1, Math.round(n * 0.38));
+  while (gcd(step, n) > 1) step++;
+  let r = 0;
+  const pile: Photo[] = [];
+  /** the next photo that will do, left out of the pile; if possible none of `recent` */
+  return (page: Photo[], recent: Photo[], will: (p: Photo) => boolean = () => true) => {
+    while (pile.length < Math.max(8, n)) {
+      pile.push(...(r === 0 ? story : all.map((_, i) => all[(r + i * step) % n])));
+      r++;
+    }
+    const ok = (p: Photo) => will(p) && !page.includes(p);
+    let i = pile.findIndex((p) => ok(p) && !recent.includes(p));
+    if (i < 0) i = pile.findIndex(ok);
+    return i < 0 ? undefined : pile.splice(i, 1)[0];
+  };
+};
+
+/** how many photos the next pages take, over and over */
+const RHYTHM = { wide: { wide: [1, 1, 2], tall: [2, 3, 1] }, tall: { wide: [2, 3], tall: [3, 1, 2] } };
+
+/** Deals the photos out over the pages. */
+const plan = (photos: Photo[], opt: SlideOptions) => {
+  const screen = opt.width > opt.height ? "wide" : "tall";
   const slides: Slide[] = [];
   const count: Partial<Record<Kind, number>> = {};
-  const add = (kind: Kind, pics: (Photo | undefined)[], dur: number) => {
+  let t = 0;
+  const add = (kind: Kind, pics: Photo[], dur: number) => {
     const n = (count[kind] = (count[kind] ?? -1) + 1);
-    slides.push({ kind, pics: pics.filter((p): p is Photo => !!p), dur: dur + TURN, start: 0, n });
+    slides.push({ kind, pics, dur: dur + TURN, start: t, n });
+    t += dur;
   };
 
-  add("open", [photos[0]], opt.card);
-  let three = false;
-  while (rest.length) {
-    // on a landscape screen a landscape photo has the screen to itself
-    let run = 0;
-    while (run < rest.length && !(landscape && wide(rest[run]))) run++;
-    let take: number = run === 0 ? 1 : Math.min(run, three ? 3 : 2);
-    if (run - take === 1) take = take === 2 ? 3 : 2; // never leave one behind
-    const pics = rest.splice(0, take);
-    // an upright photo left on its own shares the page with the first one
-    if (take === 1 && !(landscape && wide(pics[0]))) pics.push(photos[0]);
-    const kind: Kind = pics.length === 1 ? "solo" : pics.length === 2 ? "duo" : "trio";
-    add(kind, pics, opt.perPhoto + (take - 1) * 0.8);
-    if (take > 1) three = take === 2;
-    if (dated && !count.date && slides.length === 2) (add("date", [onDate], opt.perPhoto), (count.date = 1));
+  add("open", photos.slice(0, 1), opt.card);
+  if (photos.length) {
+    // a video keeps the last photo for its last page
+    const kept = !opt.loop && photos.length > 3 ? 1 : 0;
+    const story = photos.length > 1 ? photos.slice(1, photos.length - kept) : photos;
+    const next = rounds(story, photos);
+    const unseen = new Set(story);
+    const turn = { wide: 0, tall: 0 };
+    const least = opt.loop ? LEAST.loop : LEAST.video;
+    // the round ends on photos other than those it begins with again
+    const joins = () => photos.length < 8 || !slides[slides.length - 1].pics.some((p) => slides[1].pics.includes(p));
+    for (let extra = 0; unseen.size || t < least || (opt.loop && !joins() && extra++ < 6); ) {
+      const recent = slides.slice(photos.length < 10 ? -1 : -2).flatMap((s) => s.pics);
+      const first = next([], recent)!;
+      const pics = [first];
+      const form = wide(first) ? "wide" : "tall";
+      const beat = RHYTHM[screen][form];
+      const size = beat[turn[form]++ % beat.length];
+      while (pics.length < size) {
+        // photos of one shape go together; the small places of an upright trio are upright
+        const wanted = screen === "tall" && size === 3 ? false : wide(first);
+        const p = next(pics, recent, (q) => wide(q) === wanted);
+        if (!p) break;
+        pics.push(p);
+      }
+      // the only photo of its shape
+      const other = pics.length < Math.min(2, size) && next(pics, recent);
+      if (other) pics.push(other);
+      pics.forEach((p) => unseen.delete(p));
+      add(pics.length === 3 ? "trio" : pics.length === 1 && form === screen ? "solo" : "duo", pics, opt.perPhoto + (pics.length - 1) * 0.8);
+    }
   }
-  if (dated && !slides.some((s) => s.kind === "date")) add("date", [onDate], opt.perPhoto);
-  add("close", [spare], opt.card + 0.8);
-
-  let t = 0;
-  for (const s of slides) {
-    s.start = t;
-    t += s.dur - TURN;
-  }
-  return { slides, duration: t + TURN };
+  if (!opt.loop) add("close", photos.slice(photos.length > 3 ? -1 : 0).slice(0, 1), opt.card + 0.8);
+  return { slides, duration: opt.loop ? t : t + TURN };
 };
 
 /** a plain colour made to look like paper: the template's grain, light falling from the upper left */
@@ -225,15 +276,7 @@ const paint = (colour: string, sc: { opt: SlideOptions; art: Scene["art"] }, gra
 /** one design pixel: the pages are laid out for 1920 × 1080, or 1080 × 1920 upright */
 const unit = ({ width: w, height: h }: SlideOptions) => (w > h ? Math.min(w / 1920, h / 1080) : Math.min(w / 1080, h / 1920));
 
-const dayOf = (date: string) => {
-  const m = date.match(/(\d{1,2})\D+(\d{1,2})\D+(\d{4})/);
-  if (!m) return null;
-  const [d, mo, y] = m.slice(1).map(Number);
-  const week = ["Chủ Nhật", "Thứ Hai", "Thứ Ba", "Thứ Tư", "Thứ Năm", "Thứ Sáu", "Thứ Bảy"];
-  return { day: String(d).padStart(2, "0"), month: `Tháng ${mo}`, year: String(y), week: week[new Date(Date.UTC(y, mo - 1, d)).getUTCDay()] };
-};
-
-export const buildScene = async (theme: SlideTheme, text: SlideText, photoUrls: string[], opt: SlideOptions): Promise<Scene> => {
+export const buildScene = async (theme: SlideTheme, text: SlideText, list: SlidePhoto[], opt: SlideOptions): Promise<Scene> => {
   const art: Scene["art"] = {};
   await Promise.all(
     ART.map(async (k) => {
@@ -241,12 +284,19 @@ export const buildScene = async (theme: SlideTheme, text: SlideText, photoUrls: 
       if (src) art[k] = await loadImage(src).catch(() => undefined);
     }),
   );
-  const photos = (await Promise.all(photoUrls.map(loadImage))).map((im) => developed(im, opt));
+  const photos = await Promise.all(
+    list.map(async ({ src, ar }): Promise<Photo> => {
+      const im = ar ? null : await loadImage(src);
+      return { src, ar: im ? im.naturalWidth / im.naturalHeight : ar!, img: null, busy: false, fx: 0.5, fy: 0.42 };
+    }),
+  );
   return {
     theme,
     text,
     opt,
-    ...plan(photos, opt, !!dayOf(text.date)),
+    ...plan(photos, opt),
+    near: new Set(),
+    queue: Promise.resolve(),
     art,
     paper: paint(theme.bg, { opt, art }, "source-over", "rgba(255,255,255,.35)", "rgba(246,150,84,.30)"),
     colour: paint(theme.panel, { opt, art }, "multiply", "rgba(255,150,60,.30)", "rgba(110,0,0,.22)"),
@@ -283,7 +333,7 @@ interface Page {
 
 /** The photo filling the box: uncovered towards `to` after `wait` seconds, then drifting slowly all the while. */
 const photo = (pg: Page, p: Photo | undefined, box: Box, to: Side, wait = 0, drift = 1) => {
-  if (!p) return;
+  if (!p?.img) return;
   const { ctx, t, dur } = pg;
   const k = settle((t - wait) / 1.5);
   if (k <= 0) return;
@@ -305,7 +355,7 @@ const photo = (pg: Page, p: Photo | undefined, box: Box, to: Side, wait = 0, dri
 
 /** A photo laid on the page, in the template's kind of frame: plain, under an arch, or printed with a white edge. */
 const laid = (pg: Page, p: Photo | undefined, [x, y, w, h]: Box, to: Side, wait: number, drift: number, edged = false) => {
-  if (!p) return;
+  if (!p?.img) return;
   const { ctx, sc, u, t, dur } = pg;
   const k = settle((t - wait) / 1.5);
   if (k <= 0) return;
@@ -478,22 +528,43 @@ const duoPage = (pg: Page, s: Slide) => {
   const k = settle((pg.t - 0.05) / 1.3);
   const cut = uncovered(block, "up", k);
   if (cut[3] > 1) ctx.drawImage(sc.colour, ...cut, ...cut);
+  const { frame } = sc.theme;
+  const { theme, text } = sc;
   if (W > H) {
-    const ah = H * 0.84;
-    const { frame } = sc.theme;
-    const aw = Math.min(ah * shape(a, 0.62, 1.05, frame), W * 0.46);
-    const bh = H * 0.6;
-    const bw = Math.min(bh * shape(b, 0.62, 1.2, frame), W * 0.36);
-    const ax = Math.max(W * 0.07, W * 0.54 - aw);
+    const fa = shape(a, 0.62, 1.5, frame);
+    const fb = shape(b, 0.62, 1.5, frame);
+    // a photo by itself runs off the top and the bottom, unless it has a frame
+    const bleed = !b && frame === "plain" && !!a && !wide(a);
+    const aw = Math.min(H * (bleed ? 1 : 0.84) * fa, W * 0.5);
+    const ah = bleed ? H : aw / fa;
+    const bw = Math.min(H * 0.6 * fb, W * 0.36);
+    const bh = bw / fb;
+    // it reaches over the colour, with the names beside it
+    const ax = Math.max(W * 0.07, W * (b ? 0.54 : 0.68) - aw);
     const lap = frame === "arch" ? -56 * u : 70 * u;
     corner(pg, mirror ? "right" : "left");
-    laid(pg, a, flip(pg, [ax, H * 0.08, aw, ah], mirror), mirror ? "left" : "right", 0.3, 1);
+    if (ax > W * 0.13) {
+      const cx = mirror ? W - ax / 2 : ax / 2;
+      const { side, top } = sc.art;
+      art(pg, side, cx, -70 * u, Math.min(330 * u, ax * 0.95), 0.3, Math.sin(pg.t * 1.3) * 0.025);
+      if (top) art(pg, top, cx, H * 0.1, Math.min(300 * u, ax * 0.6, (150 * u * top.naturalWidth) / top.naturalHeight), 0.5);
+    }
+    if (bleed) photo(pg, a, flip(pg, [ax, 0, aw, H], mirror), mirror ? "left" : "right", 0.3);
+    else laid(pg, a, flip(pg, [ax, b ? H * 0.08 : (H - ah) / 2, aw, ah], mirror), mirror ? "left" : "right", 0.3, 1);
     laid(pg, b, flip(pg, [Math.min(ax + aw - lap, W * 0.95 - bw), H * 0.95 - bh, bw, bh], mirror), "up", 0.65, -1, true);
-    const { theme, text } = sc;
-    const tx = mirror ? W * 0.05 : W * 0.95;
-    const o = { ...small(pg, 26, theme.panelInk, W * 0.27), align: (mirror ? "left" : "right") as CanvasTextAlign };
-    say(pg, text.groom, tx, H * 0.08 + 30 * u, 1, { ...o, size: 62 * u, font: theme.title, weight: theme.titleWeight, spacing: 0 });
-    say(pg, `& ${text.bride}`, tx, H * 0.08 + 102 * u, 1.1, { ...o, size: 62 * u, font: theme.title, weight: theme.titleWeight, spacing: 0 });
+    const o: Words = { size: (b ? 62 : 84) * u, font: theme.title, weight: theme.titleWeight, colour: theme.panelInk, max: W * 0.27, align: b ? (mirror ? "left" : "right") : "center" };
+    o.size = Math.min(fit(ctx, text.groom, o), fit(ctx, `& ${text.bride}`, o));
+    const tx = b ? W * 0.95 : (Math.max(W * 0.68, ax + aw) + W) / 2;
+    const ty = b ? H * 0.08 + 30 * u : H * 0.5 - o.size * 0.3;
+    say(pg, text.groom, mirror ? W - tx : tx, ty, 1, o);
+    say(pg, `& ${text.bride}`, mirror ? W - tx : tx, ty + o.size * 1.18, 1.1, o);
+    return;
+  }
+  if (!b) {
+    const w = W * 0.86;
+    const h = w / shape(a, 0.72, 1.5);
+    corner(pg, mirror ? "right" : "left");
+    laid(pg, a, [W * 0.07, (H - h) / 2, w, h], mirror ? "left" : "right", 0.3, 1);
     return;
   }
   const aw = W * 0.74;
@@ -503,6 +574,12 @@ const duoPage = (pg: Page, s: Slide) => {
   corner(pg, mirror ? "right" : "left");
   laid(pg, a, flip(pg, [W * 0.07, H * 0.08, aw, ah], mirror), mirror ? "left" : "right", 0.3, 1);
   laid(pg, b, flip(pg, [W * 0.93 - bw, H * 0.93 - bh, bw, bh], mirror), "up", 0.65, -1, true);
+  const o: Words = { size: 58 * u, font: theme.title, weight: theme.titleWeight, colour: theme.ink, max: W * 0.27, align: mirror ? "right" : "left" };
+  o.size = Math.min(fit(ctx, text.groom, o), fit(ctx, `& ${text.bride}`, o));
+  const tx = mirror ? W * 0.93 : W * 0.07;
+  const ty = H * 0.93 - (sc.art.corner ? bh - 40 * u : o.size * 1.3);
+  say(pg, text.groom, tx, ty, 1, o);
+  say(pg, `& ${text.bride}`, tx, ty + o.size * 1.18, 1.1, o);
 };
 
 /** the template's flowers in a lower corner of the paper */
@@ -552,63 +629,21 @@ const trioPage = (pg: Page, s: Slide) => {
 };
 
 const soloPage = (pg: Page, s: Slide) => {
-  const { ctx, sc, W, H } = pg;
+  const { ctx, sc, W, H, u } = pg;
+  const { theme, text } = sc;
   ctx.drawImage(sc.colour, 0, 0);
   photo(pg, s.pics[0], [0, 0, W, H], s.n % 2 ? "left" : "right", 0, s.n % 2 ? -1 : 1);
+  // now and then the names, for guests who came in late
+  if (s.n % 3 !== 1) return;
+  const g = ctx.createLinearGradient(0, H, 0, H - 420 * u);
+  g.addColorStop(0, `rgba(84,22,8,${0.62 * settle((pg.t - 0.6) / 1.4)})`);
+  g.addColorStop(1, "rgba(84,22,8,0)");
+  ctx.fillStyle = g;
+  ctx.fillRect(0, H - 420 * u, W, 420 * u);
+  say(pg, `${text.groom} & ${text.bride}`, W * 0.05, H - 84 * u, 0.9, { size: 76 * u, font: theme.title, weight: theme.titleWeight, colour: theme.panelInk, max: W * 0.8 });
 };
 
-const datePage = (pg: Page, s: Slide) => {
-  const { ctx, sc, W, H, u, t } = pg;
-  const { theme, text } = sc;
-  const d = dayOf(text.date)!;
-  const [p] = s.pics;
-  ctx.drawImage(sc.paper, 0, 0);
-  const sway = Math.sin(t * 1.3) * 0.025;
-  const number: Words = { size: 0, font: theme.title, weight: theme.titleWeight, colour: theme.panel };
-  const line = (size: number): Words => ({ size: size * u, font: theme.title, weight: theme.titleWeight, colour: theme.ink });
-  if (W > H) {
-    const h = H * 0.8;
-    const w = Math.min(h * shape(p, 0.66, 1.1, theme.frame), W * 0.37);
-    corner(pg, "left");
-    if (sc.art.side) art(pg, sc.art.side, W * 0.2, -90 * u, 330 * u, 0.3, sway);
-    laid(pg, p, [W * 0.93 - w, H * 0.1, w, h], "left", 0.3, 1);
-    const x = W * 0.09;
-    if (sc.art.top) art(pg, sc.art.top, x + 190 * u, H * 0.1, Math.min(300 * u, (150 * u * sc.art.top.naturalWidth) / sc.art.top.naturalHeight), 0.4);
-    const o = { ...number, size: 600 * u, max: W * 0.25 };
-    o.size = fit(ctx, d.day, o);
-    say(pg, d.day, x, H * 0.5 + o.size * 0.32, 0.35, o);
-    setFont(ctx, o, o.size);
-    const nx = x + ctx.measureText(d.day).width + 50 * u;
-    const max = W * 0.93 - w - nx - 80 * u;
-    const big = { ...line(104), max };
-    big.size = fit(ctx, d.month, big);
-    say(pg, d.month, nx, H * 0.45, 0.6, big);
-    say(pg, d.year, nx, H * 0.45 + 112 * u, 0.72, big);
-    rule(pg, nx, H * 0.45 + 152 * u, Math.min(150 * u, max), 0.95, theme.accent);
-    say(pg, d.week, nx, H * 0.45 + 226 * u, 0.95, { ...small(pg, 44, theme.muted, max), spacing: 0 });
-    return;
-  }
-  const w = W * 0.72;
-  const h = Math.min(w / shape(p, 0.72, 1.2), H * 0.5);
-  if (sc.art.side) art(pg, sc.art.side, W * 0.84, -90 * u, 320 * u, 0.3, sway);
-  corner(pg, "right");
-  laid(pg, p, [W * 0.07, H * 0.93 - h, w, h], "up", 0.4, 1);
-  const o = { ...number, size: Math.min(620 * u, H * 0.34), max: W * 0.46 };
-  o.size = fit(ctx, d.day, o);
-  // midway between the top and the photo
-  const y = (H * 0.94 - h) / 2 + o.size * 0.3;
-  say(pg, d.day, W * 0.06, y, 0.35, o);
-  setFont(ctx, o, o.size);
-  const nx = W * 0.06 + ctx.measureText(d.day).width + 36 * u;
-  const max = W * 0.95 - nx;
-  const big = { ...line(94), max };
-  big.size = fit(ctx, d.month, big);
-  say(pg, d.month, nx, y - 190 * u, 0.6, big);
-  say(pg, d.year, nx, y - 88 * u, 0.72, big);
-  say(pg, d.week, nx, y - 4 * u, 0.95, { ...small(pg, 42, theme.muted, max), spacing: 0 });
-};
-
-const PAGES = { open: openPage, duo: duoPage, trio: trioPage, solo: soloPage, date: datePage, close: closePage };
+const PAGES = { open: openPage, duo: duoPage, trio: trioPage, solo: soloPage, close: closePage };
 
 /** warm light passing over the lens, brighter as a page turns */
 const sunlight = (ctx: Ctx, sc: Scene, time: number, turning: number) => {
@@ -629,27 +664,68 @@ const sunlight = (ctx: Ctx, sc: Scene, time: number, turning: number) => {
   ctx.restore();
 };
 
+/** Where the show is at `time` seconds: the page, the one before it, and how long the page has been there. */
+const locate = (sc: Scene, time: number) => {
+  const { slides, duration, opt } = sc;
+  const again = !!opt.loop && slides.length > 1 && time >= duration;
+  const from = again ? slides[1].start : 0;
+  const t = again ? from + ((time - from) % (duration - from)) : time;
+  let i = slides.length - 1;
+  while (i > 0 && t < slides[i].start) i--;
+  const since = t - slides[i].start;
+  const prev = again && i === 1 ? slides[slides.length - 1] : slides[i - 1];
+  return { t, i, since, prev: prev && since < TURN ? prev : undefined };
+};
+
+/** `time` within the first round */
+export const lap = (sc: Scene, time: number) => locate(sc, time).t;
+
+/**
+ * Gets the photos ready for `time` and the pages after it, and lets go of the others. Null when the frame can be
+ * drawn; otherwise wait for the promise and ask again.
+ */
+export const want = (sc: Scene, time: number): Promise<void> | null => {
+  const { slides, opt } = sc;
+  const { i, prev } = locate(sc, time);
+  const now = [...(prev?.pics ?? []), ...slides[i].pics];
+  const after = (n: number) => slides[i + n] ?? (opt.loop ? slides[i + n - slides.length + 1] : undefined);
+  const near = new Set([...now, ...(after(1)?.pics ?? []), ...(after(2)?.pics ?? [])]);
+  for (const p of sc.near) if (!near.has(p)) p.img = null;
+  sc.near = near;
+  for (const p of near) {
+    if (p.img || p.busy) continue;
+    p.busy = true;
+    sc.queue = sc.queue
+      .then(() => (sc.near.has(p) ? develop(p, opt) : undefined))
+      // a photo that cannot be read leaves its place empty rather than stopping the show
+      .catch(() => void (p.img = canvas(1, 1)))
+      .then(() => {
+        p.busy = false;
+        if (!sc.near.has(p)) p.img = null;
+      });
+  }
+  return now.every((p) => p.img) ? null : sc.queue;
+};
+
 /** draws the frame at `time` seconds */
 export const drawFrame = (ctx: Ctx, sc: Scene, time: number) => {
   const { slides, opt, layer } = sc;
   const { width: W, height: H } = opt;
-  const page = (c: Ctx, s: Slide) => {
+  const { i, since, prev } = locate(sc, time);
+  const page = (c: Ctx, s: Slide, t: number) => {
     c.textBaseline = "alphabetic";
-    PAGES[s.kind]({ ctx: c, sc, t: time - s.start, dur: s.dur, W, H, u: unit(opt) }, s);
+    PAGES[s.kind]({ ctx: c, sc, t, dur: s.dur, W, H, u: unit(opt) }, s);
   };
-  let i = slides.length - 1;
-  while (i > 0 && time < slides[i].start) i--;
-  const prev = slides[i - 1];
-  const k = prev ? glide((time - slides[i].start) / TURN) : 1;
+  const k = prev ? glide(since / TURN) : 1;
   ctx.globalAlpha = 1;
-  if (k >= 1) page(ctx, slides[i]);
+  if (!prev || k >= 1) page(ctx, slides[i], since);
   else {
     // the new page slides over the old one, which gives way at a third of the speed
     const sideways = i % 2 === 1;
     const lctx = layer.getContext("2d")!;
-    page(lctx, prev);
+    page(lctx, prev, prev.dur - TURN + since);
     ctx.drawImage(layer, sideways ? -W * k * 0.33 : 0, sideways ? 0 : -H * k * 0.33);
-    page(lctx, slides[i]);
+    page(lctx, slides[i], since);
     const at = (1 - k) * (sideways ? W : H);
     ctx.save();
     ctx.shadowColor = "rgba(90,25,10,.45)";
@@ -659,7 +735,7 @@ export const drawFrame = (ctx: Ctx, sc: Scene, time: number) => {
   }
   sunlight(ctx, sc, time, k < 1 ? Math.sin(Math.PI * k) : 0);
   // comes up from the template's colour, and goes back to it
-  const edge = Math.min(time / 0.5, (sc.duration - time) / 1);
+  const edge = Math.min(time / 0.5, opt.loop ? 1 : sc.duration - time);
   if (edge < 1) {
     ctx.globalAlpha = 1 - Math.max(0, edge);
     ctx.drawImage(sc.colour, 0, 0);
