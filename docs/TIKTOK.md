@@ -46,6 +46,10 @@ Python cần Pillow; đặt `PYTHON=` nếu dùng venv.
 - **Vị trí điện thoại:** hạ đỉnh xuống khoảng 28 px và thu nhỏ, đáy giữ nguyên (`--dy`), để thanh tìm kiếm của TikTok không che.
 - **Không có nhạc:** chủ repo tự gắn nhạc trend khi đăng.
 
+## Video hướng dẫn tự tạo thiệp trên web
+
+`my-wed/scripts/design/guide-web/make.sh <thư mục ra>`: quay trang web thật trong khung điện thoại (mẫu Nắng đồng hoa), có chữ từng bước, chấm bấm và phóng to chỗ cần nhìn. Kịch bản nằm trong `rec.mjs` (`scenes`). Không tạo thiệp thật, tên và link đều là ví dụ.
+
 ## Không được quay (TikTok gỡ vì "Thông tin cá nhân")
 
 Nguyên tắc Cộng đồng TikTok coi **thông tin thanh toán nhạy cảm** và **địa chỉ nhà** là rủi ro cao, luôn gỡ, kể cả khi chỉ là dữ liệu mẫu. Video Mẫu 2 đầu tiên đã bị gỡ vì lý do này. Vì vậy `make.sh` ẩn:
