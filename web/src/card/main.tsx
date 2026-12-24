@@ -12,13 +12,11 @@ import MusicPlayer from "@/components/music-player";
 import Preloader, { LoadingScreen } from "@/components/preloader";
 import { WeddingData } from "@/core/types";
 
-import { rpc } from "../api";
 import { mergeInvitationData } from "./invitations";
-import { readParam } from "./params";
+import { code, fetchCard, samples } from "./row";
 
 type Template = ComponentType<{ data: WeddingData }>;
 const components = import.meta.glob<{ default: Template }>("@/templates/t*/index.tsx");
-const samples = import.meta.glob<{ demoData: WeddingData }>("@/templates/t*/demo-data.ts");
 
 const loadTemplate = async (id: string) => {
   const find = <T,>(files: Record<string, () => Promise<T>>, name: string) =>
@@ -31,7 +29,6 @@ const loadTemplate = async (id: string) => {
 };
 
 const query = new URLSearchParams(location.search);
-const code = readParam("thiep").toLowerCase();
 const live = query.get("live") === "1";
 
 type Loaded = { Component: Template; sample: WeddingData; own: Partial<WeddingData> };
@@ -41,9 +38,7 @@ const load = async (): Promise<State> => {
   let id = query.get("xem") ?? "";
   let own: Partial<WeddingData> = {};
   if (code) {
-    type Row = { template_id: string; data: Partial<WeddingData> } | null;
-    // made on this site, or by the shop in the admin web
-    const row = (await rpc<Row>("free_get", { p_code: code })) ?? (await rpc<Row>("get_invitation", { p_code: code }));
+    const row = await fetchCard();
     if (!row) return "missing";
     id = row.template_id;
     own = row.data;

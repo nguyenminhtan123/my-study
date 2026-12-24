@@ -16,7 +16,8 @@ khách mời. Không cần đăng nhập.
 - Thiệp của khách và link quản lý được đánh dấu `noindex` (`vercel.json`, `api/card.js`), không hiện trên Google.
 - `public/google….html` là file xác minh Google Search Console, **đừng xóa**: mất file là mất quyền xem.
 - Có tên miền riêng thì gắn vào Vercel, sửa `SITE` trong `web/prerender.mjs` và `admin/src/catalog.ts` rồi deploy lại.
-- Mở trên máy tính thì thiệp nằm trong khung cỡ điện thoại.
+- Mở trên máy tính (`src/card/desk.tsx`): thiệp giữ cỡ điện thoại ở bên phải, ảnh cưới, tên, ngày và nút chỉ đường lấp phần còn
+  lại. Màu nền theo mẫu nằm ở `TONES`; mẫu mới không khai thì dùng nền hồng đào.
 
 ## Dữ liệu
 

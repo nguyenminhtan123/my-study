@@ -6,8 +6,9 @@
 const query = new URLSearchParams(location.search);
 
 if (location.pathname.startsWith("/t/") || query.has("thiep") || query.has("xem")) {
-  // the templates are drawn for a phone: on a wide screen the card opens inside a phone-sized frame
-  if (window.innerWidth > 640 && window.top === window) import("./card/frame");
+  // the templates are drawn for a phone: on a wide screen the card keeps that size, with the couple's photos,
+  // names and date filling the rest of the window
+  if (window.innerWidth > 640 && window.top === window) import("./card/desk");
   else import("./card/main");
 } else {
   import("./site/main");
