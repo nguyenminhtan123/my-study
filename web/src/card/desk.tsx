@@ -18,21 +18,18 @@ import { dateParts, lunarDate } from "@/templates/_kit/date";
 import { readParam } from "./params";
 import { code, fetchCard, samples } from "./row";
 
-// A card on a computer: the template itself stays phone-sized on the right, the couple fill the rest.
+// A card on a computer opens like a gatefold: the template, phone-sized, in the middle, and two wings of the
+// couple's photos filling the window on either side, the groom's name on one and the bride's on the other.
 
 const sampleId = new URLSearchParams(location.search).get("xem") ?? "";
 const guest = readParam("khach").slice(0, 60);
 
-/** The colours around the card, taken from the template itself (see desk.css). */
+/** The colour each wing's photo fades into under the words, taken from the template (see desk.css). */
 const TONES: Record<string, string> = {
-  t33: "meadow",
-  t27: "garden",
-  t19: "night", t22: "night",
-  t03: "red", t15: "red", t26: "red",
-  t01: "wine", t11: "wine",
-  t30: "gold",
-  t14: "rose", t16: "rose", t20: "rose", t29: "rose", t32: "rose",
-  t17: "peach",
+  t33: "green", t27: "green",
+  t03: "red", t15: "red", t26: "red", t28: "red", t36: "red",
+  t01: "wine", t11: "wine", t35: "wine",
+  t14: "rose", t16: "rose", t17: "rose", t20: "rose", t29: "rose", t32: "rose",
 };
 
 interface Shown {
@@ -81,17 +78,38 @@ const usePhotos = (data: Partial<WeddingData> | undefined) => {
   return photos;
 };
 
-const Photos = ({ srcs }: { srcs: string[] }) => {
+/** One wing's photos, fading from one to the next; the two wings take turns. */
+const Photos = ({ srcs, late }: { srcs: string[]; late?: boolean }) => {
   const [at, setAt] = useState(0);
   useEffect(() => {
     if (srcs.length < 2 || matchMedia("(prefers-reduced-motion: reduce)").matches) return undefined;
-    const t = window.setInterval(() => setAt((n) => (n + 1) % srcs.length), 6000);
-    return () => window.clearInterval(t);
-  }, [srcs.length]);
+    let every = 0;
+    const next = () => setAt((n) => (n + 1) % srcs.length);
+    const first = window.setTimeout(
+      () => {
+        next();
+        every = window.setInterval(next, 9000);
+      },
+      late ? 9500 : 5000,
+    );
+    return () => {
+      window.clearTimeout(first);
+      window.clearInterval(every);
+    };
+  }, [srcs.length, late]);
   return (
     <div className="d-photos" aria-hidden="true">
       {srcs.map((src, i) => (
-        <img key={src} src={src} alt="" className={i === at ? "on" : ""} />
+        <img
+          key={src}
+          src={src}
+          alt=""
+          className={i === at % srcs.length ? "on" : ""}
+          // long phone-shaped photos have the faces lower down than ordinary upright ones
+          onLoad={({ currentTarget: img }) => {
+            img.style.objectPosition = `50% ${img.naturalHeight > img.naturalWidth * 1.6 ? 48 : 24}%`;
+          }}
+        />
       ))}
     </div>
   );
@@ -126,7 +144,32 @@ const Countdown = ({ iso }: { iso: string }) => {
 const softCase = (name: string) =>
   name === name.toUpperCase() ? name.toLowerCase().replace(/(^|\s)\S/g, (c) => c.toUpperCase()) : name;
 
-const Side = ({ data }: { data: Partial<WeddingData> }) => {
+/** Sets the name on one line, as large as its wing allows. */
+const Name = ({ children }: { children: string }) => {
+  const ref = useRef<HTMLHeadingElement>(null);
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return undefined;
+    let alive = true;
+    const measure = () => {
+      if (!alive) return;
+      const width = (el.firstElementChild as HTMLElement).offsetWidth / parseFloat(getComputedStyle(el).fontSize);
+      el.style.setProperty("--em", String(width));
+    };
+    measure();
+    document.fonts.load('100px "Great Vibes"', children).then(measure, () => undefined);
+    return () => {
+      alive = false;
+    };
+  }, [children]);
+  return (
+    <h1 ref={ref}>
+      <span>{children}</span>
+    </h1>
+  );
+};
+
+const Wings = ({ data, photos }: { data: Partial<WeddingData>; photos: string[] }) => {
   const groom = softCase(data.groom ?? "");
   const bride = softCase(data.bride ?? "");
   const { weddingISO = "", venueName, venueAddress, venueQuery, calendarDates } = data;
@@ -142,64 +185,54 @@ const Side = ({ data }: { data: Partial<WeddingData> }) => {
       dates: calendarDates,
       location: [venueName, venueAddress].filter(Boolean).join(", "),
     })}`;
-  const title = useRef<HTMLHeadingElement>(null);
-  // sets each name on one line, as large as the column allows
-  useLayoutEffect(() => {
-    const el = title.current;
-    if (!el) return undefined;
-    let alive = true;
-    const measure = () => {
-      if (!alive) return;
-      const em = parseFloat(getComputedStyle(el).fontSize);
-      const [a, b] = Array.from(el.querySelectorAll("span"), (s) => s.offsetWidth / em);
-      el.style.setProperty("--one", String(Math.max(a, b)));
-      el.style.setProperty("--line", String(a + b + 1.4));
-    };
-    measure();
-    document.fonts.load('100px "Great Vibes"', groom + bride).then(measure, () => undefined);
-    return () => {
-      alive = false;
-    };
-  }, [groom, bride]);
+  // every other photo goes to the other wing; a single photo is shown on both, closer on the right
+  const left = photos.filter((_, i) => i % 2 === 0);
+  const right = photos.length > 1 ? photos.filter((_, i) => i % 2 === 1) : photos;
 
   return (
-    <div className="d-side">
-      <p className="d-hello">{guest ? `Kính mời ${guest}` : "Trân trọng kính mời"}</p>
-      <h1 ref={title}>
-        <span>{groom}</span> <i>&amp;</i> <span>{bride}</span>
-      </h1>
-      {d && (
-        <div className="d-date">
-          <b>
-            {d.day}.{d.month}.{d.year}
-          </b>
-          <span>
-            {d.time}, {d.weekday.toLowerCase()}
-            {lunar && ` (${lunar.day}/${lunar.month} âm lịch)`}
-          </span>
+    <>
+      <section className="d-wing d-left">
+        <Photos srcs={left} />
+        <div className="d-words">
+          <p className="d-hello">{guest ? `Kính mời ${guest}` : "Trân trọng kính mời"}</p>
+          <Name>{groom}</Name>
+          {d && (
+            <p className="d-date">
+              <b>
+                {d.day}.{d.month}.{d.year}
+              </b>
+              {d.time}, {d.weekday.toLowerCase()}
+              {lunar && ` (${lunar.day}/${lunar.month} âm lịch)`}
+            </p>
+          )}
+          <Countdown iso={weddingISO} />
         </div>
-      )}
-      {(venueName || venueAddress) && (
-        <p className="d-place">
-          {venueName && <b>{venueName}</b>}
-          {venueAddress}
-        </p>
-      )}
-      <Countdown iso={weddingISO} />
-      <div className="d-links">
-        {place && (
-          <a href={buildMapUrl(place)} target="_blank" rel="noreferrer">
-            Chỉ đường
-          </a>
-        )}
-        {calendar && (
-          <a href={calendar} target="_blank" rel="noreferrer">
-            Lưu vào lịch
-          </a>
-        )}
-      </div>
-      <p className="d-hint">Mở thiệp bên cạnh để xem album, lịch trình và gửi lời chúc.</p>
-    </div>
+      </section>
+      <section className={`d-wing d-right ${photos.length === 1 ? "closer" : ""}`}>
+        <Photos srcs={right} late />
+        <div className="d-words">
+          <Name>{bride}</Name>
+          {(venueName || venueAddress) && (
+            <p className="d-place">
+              {venueName && <b>{venueName}</b>}
+              {venueAddress}
+            </p>
+          )}
+          <div className="d-links">
+            {place && (
+              <a href={buildMapUrl(place)} target="_blank" rel="noreferrer">
+                Chỉ đường
+              </a>
+            )}
+            {calendar && (
+              <a href={calendar} target="_blank" rel="noreferrer">
+                Lưu vào lịch
+              </a>
+            )}
+          </div>
+        </div>
+      </section>
+    </>
   );
 };
 
@@ -222,9 +255,8 @@ const Desk = () => {
   }, [card]);
 
   return (
-    <main className={`desk ${found === "none" ? "lone" : ""} ${card && !photos.length ? "bare" : ""}`} data-tone={TONES[card?.template ?? ""] ?? "paper"} data-template={card?.template}>
-      {card && <Photos srcs={photos} />}
-      {card && <Side data={card.data} />}
+    <main className={`desk ${photos.length ? "" : "bare"}`} data-tone={TONES[card?.template ?? ""] ?? "amber"}>
+      {card && <Wings data={card.data} photos={photos} />}
       <div className="d-card">
         <iframe src={cardUrl()} title="Thiệp cưới" allow="autoplay; clipboard-write; gyroscope; accelerometer" />
       </div>
