@@ -179,8 +179,8 @@ const ManagePage = ({ card }: { card: CardKey }) => {
         <section className="part">
           <h2>Slide cưới</h2>
           <p className="lead">
-            Ảnh cưới của hai bạn chạy có nhạc suốt buổi tiệc, cùng kiểu với mẫu thiệp. Mở slide để thêm đến 200 ảnh, rồi
-            chiếu thẳng từ trang đó hoặc tải về thành video MP4.
+            Ảnh cưới của hai bạn chạy có nhạc suốt buổi tiệc, cùng kiểu với mẫu thiệp. Mở slide để thêm đến 200 ảnh và
+            nhiều bài nhạc, rồi chiếu thẳng từ trang đó hoặc tải về thành video MP4.
           </p>
           <div className="row">
             <a className="btn main" href={slide} target="_blank" rel="noreferrer">

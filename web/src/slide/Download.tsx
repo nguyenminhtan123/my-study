@@ -48,11 +48,9 @@ const Download = ({ show, onClose }: { show: Show; onClose: () => void }) => {
     setProgress(0);
     try {
       const { w, h } = FORMATS[format];
-      const [scene, song] = await Promise.all([
-        prepare(show, w, h, false),
-        show.song ? fetch(show.song).then((r) => (r.ok ? r.arrayBuffer() : null), () => null) : null,
-      ]);
-      const { blob, audio } = await exportMp4(scene, song, setProgress, ac.signal);
+      const scene = await prepare(show, w, h, false);
+      const songs = show.songs.map((src) => () => fetch(src).then((r) => (r.ok ? r.arrayBuffer() : null)));
+      const { blob, audio } = await exportMp4(scene, songs, setProgress, ac.signal);
       visit(`/slide-tai-ve/${format === "wide" ? "ngang" : "doc"}`);
       setFile({
         url: URL.createObjectURL(blob),
@@ -61,7 +59,9 @@ const Download = ({ show, onClose }: { show: Show; onClose: () => void }) => {
           ? audio === "opus"
             ? "Nhạc lưu dạng Opus. Nếu máy chiếu không phát được tiếng, hãy tạo lại bằng Chrome trên Windows hoặc Mac."
             : ""
-          : "Trình duyệt này không lưu được nhạc, video không có tiếng.",
+          : songs.length
+            ? "Trình duyệt này không lưu được nhạc, video không có tiếng."
+            : "",
       });
     } catch (e) {
       if ((e as Error).name !== "AbortError") setError("Chưa tạo được video. Vui lòng thử lại bằng Chrome hoặc Edge trên máy tính.");

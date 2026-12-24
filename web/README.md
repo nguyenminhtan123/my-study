@@ -14,7 +14,7 @@ khách mời. Không cần đăng nhập.
 - `/slide/<mã>`: slide cưới làm từ chính thiệp đó (`src/slide/`), phát toàn màn hình có nhạc hoặc tải về MP4. Phần vẽ và màu
   theo mẫu dùng chung với trang admin (`admin/src/slide/`). `/slide/t33` là bản mẫu.
   Slide chiếu nền suốt tiệc: tên hai bạn hiện một lần lúc đầu, sau đó ảnh chạy vòng liên tục, mỗi vòng xếp cạnh ảnh khác. Trang
-  "Cảm ơn" chỉ có trong video. Nút **Thêm ảnh** nhận đến 200 ảnh, chỉ lưu trên máy đang mở (`src/slide/mine.ts`, IndexedDB),
+  "Cảm ơn" chỉ có trong video. Nút **Thêm ảnh, nhạc** nhận đến 200 ảnh và 50 bài nhạc (phát lần lượt, video cũng ghép đủ), chỉ lưu trên máy đang mở (`src/slide/mine.ts`, IndexedDB),
   không lên máy chủ; mở slide trên máy khác thì chỉ có ảnh của thiệp.
 - Đếm lượt truy cập: Vercel → project → **Analytics** (trang, quốc gia, thiết bị, hệ điều hành, trình duyệt, nguồn).
   `src/track.ts` chỉ gửi loại trang (`/thiep`, `/slide`, `/tao/t33`, `/tao-xong/t33`, `/quan-ly`...), không gửi mã thiệp, khóa hay

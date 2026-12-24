@@ -143,10 +143,10 @@ const SlidePage = ({ code }: { code: string }) => {
     try {
       await fontsReady(theme);
       const sc = await buildScene(theme, text, chosen, { width: fmt.w, height: fmt.h, perPhoto: per, card: 5 });
-      let song: ArrayBuffer | null = null;
+      let song: ArrayBuffer | undefined;
       if (music === "card" && row.data.music) song = await fetch(row.data.music).then((r) => r.arrayBuffer());
       if (music === "file" && songFile) song = await songFile.arrayBuffer();
-      const { blob, audio } = await exportMp4(sc, song, setProgress, ac.signal);
+      const { blob, audio } = await exportMp4(sc, song ? [async () => song] : [], setProgress, ac.signal);
       const name = `slide-cuoi-${code}-${format === "wide" ? "ngang" : "doc"}.mp4`;
       const note =
         song && !audio

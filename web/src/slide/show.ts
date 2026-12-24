@@ -18,7 +18,8 @@ export interface Show {
   photos: SlidePhoto[];
   /** the photos are the template's, not the couple's */
   sample: boolean;
-  song: string;
+  /** played one after another, then from the first again */
+  songs: string[];
 }
 
 export const showOf = async (template: string, own: Partial<WeddingData>): Promise<Show> => {
@@ -30,7 +31,7 @@ export const showOf = async (template: string, own: Partial<WeddingData>): Promi
     template,
     sample: stock,
     photos: ownPhotos(all, stock ? template : "").srcs.map((src) => ({ src })),
-    song: musicUrl(data.music),
+    songs: [musicUrl(data.music)].filter(Boolean),
     text: {
       opening: "Lễ thành hôn",
       groom: data.groom ?? "",
@@ -51,9 +52,12 @@ export const load = async (): Promise<Show | null> => {
   return sample ? showOf(code, (await sample()).demoData) : null;
 };
 
-/** With the photos the couple added on this device: these take the place of a sample's. */
-export const withMine = (show: Show, mine: SlidePhoto[]): Show =>
-  mine.length ? { ...show, photos: [...(show.sample ? [] : show.photos), ...mine.map(({ src, ar }) => ({ src, ar }))] } : show;
+/** With the photos and songs the couple added on this device. Their photos take the place of a sample's. */
+export const withMine = (show: Show, mine: SlidePhoto[], songs: string[], noCardSong: boolean): Show => ({
+  ...show,
+  photos: [...(show.sample && mine.length ? [] : show.photos), ...mine.map(({ src, ar }) => ({ src, ar }))],
+  songs: [...(noCardSong ? [] : show.songs), ...songs],
+});
 
 /** The show drawn for a screen of this size, without end or as a video. A photo that does not load is left out. */
 export const prepare = async (show: Show, width: number, height: number, loop: boolean) => {

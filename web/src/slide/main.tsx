@@ -7,9 +7,10 @@ import { Scene, drawFrame, lap, want } from "../../../admin/src/slide/render";
 import { themeOf } from "../../../admin/src/slide/themes";
 import { code } from "../card/row";
 import Download from "./Download";
-import { Expand, Images, Pause, Play, Save, Sound, SoundOff } from "./icons";
+import { Expand, Images, Pause, Play, Save, Skip, Sound, SoundOff } from "./icons";
 import Photos from "./Photos";
-import { Mine, loadMine } from "./mine";
+import { Music } from "./Songs";
+import { Mine, cardSongOff, loadMine, loadSongs } from "./mine";
 import { Show, load, prepare, showOf, withMine } from "./show";
 
 // The wedding slideshow of a card: same names, date, photos, song and look. Plays full screen in the browser, to
@@ -66,7 +67,9 @@ const TITLE_AT = 2.5; // seconds in, the opening card is fully drawn
 
 const Player = ({ show: card }: { show: Show }) => {
   const [mine, setMine] = useState<Mine[]>([]);
-  const show = withMine(card, mine);
+  const [music, setMusic] = useState<Music>(() => ({ songs: [], off: !live && cardSongOff(code) }));
+  const show = withMine(card, mine, music.songs.map((s) => s.src), music.off);
+  const { songs } = show;
   const canvas = useRef<HTMLCanvasElement>(null);
   const audio = useRef<HTMLAudioElement>(null);
   const { w, h } = useScreen();
@@ -77,14 +80,18 @@ const Player = ({ show: card }: { show: Show }) => {
   const [muted, setMuted] = useState(false);
   const [box, setBox] = useState<"save" | "photos" | null>(null);
   const [awake, setAwake] = useState(true);
+  const [track, setTrack] = useState(0);
+  const broken = useRef(0);
   const time = useRef(live ? 0 : TITLE_AT);
   const bar = useRef<HTMLInputElement>(null);
   const woke = useRef(false);
 
   useEffect(() => {
-    if (!live) loadMine(code).then(setMine);
+    if (live) return;
+    loadMine(code).then(setMine);
+    loadSongs(code).then((songs) => setMusic((m) => ({ ...m, songs })));
   }, []);
-  const key = JSON.stringify([show, w, h]);
+  const key = JSON.stringify([show.template, show.text, show.photos, w, h]);
   useEffect(() => {
     let gone = false;
     prepare(show, w, h, true).then(
@@ -126,6 +133,16 @@ const Player = ({ show: card }: { show: Show }) => {
     if (on) audio.current?.play().catch(() => undefined);
     else audio.current?.pause();
   }, []);
+
+  const song = songs[track % songs.length];
+  // the next song goes on by itself: the page has been tapped before
+  useEffect(() => {
+    if (playing) audio.current?.play().catch(() => undefined);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [song]);
+  const skip = () => {
+    if (songs.length > 1) setTrack((track + 1) % songs.length);
+  };
 
   const start = () => {
     time.current = 0;
@@ -186,14 +203,26 @@ const Player = ({ show: card }: { show: Show }) => {
         onClick={() => started && !live && !woke.current && play(!playing)}
       />
       {!scene && <p className="s-wait">Đang tải ảnh…</p>}
-      {!live && <audio ref={audio} src={show.song || undefined} loop muted={muted} preload="auto" />}
+      {!live && (
+        <audio
+          ref={audio}
+          src={song}
+          loop={songs.length === 1}
+          muted={muted}
+          preload="auto"
+          onEnded={skip}
+          onPlaying={() => (broken.current = 0)}
+          // past a song that does not load, unless none of them does
+          onError={() => ++broken.current < songs.length && skip()}
+        />
+      )}
       {scene && !started && (
         <div className="s-start">
           <button type="button" className="s-main" onClick={start}>
             <Play /> Phát slide
           </button>
           <button type="button" onClick={() => open("photos")}>
-            <Images /> Thêm ảnh
+            <Images /> Thêm ảnh, nhạc
           </button>
           <button type="button" onClick={() => open("save")}>
             <Save /> Tải video
@@ -218,7 +247,12 @@ const Player = ({ show: card }: { show: Show }) => {
           <button type="button" onClick={() => setMuted(!muted)} aria-label={muted ? "Bật nhạc" : "Tắt nhạc"}>
             {muted ? <SoundOff /> : <Sound />}
           </button>
-          <button type="button" onClick={() => open("photos")} aria-label="Thêm ảnh">
+          {songs.length > 1 && (
+            <button type="button" className="s-skip" onClick={skip} aria-label="Bài tiếp theo">
+              <Skip />
+            </button>
+          )}
+          <button type="button" onClick={() => open("photos")} aria-label="Thêm ảnh, nhạc">
             <Images />
           </button>
           <button type="button" onClick={() => open("save")} aria-label="Tải video">
@@ -233,7 +267,16 @@ const Player = ({ show: card }: { show: Show }) => {
       )}
       {box === "save" && <Download show={show} onClose={() => setBox(null)} />}
       {box === "photos" && (
-        <Photos code={code} card={card.sample ? 0 : card.photos.length} mine={mine} onChange={setMine} onClose={() => setBox(null)} />
+        <Photos
+          code={code}
+          card={card.sample ? 0 : card.photos.length}
+          mine={mine}
+          onChange={setMine}
+          cardSong={card.songs.length > 0}
+          music={music}
+          onMusic={setMusic}
+          onClose={() => setBox(null)}
+        />
       )}
     </div>
   );

@@ -1,6 +1,6 @@
 // Saving the slideshow as an MP4 file in the browser: every frame is drawn (render.ts), encoded to H.264 with
-// WebCodecs and packed with mp4-muxer, much faster than playing it in real time. The song, if any, is fitted to
-// the video's length (repeated if short, faded in and out) and encoded to AAC, or Opus where the browser has no
+// WebCodecs and packed with mp4-muxer, much faster than playing it in real time. The songs, if any, follow one
+// another for the video's length (from the first again if short, faded in and out) and encoded to AAC, or Opus where the browser has no
 // AAC encoder. Needs a browser with WebCodecs: Chrome or Edge on a computer (Safari 17+ also works).
 import { ArrayBufferTarget, Muxer } from "mp4-muxer";
 
@@ -31,21 +31,34 @@ const audioConfig = async () => {
   return null;
 };
 
-/** the song as `seconds` of stereo sound: repeated if shorter, faded in at the start and out at the end */
-const fitSong = async (song: ArrayBuffer, seconds: number) => {
-  const decoded = await new AudioContext({ sampleRate: RATE }).decodeAudioData(song.slice(0));
-  const len = Math.ceil(seconds * RATE);
-  const off = new OfflineAudioContext(2, len, RATE);
-  const src = off.createBufferSource();
-  src.buffer = decoded;
-  src.loop = decoded.duration < seconds;
+/** reads a song when its turn comes; null if it cannot be had */
+export type SongFile = () => Promise<ArrayBuffer | null>;
+
+/** The songs one after another as `seconds` of stereo sound, from the first again if short, faded in and out. */
+const fitSongs = async (songs: SongFile[], seconds: number) => {
+  const off = new OfflineAudioContext(2, Math.ceil(seconds * RATE), RATE);
+  const parts: AudioBuffer[] = [];
+  let have = 0;
+  for (const song of songs) {
+    if (have >= seconds) break;
+    const part = await song().then((data) => data && off.decodeAudioData(data)).catch(() => null);
+    if (!part?.length) continue; // a file that cannot be read is passed over
+    parts.push(part);
+    have += part.duration;
+  }
+  if (!parts.length) return null;
   const gain = off.createGain();
   gain.gain.setValueAtTime(0, 0);
   gain.gain.linearRampToValueAtTime(1, Math.min(1.5, seconds / 4));
   gain.gain.setValueAtTime(1, Math.max(0, seconds - 3));
   gain.gain.linearRampToValueAtTime(0, seconds);
-  src.connect(gain).connect(off.destination);
-  src.start();
+  gain.connect(off.destination);
+  for (let at = 0, i = 0; at < seconds; at += parts[i++ % parts.length].duration) {
+    const src = off.createBufferSource();
+    src.buffer = parts[i % parts.length];
+    src.connect(gain);
+    src.start(at);
+  }
   return off.startRendering();
 };
 
@@ -56,10 +69,12 @@ export interface ExportResult {
 }
 
 /** Draws and encodes the whole slideshow; onProgress gets 0..1. Stops early when `signal` is aborted. */
-export const exportMp4 = async (sc: Scene, song: ArrayBuffer | null, onProgress: (k: number) => void, signal?: AbortSignal): Promise<ExportResult> => {
+export const exportMp4 = async (sc: Scene, songs: SongFile[], onProgress: (k: number) => void, signal?: AbortSignal): Promise<ExportResult> => {
   const { width: W, height: H } = sc.opt;
   const vcfg = await videoConfig(W, H, sc.duration);
-  const acfg = song ? await audioConfig() : null;
+  const able = songs.length ? await audioConfig() : null;
+  const sound = able && (await fitSongs(songs, sc.duration));
+  const acfg = sound && able;
   const target = new ArrayBufferTarget();
   const muxer = new Muxer({
     target,
@@ -77,18 +92,17 @@ export const exportMp4 = async (sc: Scene, song: ArrayBuffer | null, onProgress:
   venc.configure(vcfg);
 
   // the sound first: it is quick, and its length is known
-  if (acfg && song) {
-    const buf = await fitSong(song, sc.duration);
+  if (acfg && sound) {
     const aenc = new AudioEncoder({
       output: (chunk, meta) => muxer.addAudioChunk(chunk, meta),
       error: (e) => (failed = e as Error),
     });
     aenc.configure(acfg.cfg);
-    const left = buf.getChannelData(0);
-    const right = buf.getChannelData(1);
+    const left = sound.getChannelData(0);
+    const right = sound.getChannelData(1);
     const block = 1024;
-    for (let i = 0; i < buf.length; i += block) {
-      const n = Math.min(block, buf.length - i);
+    for (let i = 0; i < sound.length; i += block) {
+      const n = Math.min(block, sound.length - i);
       const data = new Float32Array(n * 2);
       data.set(left.subarray(i, i + n), 0);
       data.set(right.subarray(i, i + n), n);
