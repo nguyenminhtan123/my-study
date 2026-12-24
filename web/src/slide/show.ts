@@ -2,8 +2,8 @@
 import { musicUrl } from "@/core/music";
 import { WeddingData } from "@/core/types";
 
-import { TEMPLATES } from "../../../admin/src/catalog";
 import { fontsReady } from "../../../admin/src/slide/fonts";
+import { slideOrder } from "../../../admin/src/slide/order";
 import { SlideText, buildScene, loadImage } from "../../../admin/src/slide/render";
 import { themeOf } from "../../../admin/src/slide/themes";
 import { ownPhotos, withPhotos } from "../card/photos";
@@ -21,14 +21,11 @@ export interface Show {
 
 export const showOf = async (template: string, own: Partial<WeddingData>): Promise<Show> => {
   const { data, sample } = await withPhotos(template, own);
-  const slots = TEMPLATES.find((t) => t.id === template)?.photos ?? [];
-  const all = [...slots.map((k) => data.photos?.[k]), ...(data.album ?? []), ...Object.values(data.photos ?? {})]
-    .map((p) => p?.src)
-    .filter((src): src is string => !!src);
+  const all = slideOrder(data.photos, data.album).map((p) => p.src);
   const [y, m, d] = (data.weddingISO ?? "").slice(0, 10).split("-");
   return {
     template,
-    photos: ownPhotos([...new Set(all)], sample || isSample ? template : "").srcs,
+    photos: ownPhotos(all, sample || isSample ? template : "").srcs,
     song: musicUrl(data.music),
     text: {
       opening: "Lễ thành hôn",

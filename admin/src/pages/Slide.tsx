@@ -4,6 +4,7 @@ import { PHOTO_LABELS, TEMPLATES } from "../catalog";
 import { Invitation, PhotoSlot } from "../data";
 import { canExport, exportMp4 } from "../slide/export";
 import { fontsReady } from "../slide/fonts";
+import { slideOrder } from "../slide/order";
 import { FPS, Scene, SlideText, buildScene, drawFrame } from "../slide/render";
 import { themeOf } from "../slide/themes";
 import { supabase } from "../supabase";
@@ -21,23 +22,6 @@ type Format = keyof typeof FORMATS;
 const dateLine = (iso: string) => {
   const m = iso.match(/^(\d{4})-(\d{2})-(\d{2})/);
   return m ? `${m[3]} · ${m[2]} · ${m[1]}` : "";
-};
-
-/** the card's photos in the order the card shows them, then the album, each once */
-const photosOf = (row: Invitation): PhotoSlot[] => {
-  const slots = TEMPLATES.find((t) => t.id === row.template_id)?.photos ?? Object.keys(row.data.photos ?? {});
-  const out: PhotoSlot[] = [];
-  const seen = new Set<string>();
-  const add = (p?: PhotoSlot) => {
-    if (p?.src && !seen.has(p.src)) {
-      seen.add(p.src);
-      out.push(p);
-    }
-  };
-  for (const k of slots) add(row.data.photos?.[k]);
-  for (const p of row.data.album ?? []) add(p);
-  for (const p of Object.values(row.data.photos ?? {})) add(p);
-  return out;
 };
 
 const SlidePage = ({ code }: { code: string }) => {
@@ -68,7 +52,7 @@ const SlidePage = ({ code }: { code: string }) => {
         if (error || !data) return setError("Không tìm thấy thiệp.");
         const r = data as Invitation;
         setRow(r);
-        setPhotos(photosOf(r).map((p) => ({ ...p, on: true })));
+        setPhotos(slideOrder(r.data.photos, r.data.album).map((p) => ({ ...p, on: true })));
         setText({
           opening: "Lễ thành hôn",
           groom: r.data.groom,
@@ -190,8 +174,8 @@ const SlidePage = ({ code }: { code: string }) => {
         <a href={`#/edit/${code}`}>‹ Về thiệp</a>
       </div>
       <p className="muted small">
-        Video chạy ảnh cưới theo tông của {tpl?.name ?? row.template_id}: mở đầu là tên và ngày cưới, rồi từng ảnh (hoặc từng cặp ảnh dọc trên
-        video ngang), cuối là lời cảm ơn. Xem thử bên dưới rồi bấm “Xuất video MP4”.
+        Video chạy ảnh cưới theo tông của {tpl?.name ?? row.template_id}: mở đầu là tên và ngày cưới, rồi các trang một, hai hoặc ba ảnh, trang
+        ngày cưới, cuối là lời cảm ơn. Xem thử bên dưới rồi bấm “Xuất video MP4”.
       </p>
       {!canExport() && (
         <p className="warn">Trình duyệt này chưa xuất được video. Hãy mở trang này bằng Chrome hoặc Edge bản mới trên máy tính.</p>
@@ -222,7 +206,7 @@ const SlidePage = ({ code }: { code: string }) => {
           ))}
         </div>
         <label className="field">
-          <span>Mỗi ảnh hiện</span>
+          <span>Mỗi trang hiện</span>
           <select value={per} onChange={(e) => setPer(Number(e.target.value))}>
             {[4, 5, 6, 7, 8].map((s) => (
               <option key={s} value={s}>

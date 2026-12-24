@@ -33,9 +33,10 @@ Nút **Slide cưới** ở danh sách thiệp (và link "Slide cưới (video)" 
 dựng video chạy ảnh dâu rể theo đúng tông của mẫu thiệp (màu, font, giấy, hoạ tiết của mẫu đó), xem thử ngay trên
 trang rồi xuất file MP4 về máy.
 
-- Thứ tự: khung mở đầu (dòng nhỏ, tên dâu rể, ngày cưới), từng ảnh với hiệu ứng phóng chậm và chuyển mờ, khung
-  "Cảm ơn" ở cuối. Video ngang thì hai ảnh dọc (hoặc vuông) đi chung một khung.
-- Khổ ngang 16:9 (1920×1080, chiếu màn hình tiệc cưới) hoặc dọc 9:16 (1080×1920, điện thoại, story); 4–8 giây mỗi ảnh;
+- Bố cục như sách ảnh cưới in, trên mảng màu tươi của mẫu: trang mở đầu (tên, ngày, ảnh đầu), rồi xen kẽ trang hai ảnh lệch
+  cỡ, trang ba ảnh sát nhau, ảnh ngang tràn màn hình, trang ngày cưới số lớn, trang "Cảm ơn". Ảnh mở dần từng lớp, trang sau
+  trượt lên trang trước. Ảnh cuối danh sách nằm ở trang "Cảm ơn"; ảnh tối tự được nâng sáng.
+- Khổ ngang 16:9 (1920×1080, chiếu màn hình tiệc cưới) hoặc dọc 9:16 (1080×1920, điện thoại, story); 4–8 giây mỗi trang;
   chọn, bỏ, đổi thứ tự ảnh; sửa chữ trên slide.
 - Nhạc: bài hát riêng của thiệp (nếu thiệp dùng bài tải lên), hoặc chọn file nhạc trên máy (không lưu lên máy chủ),
   hoặc không nhạc. Nhạc tự lặp nếu ngắn, nhỏ dần ở đầu và cuối.
@@ -43,7 +44,7 @@ trang rồi xuất file MP4 về máy.
   hoặc Edge bản mới trên máy tính**. Trên Windows/Mac nhạc lưu dạng AAC; trình duyệt không có bộ mã AAC thì dùng Opus
   (trang sẽ báo).
 - Giao diện slide của từng mẫu nằm ở `src/slide/themes.ts` (thêm mẫu mới thì thêm một dòng ở đây; thiếu thì dùng
-  giao diện của Mẫu 1). Hình trang trí lấy từ `my-wed/src/static`, `.vercelignore` cho các thư mục đó lên Vercel.
+  giao diện của Mẫu 1); `panel` là màu tươi của mảng màu, luôn tông ấm. Hình trang trí lấy từ `my-wed/src/static`, `.vercelignore` cho các thư mục đó lên Vercel.
 
 Ảnh mẫu thiệp (thumbnail) được đọc từ `my-wed/src/static/thumbs`; danh sách mẫu và các ô ảnh của
 từng mẫu nằm ở `src/catalog.ts` (thêm mẫu mới thì cập nhật file này).
