@@ -6,8 +6,6 @@ import { pages, thumbs } from "./dist-ssr/prerender.js";
 
 // the address search engines should list; the project's older address (thiep-cuoi-mien-phi) still opens the site
 const SITE = "https://thiepcuoinhatee.vercel.app";
-// proves to Google Search Console that the site is the owner's; public by nature, must stay in place
-const GOOGLE = "RD0-hVaGsVwcVMEez9_l_tOwlLwFqdasSq9OQGzu6Ro";
 const esc = (s) => s.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
 
 const shell = readFileSync("dist/index.html", "utf8");
@@ -31,7 +29,6 @@ for (const p of pages) {
     <meta property="og:title" content="${esc(p.title)}" />
     <meta property="og:description" content="${esc(p.about)}" />
     <meta property="og:image" content="${SITE}${p.image}" />
-    ${p.path === "/" ? `<meta name="google-site-verification" content="${GOOGLE}" />` : ""}
     ${css}`;
   // "/?thiep=", "/?mau=", "/?sua=" are served this same file: drop the gallery before it is painted
   const clear = p.path === "/" ? `<script>if (location.search.length > 1 && /[?&](thiep|xem|mau|sua)=/.test(location.search)) document.getElementById("app").textContent = "";</script>` : "";
