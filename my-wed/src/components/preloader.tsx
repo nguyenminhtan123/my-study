@@ -229,7 +229,18 @@ const videoReady = (video: HTMLVideoElement) =>
  * CSS animations held at their start, so the opening plays in full once the guest can see it.
  * Render it next to the template: it looks for images in the template page (img tags and CSS backgrounds).
  */
-const Preloader = ({ names }: { names: [string, string] }) => {
+const Preloader = ({
+  names,
+  beforeOpen,
+  afterFade = false,
+}: {
+  names: [string, string];
+  /** something the card must wait for once loaded, before it opens (the website: the book opening round it) */
+  beforeOpen?: () => Promise<void>;
+  /** start the template's animations only when this screen has cleared, not while it is still fading */
+  afterFade?: boolean;
+}) => {
+  const waitFor = useRef(beforeOpen);
   const [progress, setProgress] = useState(0);
   // before the first paint, so the screen never shows in the default colours first
   const [theme, setTheme] = useState<Theme>();
@@ -276,8 +287,11 @@ const Preloader = ({ names }: { names: [string, string] }) => {
       const finish = () => {
         if (!alive) return;
         window.setTimeout(
-          // iPhone: stop at the button, the tap is what lets the video play
-          () => alive && setPhase(themeRef.current?.tap ? "ready" : "leave"),
+          async () => {
+            await waitFor.current?.();
+            // iPhone: stop at the button, the tap is what lets the video play
+            if (alive) setPhase(themeRef.current?.tap ? "ready" : "leave");
+          },
           Math.max(0, MIN_SHOW - (Date.now() - started)),
         );
       };
@@ -296,12 +310,21 @@ const Preloader = ({ names }: { names: [string, string] }) => {
 
   useEffect(() => {
     if (phase !== "leave") return undefined;
-    // let the template's animations start under the fading screen
-    document.body.classList.remove("pl-hold");
-    // the meadow look lets its butterfly finish crossing the screen
-    const t = window.setTimeout(() => setPhase("gone"), themeRef.current?.loader === "meadow" ? 3000 : 600);
+    const meadow = themeRef.current?.loader === "meadow";
+    const release = () => document.body.classList.remove("pl-hold");
+    // let the template's animations start under the fading screen; the meadow templates' own opening already
+    // waits for the screen to clear
+    if (meadow || !afterFade) release();
+    const t = window.setTimeout(
+      () => {
+        release();
+        setPhase("gone");
+      },
+      // the meadow look lets its butterfly finish crossing the screen
+      meadow ? 3000 : 600,
+    );
     return () => window.clearTimeout(t);
-  }, [phase]);
+  }, [phase, afterFade]);
 
   // the guest's tap: iPhone lets the template's videos play from here on, so start them inside this tap
   const open = () => {

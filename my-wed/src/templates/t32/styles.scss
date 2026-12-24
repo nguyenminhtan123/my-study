@@ -151,7 +151,8 @@ $paper: url("@/static/t32/paper.webp");
   transform: scale(0.3);
   transition-timing-function: ease, cubic-bezier(0.34, 1.56, 0.64, 1);
 }
-.t32-root [data-anim].t32-in {
+// not under the loading screen (pl-hold, see preloader.tsx): the entrance would be over before anyone sees it
+body:not(.pl-hold) .t32-root [data-anim].t32-in {
   opacity: 1;
   transform: none;
 }

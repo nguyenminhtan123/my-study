@@ -65,37 +65,51 @@ const ownPhotos = (all: string[]) => {
   return own.length ? { srcs: own, from } : { srcs: all, from: 0 };
 };
 
-/** The couple's own photos in the order the left page shows them; only upright ones if there are any: the page is tall. */
+// How long the left page waits for all of its photos before it makes do with those that are in.
+const PHOTO_WAIT = 2500;
+
+/**
+ * The couple's own photos in the order the left page shows them; only upright ones if there are any: the page is
+ * tall. null while they load.
+ */
 const usePhotos = (data: Partial<WeddingData> | undefined) => {
-  const [photos, setPhotos] = useState<string[]>([]);
+  const [photos, setPhotos] = useState<string[] | null>(null);
   useEffect(() => {
     if (!data) return undefined;
     let alive = true;
     const { cover, couple, destiny } = data.photos ?? {};
     const all = [cover, couple, destiny, ...(data.album ?? [])].map((p) => p?.src).filter((s): s is string => !!s);
     const { srcs, from } = ownPhotos([...new Set(all)]);
-    const measured = srcs.slice(0, 8).map(
-      (src) =>
-        new Promise<{ src: string; tall: boolean } | null>((done) => {
+    const list = srcs.slice(0, 8).map((src) => ({ src, ok: false, tall: false }));
+    const measured = list.map(
+      (p) =>
+        new Promise<void>((done) => {
           const img = new Image();
-          img.onload = () => done({ src, tall: img.naturalHeight > img.naturalWidth });
-          img.onerror = () => done(null);
-          img.src = src;
+          img.onload = () => {
+            p.ok = true;
+            p.tall = img.naturalHeight > img.naturalWidth;
+            done();
+          };
+          img.onerror = () => done();
+          img.src = p.src;
         }),
     );
-    const show = (list: ({ src: string; tall: boolean } | null)[]) => {
-      const ok = list.filter((p): p is { src: string; tall: boolean } => !!p);
+    const show = () => {
+      const ok = list.filter((p) => p.ok);
       const tall = ok.filter((p) => p.tall);
       const best = (tall.length ? tall : ok).map((p) => p.src);
       // the first photo usually opens the card on the facing page, so start with the next one
       const at = Math.min(from, best.length - 1);
-      if (alive && best.length) setPhotos([...best.slice(at), ...best.slice(0, at)]);
+      if (alive) setPhotos(best.length ? [...best.slice(at), ...best.slice(0, at)] : []);
     };
-    // the page opens as soon as the first two are in; the others join later
-    Promise.all(measured.slice(0, 2)).then(show);
-    Promise.all(measured).then(show);
+    const t = window.setTimeout(() => list.some((p) => p.ok) && show(), PHOTO_WAIT);
+    Promise.all(measured).then(() => {
+      window.clearTimeout(t);
+      show();
+    });
     return () => {
       alive = false;
+      window.clearTimeout(t);
     };
   }, [data]);
   return photos;
@@ -105,13 +119,13 @@ const usePhotos = (data: Partial<WeddingData> | undefined) => {
 const softCase = (name = "") =>
   name === name.toUpperCase() ? name.toLowerCase().replace(/(^|\s)\S/g, (c) => c.toUpperCase()) : name;
 
-const Photos = ({ srcs }: { srcs: string[] }) => {
+const Photos = ({ srcs, running }: { srcs: string[]; running: boolean }) => {
   const [at, setAt] = useState(0);
   useEffect(() => {
-    if (srcs.length < 2 || matchMedia("(prefers-reduced-motion: reduce)").matches) return undefined;
+    if (!running || srcs.length < 2 || matchMedia("(prefers-reduced-motion: reduce)").matches) return undefined;
     const t = window.setInterval(() => setAt((n) => (n + 1) % srcs.length), 5000);
     return () => window.clearInterval(t);
-  }, [srcs.length]);
+  }, [srcs.length, running]);
   return (
     <>
       {srcs.map((src, i) => (
@@ -192,9 +206,42 @@ const Actions = ({ data }: { data: Partial<WeddingData> }) => {
 };
 
 const cardUrl = () => {
-  const q = new URLSearchParams(code ? { thiep: code } : { xem: sampleId });
+  const q = new URLSearchParams({ ...(code ? { thiep: code } : { xem: sampleId }), book: "1" });
   if (guest) q.set("khach", guest);
   return `/card.html?${q}`;
+};
+
+// The left page takes 0.9 s to open (desk.css), then a breath before anything on the pages moves.
+const OPENING = 1100;
+const OPENS_AT_ONCE = "(max-width: 899px), (prefers-reduced-motion: reduce)";
+
+/**
+ * One thing at a time: the card loads, the book opens round it, and only then do the pages come alive (the
+ * template's opening on the right, the slideshow on the left).
+ */
+const useOpening = (photos: string[] | null) => {
+  const frame = useRef<HTMLIFrameElement>(null);
+  const [loaded, setLoaded] = useState(false);
+  const [open, setOpen] = useState(false);
+  useEffect(() => {
+    const onMessage = (e: MessageEvent) => {
+      if (e.source === frame.current?.contentWindow && e.data?.type === "card-loaded") setLoaded(true);
+    };
+    window.addEventListener("message", onMessage);
+    return () => window.removeEventListener("message", onMessage);
+  }, []);
+  const waiting = photos === null;
+  const alone = photos?.length === 0;
+  useEffect(() => {
+    if (!loaded) return undefined;
+    const wait = waiting ? PHOTO_WAIT : alone || matchMedia(OPENS_AT_ONCE).matches ? 0 : OPENING;
+    const t = window.setTimeout(() => {
+      setOpen(true);
+      frame.current?.contentWindow?.postMessage({ type: "book-open" }, location.origin);
+    }, wait);
+    return () => window.clearTimeout(t);
+  }, [loaded, waiting, alone]);
+  return { frame, loaded, open };
 };
 
 const Desk = () => {
@@ -204,7 +251,9 @@ const Desk = () => {
   useEffect(() => {
     load().then((c) => setFound(c ?? "none"), () => setFound("none"));
   }, []);
-  const photos = usePhotos(card?.data);
+  const loadedPhotos = usePhotos(card?.data);
+  const { frame, loaded, open } = useOpening(loadedPhotos);
+  const photos = loadedPhotos ?? [];
   useEffect(() => {
     if (card?.data.groom) document.title = `Thiệp cưới ${card.data.groom} & ${card.data.bride}`;
   }, [card]);
@@ -212,9 +261,9 @@ const Desk = () => {
   return (
     <main className="desk" data-tone={TONES[card?.template ?? ""] ?? "paper"}>
       <div className="d-book">
-        <div className={`d-photo ${photos.length ? "open" : ""}`}>
+        <div className={`d-photo ${loaded && photos.length ? "open" : ""}`}>
           <div className="d-page">
-            <Photos srcs={photos} />
+            <Photos srcs={photos} running={open} />
             {card && photos.length > 0 && (
               <div className="d-words">
                 <Names groom={softCase(card.data.groom)} bride={softCase(card.data.bride)} />
@@ -227,7 +276,12 @@ const Desk = () => {
           </div>
         </div>
         <div className="d-card">
-          <iframe src={cardUrl()} title="Thiệp cưới" allow="autoplay; clipboard-write; gyroscope; accelerometer" />
+          <iframe
+            ref={frame}
+            src={cardUrl()}
+            title="Thiệp cưới"
+            allow="autoplay; clipboard-write; gyroscope; accelerometer"
+          />
         </div>
         {card && <Actions data={card.data} />}
       </div>

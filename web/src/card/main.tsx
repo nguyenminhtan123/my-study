@@ -31,6 +31,16 @@ const loadTemplate = async (id: string) => {
 const query = new URLSearchParams(location.search);
 const live = query.get("live") === "1";
 
+/** On a computer the card lies in a book (desk.tsx): once loaded, it stays shut until the book around it is open. */
+const bookOpen = () =>
+  new Promise<void>((done) => {
+    window.addEventListener("message", (e) => {
+      if (e.origin === location.origin && e.data?.type === "book-open") done();
+    });
+    window.parent.postMessage({ type: "card-loaded" }, location.origin);
+  });
+const inBook = query.get("book") === "1" && window.parent !== window;
+
 type Loaded = { Component: Template; sample: WeddingData; own: Partial<WeddingData> };
 type State = Loaded | "loading" | "missing" | "error";
 
@@ -104,7 +114,7 @@ const Card = () => {
     <>
       {!live && <MusicPlayer song={data.music} corner />}
       <Component key={live ? shapeOf(data) : "card"} data={data} />
-      {!live && <Preloader names={[data.groom, data.bride]} />}
+      {!live && <Preloader names={[data.groom, data.bride]} beforeOpen={inBook ? bookOpen : undefined} afterFade />}
     </>
   );
 };

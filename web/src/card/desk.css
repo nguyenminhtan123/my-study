@@ -52,7 +52,7 @@ body {
   border-radius: 16px;
   box-shadow: 0 22px 60px rgba(70, 20, 0, 0.32);
 }
-/* the left page opens once the photo is in */
+/* the left page opens once the card beside it has loaded (useOpening in desk.tsx knows how long this takes) */
 .d-photo {
   position: relative;
   width: 0;

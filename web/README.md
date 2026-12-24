@@ -18,6 +18,7 @@ khách mời. Không cần đăng nhập.
 - Có tên miền riêng thì gắn vào Vercel, sửa `SITE` trong `web/prerender.mjs` và `admin/src/catalog.ts` rồi deploy lại.
 - Mở trên máy tính (`src/card/desk.tsx`): như cuốn thiệp mở trên nền trơn, trang trái ảnh cưới chạy lần lượt kèm tên dâu rể và tên khách, trang phải là thiệp cỡ
   điện thoại, bên cạnh chỉ có nút Chỉ đường và Lưu lịch. Màu nền theo mẫu nằm ở `TONES`; mẫu mới không khai thì dùng kem vàng.
+  Thứ tự: thiệp tải xong → trang trái mở hẳn → màn hình chờ mờ hết → hiệu ứng trong thiệp và ảnh bên trái mới chạy.
 
 ## Dữ liệu
 
