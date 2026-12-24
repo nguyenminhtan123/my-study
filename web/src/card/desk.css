@@ -1,12 +1,13 @@
 body {
   margin: 0;
 }
+/* paper: most templates are printed on warm cream paper; the lettering takes the template's own colour */
 .desk {
-  --bg: linear-gradient(150deg, #ffd9a0, #ffa67f);
-  --ink: #5e1417;
-  --strong: #9b1220;
-  --rule: rgba(176, 28, 42, 0.32);
-  --button: #c42531;
+  --bg: linear-gradient(150deg, #fff5dd, #fbdfae);
+  --ink: #5b2b1c;
+  --strong: #a03a22;
+  --rule: rgba(160, 90, 40, 0.34);
+  --button: var(--strong);
   --on-button: #fffaf2;
   box-sizing: border-box;
   display: grid;
@@ -17,19 +18,65 @@ body {
   color: var(--ink);
   font: 400 16px/1.6 "Be Vietnam Pro", system-ui, sans-serif;
 }
-.desk[data-tone="red"] {
+.desk[data-template="t10"],
+.desk[data-template="t31"] {
+  --strong: #8f5a12;
+}
+.desk[data-template="t28"] {
+  --strong: #a32a2a;
+}
+.desk[data-template="t35"] {
+  --strong: #a00c30;
+}
+.desk[data-template="t36"] {
+  --strong: #bd1f28;
+}
+.desk[data-tone="garden"] {
+  --bg: linear-gradient(150deg, #fcf4d3, #e9dda0);
+  --ink: #3d4420;
+  --strong: #4f6716;
+  --rule: rgba(86, 105, 42, 0.4);
+}
+.desk[data-tone="peach"] {
+  --bg: linear-gradient(150deg, #ffe3c4, #ffb890);
+}
+.desk[data-tone="gold"] {
+  --bg: linear-gradient(150deg, #ffeab0, #ffc873);
+}
+.desk[data-tone="rose"] {
+  --bg: linear-gradient(150deg, #ffe0dc, #ffb3b0);
+  --ink: #64202a;
+  --strong: #a81f3c;
+  --rule: rgba(168, 31, 60, 0.32);
+}
+.desk[data-tone="red"],
+.desk[data-tone="wine"],
+.desk[data-tone="night"],
+.desk[data-tone="meadow"] {
   --bg: linear-gradient(150deg, #b3202b, #861019);
   --ink: #ffe9cf;
   --strong: #ffd98f;
   --rule: rgba(255, 217, 143, 0.42);
-  --button: #ffd98f;
   --on-button: #7d1018;
 }
-.desk[data-tone="gold"] {
-  --bg: linear-gradient(150deg, #ffe092, #ffb95e);
+.desk[data-tone="wine"] {
+  --bg: linear-gradient(150deg, #9a1328, #660718);
+  --on-button: #5e0f1e;
 }
-.desk[data-tone="rose"] {
-  --bg: linear-gradient(150deg, #ffcdba, #ff9f8f);
+.desk[data-tone="night"] {
+  --bg: linear-gradient(150deg, #5c2c0c, #2b1104);
+  --strong: #ffc861;
+  --on-button: #3a1d0c;
+}
+/* the template's own field of flowers, darkened under the words */
+.desk[data-tone="meadow"] {
+  --bg: radial-gradient(circle at 80% 0%, #a3a262, #567a4c 50%, #3c5f38),
+    url("../../../my-wed/src/static/t33/meadow-poster.webp") 50% 60% / cover;
+  background-blend-mode: multiply;
+  --ink: #fff6e8;
+  --strong: #ffc2cb;
+  --rule: rgba(255, 208, 211, 0.45);
+  --on-button: #7a2138;
 }
 .desk * {
   box-sizing: border-box;

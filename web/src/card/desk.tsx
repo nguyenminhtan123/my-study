@@ -23,11 +23,16 @@ import { code, fetchCard, samples } from "./row";
 const sampleId = new URLSearchParams(location.search).get("xem") ?? "";
 const guest = readParam("khach").slice(0, 60);
 
-/** The colours around the card, to go with the template. Always warm. */
+/** The colours around the card, taken from the template itself (see desk.css). */
 const TONES: Record<string, string> = {
-  t03: "red", t11: "red", t15: "red", t26: "red",
-  t10: "gold", t19: "gold", t22: "gold", t30: "gold", t31: "gold",
-  t14: "rose", t16: "rose", t17: "rose", t20: "rose", t29: "rose", t32: "rose",
+  t33: "meadow",
+  t27: "garden",
+  t19: "night", t22: "night",
+  t03: "red", t15: "red", t26: "red",
+  t01: "wine", t11: "wine",
+  t30: "gold",
+  t14: "rose", t16: "rose", t20: "rose", t29: "rose", t32: "rose",
+  t17: "peach",
 };
 
 interface Shown {
@@ -217,7 +222,7 @@ const Desk = () => {
   }, [card]);
 
   return (
-    <main className={`desk ${found === "none" ? "lone" : ""} ${card && !photos.length ? "bare" : ""}`} data-tone={TONES[card?.template ?? ""] ?? "peach"}>
+    <main className={`desk ${found === "none" ? "lone" : ""} ${card && !photos.length ? "bare" : ""}`} data-tone={TONES[card?.template ?? ""] ?? "paper"} data-template={card?.template}>
       {card && <Photos srcs={photos} />}
       {card && <Side data={card.data} />}
       <div className="d-card">

@@ -17,7 +17,7 @@ khách mời. Không cần đăng nhập.
 - `public/google….html` là file xác minh Google Search Console, **đừng xóa**: mất file là mất quyền xem.
 - Có tên miền riêng thì gắn vào Vercel, sửa `SITE` trong `web/prerender.mjs` và `admin/src/catalog.ts` rồi deploy lại.
 - Mở trên máy tính (`src/card/desk.tsx`): thiệp giữ cỡ điện thoại ở bên phải, ảnh cưới, tên, ngày và nút chỉ đường lấp phần còn
-  lại. Màu nền theo mẫu nằm ở `TONES`; mẫu mới không khai thì dùng nền hồng đào.
+  lại. Màu nền theo mẫu nằm ở `TONES`; mẫu mới không khai thì dùng nền giấy kem.
 
 ## Dữ liệu
 
