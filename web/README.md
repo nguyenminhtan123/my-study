@@ -6,9 +6,15 @@ khách mời. Không cần đăng nhập.
 - Mẫu thiệp **không chép sang đây**: `vite.config.ts` đọc thẳng `my-wed/src`. Sửa mẫu ở `my-wed` là web có theo.
   Danh sách mẫu và các ô ảnh lấy từ `admin/src/catalog.ts`; thêm mẫu mới vào đó là hiện trên web.
 - Bản nháp (cả ảnh) nằm trên máy của khách cho tới khi bấm "Tạo link thiệp".
-- Mỗi thiệp có hai link: `/?thiep=<mã>` cho khách mời (thêm `&khach=<tên>` để ghi tên) và `/?sua=<mã>#<khóa>` để cô
+- Mỗi thiệp có hai link: `/t/<mã>` cho khách mời (thêm `?khach=<tên>` để ghi tên; dạng cũ `/?thiep=<mã>` vẫn mở được) và `/?sua=<mã>#<khóa>` để cô
   dâu chú rể sửa, đọc lời chúc, tải danh sách, xóa thiệp. Mất link quản lý thì không lấy lại được: máy chủ chỉ lưu
   mã băm của khóa.
+- `/t/<mã>` do `api/card.js` trả về: ghi sẵn tên hai bạn, ngày cưới và ảnh để Zalo, Facebook hiện khung xem trước.
+  Thiệp của shop (tạo trong admin) cũng mở bằng link này.
+- `/mau/<tên mẫu>`: trang riêng từng mẫu cho Google, dựng sẵn thành HTML lúc build (`prerender.mjs`), cùng `sitemap.xml`
+  và `robots.txt`. Mẫu mới thì thêm lời tả vào `src/site/templates.ts`.
+- Thiệp của khách và link quản lý được đánh dấu `noindex` (`vercel.json`, `api/card.js`), không hiện trên Google.
+- Có tên miền riêng thì gắn vào Vercel rồi deploy lại, và sửa `SITE` trong `admin/src/catalog.ts`.
 - Mở trên máy tính thì thiệp nằm trong khung cỡ điện thoại.
 
 ## Dữ liệu

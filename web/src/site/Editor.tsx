@@ -82,7 +82,7 @@ const Preview = ({ form }: { form: Form }) => {
     return () => window.clearTimeout(t);
   }, [form]);
   return (
-    <iframe ref={frame} key={form.templateId} src={`/?xem=${form.templateId}&live=1`} title="Xem trước thiệp của bạn" />
+    <iframe ref={frame} key={form.templateId} src={`/card.html?xem=${form.templateId}&live=1`} title="Xem trước thiệp của bạn" />
   );
 };
 

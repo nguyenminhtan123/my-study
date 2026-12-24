@@ -56,6 +56,7 @@ export const slotsOf = (templateId: string) =>
 
 /** "Mẫu 2 · Nắng đồng hoa" -> "Nắng đồng hoa" */
 export const templateName = (id: string) => {
+  if (id === "t01") return "Chuyện tình"; // the shop only knows it as "Mẫu 1"
   const name = TEMPLATES.find((t) => t.id === id)?.name ?? "";
   return name.split(" · ")[1] ?? name;
 };

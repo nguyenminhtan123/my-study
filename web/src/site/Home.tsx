@@ -3,7 +3,9 @@ import { useEffect, useState } from "react";
 import { TEMPLATES } from "../../../admin/src/catalog";
 import { templateName } from "./form";
 import { Draft, loadDraft, myCards } from "./store";
-import { Header, Link, Sheet, go, thumbOf } from "./ui";
+import TryOut from "./TryOut";
+import { pageOf } from "./templates";
+import { Header, Link, thumbOf } from "./ui";
 
 const HERO = ["t28", "t26", "t32"];
 
@@ -48,7 +50,7 @@ const HomePage = () => {
                     <b>{draftNames || "Thiệp chưa đặt tên"}</b>
                     <small>Đang làm dở, lưu trên máy này</small>
                   </span>
-                  <Link className="btn small" href={`?mau=${draft.form.templateId}`}>
+                  <Link className="btn small" href={`/?mau=${draft.form.templateId}`}>
                     Làm tiếp
                   </Link>
                 </li>
@@ -59,7 +61,7 @@ const HomePage = () => {
                     <b>{c.names}</b>
                     <small>Đã có link gửi khách</small>
                   </span>
-                  <Link className="btn small" href={`?sua=${c.code}#${c.key}`}>
+                  <Link className="btn small" href={`/?sua=${c.code}#${c.key}`}>
                     Quản lý
                   </Link>
                 </li>
@@ -77,8 +79,10 @@ const HomePage = () => {
                 <button type="button" onClick={() => setViewing(t.id)} aria-label={`Xem thử mẫu ${templateName(t.id)}`}>
                   <img src={thumbOf(t.id)} alt="" loading="lazy" width="390" height="693" />
                 </button>
-                <h3>{templateName(t.id)}</h3>
-                <Link className="btn small" href={`?mau=${t.id}`} aria-label={`Dùng mẫu ${templateName(t.id)}`}>
+                <h3>
+                  <Link href={pageOf(t.id).path}>{templateName(t.id)}</Link>
+                </h3>
+                <Link className="btn small" href={`/?mau=${t.id}`} aria-label={`Dùng mẫu ${templateName(t.id)}`}>
                   Dùng mẫu này
                 </Link>
               </article>
@@ -95,19 +99,7 @@ const HomePage = () => {
         </p>
       </footer>
 
-      {viewing && (
-        <Sheet label={`Xem thử mẫu ${templateName(viewing)}`} onClose={() => setViewing("")}>
-          <iframe src={`/?xem=${viewing}`} title={`Mẫu ${templateName(viewing)}`} allow="autoplay; gyroscope; accelerometer" />
-          <div className="sheet-bar">
-            <button type="button" className="btn" onClick={() => setViewing("")}>
-              Đóng
-            </button>
-            <button type="button" className="btn main" onClick={() => go(`?mau=${viewing}`)}>
-              Dùng mẫu này
-            </button>
-          </div>
-        </Sheet>
-      )}
+      {viewing && <TryOut id={viewing} onClose={() => setViewing("")} />}
     </>
   );
 };

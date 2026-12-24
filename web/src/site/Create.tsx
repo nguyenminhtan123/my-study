@@ -36,13 +36,13 @@ const CreatePage = ({ templateId }: { templateId: string }) => {
         action="Tạo link thiệp"
         onChange={(form, card) => {
           setDraft((d) => ({ form, card: card ?? d?.card }));
-          if (form.templateId !== draft.form.templateId) history.replaceState(null, "", `?mau=${form.templateId}`);
+          if (form.templateId !== draft.form.templateId) history.replaceState(null, "", `/?mau=${form.templateId}`);
         }}
         onDone={async (form, card) => {
           done.current = true;
           rememberCard({ ...card, names: `${form.groom.trim()} & ${form.bride.trim()}` });
           await clearDraft();
-          go(`?sua=${card.code}#${card.key}`, true);
+          go(`/?sua=${card.code}#${card.key}`, true);
         }}
       />
     </>

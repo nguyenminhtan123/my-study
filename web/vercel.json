@@ -1,0 +1,9 @@
+{
+  "regions": ["sin1"],
+  "rewrites": [{ "source": "/t/:code", "destination": "/api/card?code=:code" }],
+  "headers": [
+    { "source": "/", "has": [{ "type": "query", "key": "thiep" }], "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow, noimageindex" }] },
+    { "source": "/", "has": [{ "type": "query", "key": "sua" }], "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow, noimageindex" }] },
+    { "source": "/(t/.*|card.html|api/.*)", "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow, noimageindex" }] }
+  ]
+}

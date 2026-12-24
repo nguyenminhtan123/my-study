@@ -20,6 +20,7 @@ const miniAppTemplates = (): Plugin => ({
     if (!importer?.startsWith(MINI_APP)) return null;
     // the "@" alias has already been applied by the time this runs
     if (source === `${MINI_APP}/core/invitations`) return at("src/card/invitations.ts");
+    if (source === `${MINI_APP}/core/params`) return at("src/card/params.ts");
     if (source === "zmp-sdk") return at("src/card/zmp-sdk.ts");
     if (/^[a-z@]/i.test(source))
       return this.resolve(source, at("src/main.tsx"), { skipSelf: true });
@@ -35,7 +36,9 @@ export default defineConfig({
       plugins: [tailwindcss({ content: [`${MINI_APP}/**/*.{ts,tsx}`] }), autoprefixer()],
     },
   },
-  build: { assetsInlineLimit: 0 },
+  build: { assetsInlineLimit: 0, manifest: true },
+  // the build also runs the site's pages once on the build machine, see prerender.mjs
+  ssr: { noExternal: true },
   // the templates and thumbnails are read from the folders next door
   server: { fs: { allow: [".."] } },
 });

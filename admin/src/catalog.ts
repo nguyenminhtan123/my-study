@@ -55,7 +55,7 @@ export const SONGS: { id: string; name: string }[] = [
   { id: "yeu-em-hon-moi-ngay", name: "Yêu Em Hơn Mỗi Ngày" },
 ];
 
-/** Zalo Mini App id; invitation links are https://zalo.me/s/<APP_ID>/?thiep=<code> */
-export const APP_ID = "3058407821344008306";
+/** The public site (web/); invitation links are <SITE>/t/<code> */
+export const SITE = "https://thiep-cuoi-mien-phi.vercel.app";
 
 export const MIN_ALBUM = 4;

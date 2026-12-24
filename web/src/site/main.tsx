@@ -15,18 +15,22 @@ import { TEMPLATES } from "../../../admin/src/catalog";
 import CreatePage from "./Create";
 import HomePage from "./Home";
 import ManagePage from "./Manage";
+import TemplatePage from "./TemplatePage";
+import { pageAt } from "./templates";
 import { onRoute } from "./ui";
 
-// "/": gallery · "?mau=t33": write a card with that template · "?sua=<code>#<key>": manage a card
+// "/": gallery · "/mau/<name>": one template · "?mau=t33": write a card with that template · "?sua=<code>#<key>": manage a card
 const Site = () => {
   const [url, setUrl] = useState(location.href);
   useEffect(() => onRoute(() => setUrl(location.href)), []);
-  const { searchParams, hash } = new URL(url);
+  const { searchParams, hash, pathname } = new URL(url);
 
   const code = searchParams.get("sua");
   if (code) return <ManagePage key={code} card={{ code, key: hash.slice(1) }} />;
   const template = searchParams.get("mau");
   if (template && TEMPLATES.some((t) => t.id === template)) return <CreatePage templateId={template} />;
+  const page = pageAt(pathname);
+  if (page) return <TemplatePage key={page.id} template={page} />;
   return <HomePage />;
 };
 

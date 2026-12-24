@@ -105,7 +105,7 @@ const ManagePage = ({ card }: { card: CardKey }) => {
     );
   }
 
-  const link = `${location.origin}/?thiep=${card.code}`;
+  const link = `${location.origin}/t/${card.code}`;
   const editLink = `${location.origin}/?sua=${card.code}#${card.key}`;
   const names = guests.split("\n").map((s) => s.trim()).filter(Boolean).slice(0, 300);
   const coming = rsvps.filter((r) => r.attending);
@@ -184,7 +184,7 @@ const ManagePage = ({ card }: { card: CardKey }) => {
               {names.map((n, i) => (
                 <li key={`${n}-${i}`}>
                   <span>{n}</span>
-                  <CopyButton text={`${link}&khach=${encodeURIComponent(n)}`} label="Chép link" />
+                  <CopyButton text={`${link}?khach=${encodeURIComponent(n)}`} label="Chép link" />
                 </li>
               ))}
             </ul>

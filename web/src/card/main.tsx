@@ -14,6 +14,7 @@ import { WeddingData } from "@/core/types";
 
 import { rpc } from "../api";
 import { mergeInvitationData } from "./invitations";
+import { readParam } from "./params";
 
 type Template = ComponentType<{ data: WeddingData }>;
 const components = import.meta.glob<{ default: Template }>("@/templates/t*/index.tsx");
@@ -30,7 +31,7 @@ const loadTemplate = async (id: string) => {
 };
 
 const query = new URLSearchParams(location.search);
-const code = (query.get("thiep") ?? "").trim().toLowerCase();
+const code = readParam("thiep").toLowerCase();
 const live = query.get("live") === "1";
 
 type Loaded = { Component: Template; sample: WeddingData; own: Partial<WeddingData> };
@@ -40,7 +41,9 @@ const load = async (): Promise<State> => {
   let id = query.get("xem") ?? "";
   let own: Partial<WeddingData> = {};
   if (code) {
-    const row = await rpc<{ template_id: string; data: Partial<WeddingData> } | null>("free_get", { p_code: code });
+    type Row = { template_id: string; data: Partial<WeddingData> } | null;
+    // made on this site, or by the shop in the admin web
+    const row = (await rpc<Row>("free_get", { p_code: code })) ?? (await rpc<Row>("get_invitation", { p_code: code }));
     if (!row) return "missing";
     id = row.template_id;
     own = row.data;

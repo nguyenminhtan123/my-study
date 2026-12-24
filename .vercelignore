@@ -11,5 +11,6 @@
 /admin/.env.local
 /web/node_modules
 /web/dist
+/web/dist-ssr
 /web/.env
 /web/.env.local

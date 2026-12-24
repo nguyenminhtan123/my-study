@@ -1,0 +1,88 @@
+// "/t/<code>[?khach=<name>]": the card page, with the couple's names, date and photo in its <head>, so a link
+// sent in Zalo, Messenger or Facebook shows a proper preview. Those apps do not run the page's scripts.
+const SUPABASE = process.env.VITE_SUPABASE_URL;
+const KEY = process.env.VITE_SUPABASE_ANON_KEY;
+
+const esc = (s) =>
+  String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+
+const rpc = async (fn, code) => {
+  const res = await fetch(`${SUPABASE}/rest/v1/rpc/${fn}`, {
+    method: "POST",
+    headers: { apikey: KEY, Authorization: `Bearer ${KEY}`, "Content-Type": "application/json" },
+    body: JSON.stringify({ p_code: code }),
+    signal: AbortSignal.timeout(4000),
+  });
+  if (!res.ok) throw new Error(`${fn}: ${res.status}`);
+  return res.json();
+};
+
+const dayOf = (iso) => {
+  const d = new Date(iso ?? "");
+  if (Number.isNaN(d.getTime())) return "";
+  const s = d.toLocaleDateString("vi-VN", {
+    timeZone: "Asia/Ho_Chi_Minh",
+    weekday: "long",
+    day: "2-digit",
+    month: "2-digit",
+    year: "numeric",
+  });
+  return s[0].toUpperCase() + s.slice(1);
+};
+
+const photoOf = (data) => {
+  const p = data.photos ?? {};
+  return [p.cover, p.couple, p.destiny, ...(data.album ?? []), ...Object.values(p)]
+    .map((x) => x?.src)
+    .find((src) => typeof src === "string" && src.startsWith("https://"));
+};
+
+export async function GET(request) {
+  const url = new URL(request.url);
+  const code = (url.searchParams.get("code") ?? url.pathname.split("/").pop() ?? "").trim().toLowerCase();
+  const guest = (url.searchParams.get("khach") ?? "").trim().slice(0, 60);
+
+  // undefined: could not ask, the page itself will try again; null: no such card
+  let card;
+  const [shell] = await Promise.all([
+    fetch(new URL("/card.html", url.origin)).then((r) => (r.ok ? r.text() : "")).catch(() => ""),
+    (async () => {
+      if (!/^[a-z0-9-]{6,64}$/.test(code)) card = null;
+      else card = (await rpc("free_get", code)) ?? (await rpc("get_invitation", code));
+    })().catch((e) => console.error(e.message)),
+  ]);
+  if (!shell) {
+    const plain = new URL("/", url.origin);
+    plain.searchParams.set("thiep", code);
+    if (guest) plain.searchParams.set("khach", guest);
+    return Response.redirect(plain, 302);
+  }
+
+  let head = "";
+  if (card) {
+    const { data } = card;
+    const day = dayOf(data.weddingISO);
+    const title = `Thiệp cưới ${data.groom} & ${data.bride}`;
+    const text = [day && `${day}.`, guest ? `Kính mời ${guest} đến chung vui.` : "Trân trọng kính mời bạn đến chung vui."]
+      .filter(Boolean)
+      .join(" ");
+    const image = photoOf(data) ?? `${url.origin}/thumbs/${card.template_id}.jpg`;
+    head = `<title>${esc(title)}</title>
+    <meta name="description" content="${esc(text)}" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="${esc(title)}" />
+    <meta property="og:description" content="${esc(text)}" />
+    <meta property="og:image" content="${esc(image)}" />
+    <meta name="twitter:card" content="summary_large_image" />`;
+  }
+  const html = head ? shell.replace(/<!--head-->[\s\S]*?<!--\/head-->/, () => head) : shell;
+  return new Response(html, {
+    status: card === null ? 404 : 200,
+    headers: {
+      "Content-Type": "text/html; charset=utf-8",
+      // short: a card that is edited or deleted must not linger
+      "Cache-Control": card ? "public, max-age=0, s-maxage=60" : "no-store",
+      "X-Robots-Tag": "noindex, nofollow, noimageindex",
+    },
+  });
+}
