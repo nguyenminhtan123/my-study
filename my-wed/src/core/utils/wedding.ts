@@ -1,3 +1,5 @@
+import { GiftSide, WeddingData } from "@/core/types";
+
 export interface Countdown {
   days: string;
   hours: string;
@@ -46,3 +48,10 @@ export const copyText = async (text: string): Promise<boolean> => {
     return false;
   }
 };
+
+/** The sides that gave a bank account or a QR code. Empty when the couple left wedding gifts out. */
+export const giftSides = (data: WeddingData): GiftSide[] =>
+  (["groom", "bride"] as const).filter((side) => data.gifts[side].account.trim() || data.gifts[side].qr);
+
+/** Shown in place of the account card when the couple gave none. */
+export const NO_GIFT_NOTE = "Sự hiện diện của bạn là món quà quý giá nhất với chúng mình.";

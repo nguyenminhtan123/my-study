@@ -3,7 +3,8 @@ import { Box, Button, Tabs, Text, useSnackbar } from "zmp-ui";
 
 import { GiftSide } from "@/core/types";
 import { useWeddingData } from "@/core/wedding-context";
-import { copyText } from "@/core/utils/wedding";
+import { readParam } from "@/core/params";
+import { NO_GIFT_NOTE, copyText, giftSides } from "@/core/utils/wedding";
 
 const SIDES: { key: GiftSide; label: string }[] = [
   { key: "groom", label: "Chú rể" },
@@ -52,8 +53,12 @@ const PlaceholderQr = ({ seed }: { seed: number }) => (
 
 const GiftSection = () => {
   const data = useWeddingData();
-  const [side, setSide] = useState<GiftSide>("groom");
+  const [picked, setSide] = useState<GiftSide>("groom");
+  // a real invitation never shows the sample QR: a guest would try to scan it
+  const [real] = useState(() => readParam("thiep") !== "");
   const { openSnackbar } = useSnackbar();
+  const sides = giftSides(data);
+  const side = sides.includes(picked) ? picked : (sides[0] ?? "groom");
   const gift = data.gifts[side];
 
   const handleCopy = async () => {
@@ -65,36 +70,52 @@ const GiftSection = () => {
     });
   };
 
+  if (!sides.length) {
+    return (
+      <Box className="wd-card">
+        <h2 className="wd-script">Mừng cưới</h2>
+        <Text className="wd-muted wd-card-sub">{NO_GIFT_NOTE}</Text>
+      </Box>
+    );
+  }
+
+  const showQr = gift.qr || !real;
   return (
     <Box className="wd-card">
       <h2 className="wd-script">Mừng cưới</h2>
       <Text className="wd-muted wd-card-sub">
-        Nếu bạn muốn gửi lời chúc từ xa, quét mã bên dưới.
+        {showQr
+          ? "Nếu bạn muốn gửi lời chúc từ xa, quét mã bên dưới."
+          : "Nếu bạn muốn gửi lời chúc từ xa."}
       </Text>
       <Tabs
         activeKey={side}
         onChange={(key) => setSide(key as GiftSide)}
-        items={SIDES.map(({ key, label }) => ({
+        items={SIDES.filter(({ key }) => sides.includes(key)).map(({ key, label }) => ({
           key,
           label,
           node: <span />,
         }))}
       />
-      <Box className="wd-qr">
-        {gift.qr ? (
-          <img alt="Mã QR chuyển khoản" src={gift.qr} />
-        ) : (
-          <PlaceholderQr seed={side === "groom" ? 7 : 13} />
-        )}
-      </Box>
+      {showQr && (
+        <Box className="wd-qr">
+          {gift.qr ? (
+            <img alt="Mã QR chuyển khoản" src={gift.qr} />
+          ) : (
+            <PlaceholderQr seed={side === "groom" ? 7 : 13} />
+          )}
+        </Box>
+      )}
       <Box className="wd-bank">
         <span>{gift.bank}</span>
         <b>{gift.account}</b>
         <span>{gift.owner}</span>
       </Box>
-      <Button variant="tertiary" size="small" onClick={handleCopy}>
-        Sao chép số tài khoản
-      </Button>
+      {gift.account && (
+        <Button variant="tertiary" size="small" onClick={handleCopy}>
+          Sao chép số tài khoản
+        </Button>
+      )}
     </Box>
   );
 };

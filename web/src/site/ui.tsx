@@ -1,0 +1,94 @@
+import { AnchorHTMLAttributes, MouseEvent, useEffect, useRef, useState } from "react";
+
+const thumbs = import.meta.glob<string>("../../../my-wed/src/static/thumbs/*.jpg", {
+  eager: true,
+  query: "?url",
+  import: "default",
+});
+export const thumbOf = (id: string) => Object.entries(thumbs).find(([p]) => p.endsWith(`/${id}.jpg`))?.[1];
+
+/** Moves within the site without reloading it. */
+export const go = (to: string, replace = false) => {
+  history[replace ? "replaceState" : "pushState"](null, "", to);
+  window.scrollTo(0, 0);
+  dispatchEvent(new Event("route"));
+};
+export const onRoute = (fn: () => void) => {
+  const events = ["route", "popstate", "hashchange"];
+  events.forEach((e) => addEventListener(e, fn));
+  return () => events.forEach((e) => removeEventListener(e, fn));
+};
+
+export const Link = ({ href = "/", ...rest }: AnchorHTMLAttributes<HTMLAnchorElement>) => (
+  <a
+    href={href}
+    onClick={(e: MouseEvent) => {
+      if (e.metaKey || e.ctrlKey || e.shiftKey) return;
+      e.preventDefault();
+      go(href);
+    }}
+    {...rest}
+  />
+);
+
+export const Header = ({ children }: { children?: React.ReactNode }) => (
+  <header className="top">
+    <Link href="/" className="brand">
+      Thiệp Cưới Z
+    </Link>
+    {children}
+  </header>
+);
+
+export const CopyButton = ({ text, label = "Sao chép" }: { text: string; label?: string }) => {
+  const [done, setDone] = useState(false);
+  useEffect(() => {
+    if (!done) return undefined;
+    const t = window.setTimeout(() => setDone(false), 1800);
+    return () => window.clearTimeout(t);
+  }, [done]);
+  const copy = () =>
+    navigator.clipboard.writeText(text).then(
+      () => setDone(true),
+      // no clipboard here (old in-app browsers): let the person copy it by hand
+      () => window.prompt("Sao chép đường link này:", text),
+    );
+  return (
+    <button type="button" className="btn small" onClick={copy}>
+      <span aria-live="polite">{done ? "Đã chép" : label}</span>
+    </button>
+  );
+};
+
+/** Full-screen sheet over the page; Escape closes it. */
+export const Sheet = ({
+  label,
+  onClose,
+  children,
+}: {
+  label: string;
+  onClose: () => void;
+  children: React.ReactNode;
+}) => {
+  const ref = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    const el = ref.current;
+    if (el && !el.open) el.showModal();
+    document.documentElement.classList.add("no-scroll");
+    return () => document.documentElement.classList.remove("no-scroll");
+  }, []);
+  return (
+    <dialog
+      ref={ref}
+      className="sheet"
+      aria-label={label}
+      onCancel={(e) => {
+        e.preventDefault();
+        onClose();
+      }}
+      onClick={(e) => e.target === ref.current && onClose()}
+    >
+      {children}
+    </dialog>
+  );
+};

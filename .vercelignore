@@ -1,30 +1,15 @@
-# Vercel deploys only the admin web (Root Directory: admin) plus the template thumbnails it shows.
+# Vercel deploys two sites from this repo: the admin web (Root Directory: admin) and the free card site
+# (Root Directory: web). Both read files of the mini app: admin its thumbnails and art, web its templates.
 /*
 !/admin
+!/web
 !/my-wed
 /my-wed/*
 !/my-wed/src
-/my-wed/src/*
-!/my-wed/src/static
-/my-wed/src/static/*
-!/my-wed/src/static/thumbs
-# the template art the wedding slideshow is drawn with (admin/src/slide/themes.ts)
-!/my-wed/src/static/t03
-!/my-wed/src/static/t13
-!/my-wed/src/static/t15-damask.jpg
-!/my-wed/src/static/t16-garland.webp
-!/my-wed/src/static/t22-gold-bokeh.webp
-!/my-wed/src/static/t26
-!/my-wed/src/static/t27
-!/my-wed/src/static/t28
-!/my-wed/src/static/t29
-!/my-wed/src/static/t30
-!/my-wed/src/static/t31
-!/my-wed/src/static/t32
-!/my-wed/src/static/t33
-!/my-wed/src/static/t34
-!/my-wed/src/static/t35
-!/my-wed/src/static/t36
 /admin/node_modules
 /admin/dist
 /admin/.env.local
+/web/node_modules
+/web/dist
+/web/.env
+/web/.env.local

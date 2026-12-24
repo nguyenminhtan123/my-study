@@ -247,3 +247,14 @@ Khi rà soát nguy cơ bị Zalo từ chối, đối chiếu [Chính sách kiể
 - Dữ liệu mẫu còn chỗ trống kiểu "Nhà hàng ABC", "Sảnh ___" (điều 5.1).
 - Tiêu đề `my-wed` trong `app-config.json` (điều 2.2; tên hiển thị thật đặt trên trang quản lý Zalo).
 - Số tài khoản và QR mừng cưới (điều 8).
+
+## Web tự làm thiệp miễn phí (`web/`)
+
+Trang public để ai cũng tự làm thiệp từ các mẫu có sẵn, không đăng nhập, miễn phí. Chi tiết, giới hạn và cách deploy ở
+`web/README.md`.
+
+- Dùng thẳng mẫu trong `my-wed/src`, không chép code. Font của mini app chuyển sang `my-wed/src/fonts.ts` để dùng chung.
+- Dữ liệu ở bảng `free_*` riêng (`my-wed/supabase/free.sql`), không mở được trong Mini App.
+- Phần mừng cưới của mọi mẫu: không có số tài khoản và QR thì hiện lời cảm ơn; chỉ một bên có thì chỉ hiện bên đó. Mẫu 1
+  không còn hiện mã QR giả trên thiệp thật (chỉ hiện ở bản xem mẫu).
+- [ ] Chạy `free.sql` trên Supabase và deploy (chờ chủ repo).

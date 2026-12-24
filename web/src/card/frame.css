@@ -1,0 +1,14 @@
+.frame-page {
+  margin: 0;
+  height: 100vh;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(circle at 50% 30%, #ffe9cf, #ffc9a8);
+}
+.frame-page iframe {
+  width: 430px;
+  height: min(100vh, 932px);
+  border: 0;
+  background: #fff8ee;
+  box-shadow: 0 20px 70px rgba(150, 50, 20, 0.28);
+}

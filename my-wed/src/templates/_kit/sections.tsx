@@ -5,7 +5,13 @@ import { submitRsvp } from "@/core/invitations";
 import { readParam } from "@/core/params";
 import { GiftSide, PhotoSlot, TimelineStep, WeddingData } from "@/core/types";
 import { openLink } from "@/core/utils/open-link";
-import { buildMapUrl, buildPlaceholder, copyText } from "@/core/utils/wedding";
+import {
+  NO_GIFT_NOTE,
+  buildMapUrl,
+  buildPlaceholder,
+  copyText,
+  giftSides,
+} from "@/core/utils/wedding";
 import { Reveal, useSeconds } from "@/templates/_kit/anim";
 import { lunarDate } from "@/templates/_kit/date";
 import { IconPin, TIMELINE_ICONS } from "@/templates/_kit/icons";
@@ -355,8 +361,10 @@ export const RsvpForm = ({
 };
 
 export const GiftCard = ({ data }: { data: WeddingData }) => {
-  const [side, setSide] = useState<GiftSide>("groom");
+  const [picked, setSide] = useState<GiftSide>("groom");
   const { openSnackbar } = useSnackbar();
+  const sides = giftSides(data);
+  const side = sides.includes(picked) ? picked : (sides[0] ?? "groom");
   const gift = data.gifts[side];
 
   const copy = async () => {
@@ -368,21 +376,33 @@ export const GiftCard = ({ data }: { data: WeddingData }) => {
     });
   };
 
+  if (!sides.length) {
+    return (
+      <div className="k-gift">
+        <p>{NO_GIFT_NOTE}</p>
+      </div>
+    );
+  }
+
   return (
     <div className="k-gift">
-      <Chips
-        options={["Chú rể", "Cô dâu"]}
-        value={side === "groom" ? "Chú rể" : "Cô dâu"}
-        onChange={(v) => setSide(v === "Chú rể" ? "groom" : "bride")}
-      />
+      {sides.length > 1 && (
+        <Chips
+          options={["Chú rể", "Cô dâu"]}
+          value={side === "groom" ? "Chú rể" : "Cô dâu"}
+          onChange={(v) => setSide(v === "Chú rể" ? "groom" : "bride")}
+        />
+      )}
       <div className="k-gift-card">
         {gift.qr && <img src={gift.qr} alt="QR chuyển khoản" />}
         <span>{gift.bank}</span>
         <b>{gift.account}</b>
         <em>{gift.owner}</em>
-        <button type="button" onClick={copy}>
-          Sao chép số tài khoản
-        </button>
+        {gift.account && (
+          <button type="button" onClick={copy}>
+            Sao chép số tài khoản
+          </button>
+        )}
       </div>
     </div>
   );

@@ -1,0 +1,22 @@
+{
+  "compilerOptions": {
+    "target": "ES2020",
+    "lib": ["ES2020", "DOM", "DOM.Iterable"],
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "jsx": "react-jsx",
+    "strict": true,
+    "skipLibCheck": true,
+    "noEmit": true,
+    "types": ["vite/client"],
+    "paths": {
+      "@/*": ["../my-wed/src/*"],
+      "zmp-sdk": ["./src/card/zmp-sdk.ts"],
+      "react": ["./node_modules/@types/react"],
+      "react/*": ["./node_modules/@types/react/*"],
+      "zmp-ui": ["./node_modules/zmp-ui/index.d.ts"],
+      "lucide-react": ["./node_modules/lucide-react"]
+    }
+  },
+  "include": ["src"]
+}
