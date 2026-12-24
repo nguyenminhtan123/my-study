@@ -143,6 +143,9 @@ small {
 }
 .brand {
   font: 600 20px/1 var(--serif);
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
   color: var(--red);
   text-decoration: none;
   white-space: nowrap;
@@ -161,26 +164,25 @@ small {
 .hero {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 36px;
+  gap: 26px;
   align-items: center;
-  padding: 44px 28px 0;
+  padding: 28px 22px 0;
   overflow: hidden;
   border-radius: 28px;
   background: linear-gradient(160deg, #ffd9a0, #ffb48c 70%, #ff9c80);
 }
 .hero h1 {
-  font-size: clamp(34px, 5.2vw, 58px);
+  font-size: clamp(29px, 5.2vw, 58px);
   line-height: 1.12;
 }
 .hero p {
-  margin: 18px 0 26px;
+  margin: 12px 0 20px;
   max-width: 46ch;
-  font-size: 17px;
 }
 .fan {
   display: flex;
   justify-content: center;
-  height: 300px;
+  height: 236px;
 }
 .fan img {
   width: 172px;
@@ -205,13 +207,13 @@ small {
 }
 #mau,
 .mine {
-  margin-top: 60px;
+  margin-top: 44px;
   scroll-margin-top: 20px;
 }
 .gallery {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(155px, 1fr));
-  gap: 32px 18px;
+  grid-template-columns: repeat(auto-fill, minmax(max(125px, 22%), 1fr));
+  gap: 28px 14px;
   margin-top: 26px;
 }
 .gallery article {
@@ -280,6 +282,7 @@ small {
 .sheet {
   width: min(100vw, 430px);
   max-width: none;
+  height: 100vh;
   height: 100dvh;
   max-height: none;
   margin: 0 auto;
@@ -362,6 +365,17 @@ textarea {
 textarea {
   resize: vertical;
 }
+/* iPhone draws these in its own style: centred text, and wider than their column */
+input[type="date"],
+input[type="time"] {
+  -webkit-appearance: none;
+  appearance: none;
+  padding-right: 10px;
+}
+input::-webkit-date-and-time-value {
+  min-height: 1.6em;
+  text-align: left;
+}
 ::placeholder {
   color: #b58876;
   opacity: 1;
@@ -405,7 +419,7 @@ textarea {
 }
 .photos {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
   gap: 12px;
   margin-top: 14px;
 }
@@ -466,6 +480,26 @@ textarea {
 }
 .photos figcaption button:disabled {
   opacity: 0.35;
+}
+summary {
+  display: flex;
+  align-items: center;
+  min-height: 48px;
+  margin-top: 8px;
+  color: var(--red-deep);
+  font-weight: 600;
+  cursor: pointer;
+}
+summary::before {
+  content: "+";
+  width: 1.2em;
+  font-size: 22px;
+}
+summary::-webkit-details-marker {
+  display: none;
+}
+[open] > summary::before {
+  content: "\2212";
 }
 .gift {
   display: grid;
@@ -584,7 +618,42 @@ textarea {
   overflow-wrap: anywhere;
 }
 
+/* short fields sit side by side on phones too, long ones take the full row */
+@media (min-width: 350px) and (max-width: 559px) {
+  .two.pairs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 12px;
+  }
+  .pairs > .wide {
+    grid-column: 1 / -1;
+  }
+}
+/* a phone held sideways: leave the height to the card and the form */
+@media (max-height: 480px) {
+  .actions,
+  .sheet-bar {
+    padding-top: 4px;
+    padding-bottom: calc(4px + env(safe-area-inset-bottom, 0px));
+  }
+  .actions .btn,
+  .sheet-bar .btn {
+    min-height: 44px;
+  }
+}
 @media (min-width: 560px) {
+  .hero {
+    padding: 44px 32px 0;
+  }
+  .hero p {
+    font-size: 17px;
+  }
+  .fan {
+    height: 300px;
+  }
+  .gallery {
+    grid-template-columns: repeat(auto-fill, minmax(155px, 1fr));
+    gap: 32px 18px;
+  }
   .two {
     grid-template-columns: 1fr 1fr;
   }

@@ -26,8 +26,19 @@ const SIDES: { side: GiftSide; who: string; house: string }[] = [
   { side: "bride", who: "Cô dâu", house: "Bố mẹ cô dâu" },
 ];
 
-const Field = ({ label, hint, children }: { label: string; hint?: string; children: ReactNode }) => (
-  <label className="field">
+const Field = ({
+  label,
+  hint,
+  wide,
+  children,
+}: {
+  label: string;
+  hint?: string;
+  /** takes a full row on phones */
+  wide?: boolean;
+  children: ReactNode;
+}) => (
+  <label className={wide ? "field wide" : "field"}>
     <span>{label}</span>
     {children}
     {hint && <small>{hint}</small>}
@@ -108,6 +119,8 @@ const Editor = ({
   const [busy, setBusy] = useState("");
   const [error, setError] = useState("");
   const [asked, setAsked] = useState(false);
+  // folded away until wanted; read once, so typing never folds or unfolds it
+  const [hadGift] = useState(() => Object.values(form.gifts).some((g) => g.bank || g.account || g.owner || g.qr));
   const strip = useRef<HTMLDivElement>(null);
   // photos are read one after another; each result must land on the newest form
   const latest = useRef(form);
@@ -199,7 +212,7 @@ const Editor = ({
 
         <Section id="part-couple" title="Hai bạn và gia đình">
           <Lacking of="couple" />
-          <div className="two">
+          <div className="two pairs">
             <Field label="Tên chú rể">
               <Input value={form.groom} onText={(groom) => change({ groom })} placeholder="Minh Khôi" maxLength={24} />
             </Field>
@@ -207,7 +220,7 @@ const Editor = ({
               <Input value={form.bride} onText={(bride) => change({ bride })} placeholder="Bảo Ngọc" maxLength={24} />
             </Field>
             {SIDES.map(({ side, house }) => (
-              <Field key={side} label={house} hint="Mỗi người một dòng">
+              <Field key={side} label={house} wide hint="Mỗi người một dòng">
                 <textarea
                   rows={2}
                   maxLength={160}
@@ -222,14 +235,14 @@ const Editor = ({
 
         <Section id="part-time" title="Ngày giờ và địa điểm">
           <Lacking of="time" />
-          <div className="two">
+          <div className="two pairs">
             <Field label="Ngày cưới" hint="Ngày âm lịch tự tính">
               <Input type="date" min={today()} value={form.date} onText={(date) => change({ date })} />
             </Field>
             <Field label="Giờ làm lễ">
               <Input type="time" value={form.time} onText={(time) => change({ time })} />
             </Field>
-            <Field label="Tên địa điểm">
+            <Field label="Tên địa điểm" wide>
               <Input
                 value={form.venueName}
                 onText={(venueName) => change({ venueName })}
@@ -237,7 +250,7 @@ const Editor = ({
                 maxLength={80}
               />
             </Field>
-            <Field label="Địa chỉ" hint="Dùng cho nút chỉ đường">
+            <Field label="Địa chỉ" wide hint="Dùng cho nút chỉ đường">
               <Input
                 value={form.venueAddress}
                 onText={(venueAddress) => change({ venueAddress })}
@@ -328,41 +341,44 @@ const Editor = ({
         </Section>
 
         <Section title="Mừng cưới" note="Không bắt buộc. Để trống thì thiệp hiện một lời cảm ơn thay cho số tài khoản.">
-          <div className="two">
-            {SIDES.map(({ side, who }) => (
-              <div key={side} className="gift">
-                <h3>{who}</h3>
-                <Field label="Ngân hàng">
-                  <Input value={form.gifts[side].bank} onText={(bank) => setGift(side, { bank })} maxLength={60} />
-                </Field>
-                <Field label="Số tài khoản">
-                  <Input
-                    inputMode="numeric"
-                    value={form.gifts[side].account}
-                    onText={(account) => setGift(side, { account })}
-                    maxLength={30}
-                  />
-                </Field>
-                <Field label="Chủ tài khoản">
-                  <Input
-                    value={form.gifts[side].owner}
-                    onText={(owner) => setGift(side, { owner: owner.toUpperCase() })}
-                    maxLength={60}
-                  />
-                </Field>
-                <div className="qr">
-                  {photoButton("Ảnh mã QR", form.gifts[side].qr, (e) =>
-                    addPhotos(e, (qr) => setGift(side, { qr }), 900),
-                  )}
-                  {form.gifts[side].qr && (
-                    <button type="button" className="btn small" onClick={() => setGift(side, { qr: null })}>
-                      Bỏ mã QR
-                    </button>
-                  )}
+          <details open={hadGift}>
+            <summary>Số tài khoản và mã QR</summary>
+            <div className="two">
+              {SIDES.map(({ side, who }) => (
+                <div key={side} className="gift">
+                  <h3>{who}</h3>
+                  <Field label="Ngân hàng">
+                    <Input value={form.gifts[side].bank} onText={(bank) => setGift(side, { bank })} maxLength={60} />
+                  </Field>
+                  <Field label="Số tài khoản">
+                    <Input
+                      inputMode="numeric"
+                      value={form.gifts[side].account}
+                      onText={(account) => setGift(side, { account })}
+                      maxLength={30}
+                    />
+                  </Field>
+                  <Field label="Chủ tài khoản">
+                    <Input
+                      value={form.gifts[side].owner}
+                      onText={(owner) => setGift(side, { owner: owner.toUpperCase() })}
+                      maxLength={60}
+                    />
+                  </Field>
+                  <div className="qr">
+                    {photoButton("Ảnh mã QR", form.gifts[side].qr, (e) =>
+                      addPhotos(e, (qr) => setGift(side, { qr }), 900),
+                    )}
+                    {form.gifts[side].qr && (
+                      <button type="button" className="btn small" onClick={() => setGift(side, { qr: null })}>
+                        Bỏ mã QR
+                      </button>
+                    )}
+                  </div>
                 </div>
-              </div>
-            ))}
-          </div>
+              ))}
+            </div>
+          </details>
         </Section>
 
         <Section title="Nhạc nền">
