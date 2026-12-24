@@ -1,35 +1,31 @@
-import "@fontsource/great-vibes/latin-400.css";
-import "@fontsource/great-vibes/vietnamese-400.css";
-import "@fontsource/lora/latin-500.css";
-import "@fontsource/lora/vietnamese-500.css";
-import "@fontsource/be-vietnam-pro/latin-400.css";
-import "@fontsource/be-vietnam-pro/vietnamese-400.css";
 import "@fontsource/be-vietnam-pro/latin-600.css";
 import "@fontsource/be-vietnam-pro/vietnamese-600.css";
 import "./desk.css";
 
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 
 import { WeddingData } from "@/core/types";
-import { buildMapUrl, computeCountdown } from "@/core/utils/wedding";
-import { dateParts, lunarDate } from "@/templates/_kit/date";
+import { buildMapUrl } from "@/core/utils/wedding";
 
 import { readParam } from "./params";
 import { code, fetchCard, samples } from "./row";
 
-// A card on a computer opens like a gatefold: the template, phone-sized, in the middle, and two wings of the
-// couple's photos filling the window on either side, the groom's name on one and the bride's on the other.
+// A card on a computer lies open like a book on a plain table: one large photo of the couple on the left page, the
+// template, phone-sized, on the right one. Nothing the card itself says is repeated around it; the only extras are
+// the two things a guest comes back for, directions and the calendar.
 
 const sampleId = new URLSearchParams(location.search).get("xem") ?? "";
 const guest = readParam("khach").slice(0, 60);
 
-/** The colour each wing's photo fades into under the words, taken from the template (see desk.css). */
+/** The table under the book, in a colour that suits the template (see desk.css). Light unless the card is dark red. */
 const TONES: Record<string, string> = {
-  t33: "green", t27: "green",
-  t03: "red", t15: "red", t26: "red", t28: "red", t36: "red",
-  t01: "wine", t11: "wine", t35: "wine",
-  t14: "rose", t16: "rose", t17: "rose", t20: "rose", t29: "rose", t32: "rose",
+  t03: "red", t15: "red", t26: "red", t28: "red",
+  t01: "wine", t11: "wine",
+  t19: "caramel", t22: "caramel",
+  t30: "gold",
+  t17: "peach",
+  t14: "rose", t16: "rose", t20: "rose", t29: "rose", t32: "rose", t33: "rose",
 };
 
 interface Shown {
@@ -46,15 +42,18 @@ const load = async (): Promise<Shown | null> => {
   return sample ? { template: sampleId, data: (await sample()).demoData } : null;
 };
 
-/** The couple's own photos, upright ones first choice: the photo area is tall. */
-const usePhotos = (data: Partial<WeddingData> | undefined) => {
-  const [photos, setPhotos] = useState<string[]>([]);
+/** Samples whose first photo suits the page better than the second (a detail, or a cold grey studio). */
+const SAMPLE_PHOTO: Record<string, number> = { t01: 0, t11: 0, t14: 0, t17: 0, t27: 0, t28: 0, t32: 0 };
+
+/** One of the couple's own photos, an upright one if there is any: the page is tall. */
+const usePhoto = (data: Partial<WeddingData> | undefined) => {
+  const [photo, setPhoto] = useState("");
   useEffect(() => {
     if (!data) return undefined;
     let alive = true;
     const { cover, couple, destiny } = data.photos ?? {};
     const all = [cover, couple, destiny, ...(data.album ?? [])].map((p) => p?.src).filter((s): s is string => !!s);
-    const measured = [...new Set(all)].slice(0, 10).map(
+    const measured = [...new Set(all)].slice(0, 6).map(
       (src) =>
         new Promise<{ src: string; tall: boolean } | null>((done) => {
           const img = new Image();
@@ -63,119 +62,26 @@ const usePhotos = (data: Partial<WeddingData> | undefined) => {
           img.src = src;
         }),
     );
-    // the first good one shows at once, the others join when they are in
-    const pick = (list: ({ src: string; tall: boolean } | null)[]) => {
+    Promise.all(measured).then((list) => {
       const ok = list.filter((p): p is { src: string; tall: boolean } => !!p);
       const tall = ok.filter((p) => p.tall);
-      return (tall.length ? tall : ok).map((p) => p.src);
-    };
-    measured[0]?.then((p) => alive && p?.tall && setPhotos((now) => (now.length ? now : [p.src])));
-    Promise.all(measured).then((list) => alive && setPhotos(pick(list)));
+      const best = tall.length ? tall : ok;
+      // the first photo usually opens the card on the facing page, so take the next one
+      const pick = best[SAMPLE_PHOTO[sampleId] ?? 1] ?? best[0];
+      if (alive && pick) setPhoto(pick.src);
+    });
     return () => {
       alive = false;
     };
   }, [data]);
-  return photos;
+  return photo;
 };
 
-/** One wing's photos, fading from one to the next; the two wings take turns. */
-const Photos = ({ srcs, late }: { srcs: string[]; late?: boolean }) => {
-  const [at, setAt] = useState(0);
-  useEffect(() => {
-    if (srcs.length < 2 || matchMedia("(prefers-reduced-motion: reduce)").matches) return undefined;
-    let every = 0;
-    const next = () => setAt((n) => (n + 1) % srcs.length);
-    const first = window.setTimeout(
-      () => {
-        next();
-        every = window.setInterval(next, 9000);
-      },
-      late ? 9500 : 5000,
-    );
-    return () => {
-      window.clearTimeout(first);
-      window.clearInterval(every);
-    };
-  }, [srcs.length, late]);
-  return (
-    <div className="d-photos" aria-hidden="true">
-      {srcs.map((src, i) => (
-        <img
-          key={src}
-          src={src}
-          alt=""
-          className={i === at % srcs.length ? "on" : ""}
-          // long phone-shaped photos have the faces lower down than ordinary upright ones
-          onLoad={({ currentTarget: img }) => {
-            img.style.objectPosition = `50% ${img.naturalHeight > img.naturalWidth * 1.6 ? 48 : 24}%`;
-          }}
-        />
-      ))}
-    </div>
-  );
-};
+const PIN = "M12 21s7-6.2 7-11.5a7 7 0 0 0-14 0C5 14.8 12 21 12 21zM12 12a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z";
+const CALENDAR = "M6.5 5.5h11A2.5 2.5 0 0 1 20 8v10a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 18V8a2.5 2.5 0 0 1 2.5-2.5zM4 10.5h16M8.5 3v4M15.5 3v4";
 
-const Countdown = ({ iso }: { iso: string }) => {
-  const [now, setNow] = useState(Date.now);
-  useEffect(() => {
-    const t = window.setInterval(() => setNow(Date.now()), 20000);
-    return () => window.clearInterval(t);
-  }, []);
-  const target = new Date(iso).getTime();
-  if (!(target > now)) return null;
-  const c = computeCountdown(target, now);
-  return (
-    <dl className="d-count">
-      {[
-        [c.days, "ngày"],
-        [c.hours, "giờ"],
-        [c.minutes, "phút"],
-      ].map(([n, unit]) => (
-        <div key={unit}>
-          <dd>{n}</dd>
-          <dt>{unit}</dt>
-        </div>
-      ))}
-    </dl>
-  );
-};
-
-/** "ALEXANDER" -> "Alexander": script letters are unreadable in capitals. */
-const softCase = (name: string) =>
-  name === name.toUpperCase() ? name.toLowerCase().replace(/(^|\s)\S/g, (c) => c.toUpperCase()) : name;
-
-/** Sets the name on one line, as large as its wing allows. */
-const Name = ({ children }: { children: string }) => {
-  const ref = useRef<HTMLHeadingElement>(null);
-  useLayoutEffect(() => {
-    const el = ref.current;
-    if (!el) return undefined;
-    let alive = true;
-    const measure = () => {
-      if (!alive) return;
-      const width = (el.firstElementChild as HTMLElement).offsetWidth / parseFloat(getComputedStyle(el).fontSize);
-      el.style.setProperty("--em", String(width));
-    };
-    measure();
-    document.fonts.load('100px "Great Vibes"', children).then(measure, () => undefined);
-    return () => {
-      alive = false;
-    };
-  }, [children]);
-  return (
-    <h1 ref={ref}>
-      <span>{children}</span>
-    </h1>
-  );
-};
-
-const Wings = ({ data, photos }: { data: Partial<WeddingData>; photos: string[] }) => {
-  const groom = softCase(data.groom ?? "");
-  const bride = softCase(data.bride ?? "");
-  const { weddingISO = "", venueName, venueAddress, venueQuery, calendarDates } = data;
-  const hasDate = !Number.isNaN(new Date(weddingISO).getTime());
-  const d = hasDate ? dateParts(weddingISO) : null;
-  const lunar = hasDate ? lunarDate(weddingISO) : null;
+const Actions = ({ data }: { data: Partial<WeddingData> }) => {
+  const { groom, bride, venueName, venueAddress, venueQuery, calendarDates } = data;
   const place = venueQuery || venueAddress || venueName;
   const calendar =
     calendarDates &&
@@ -185,54 +91,24 @@ const Wings = ({ data, photos }: { data: Partial<WeddingData>; photos: string[] 
       dates: calendarDates,
       location: [venueName, venueAddress].filter(Boolean).join(", "),
     })}`;
-  // every other photo goes to the other wing; a single photo is shown on both, closer on the right
-  const left = photos.filter((_, i) => i % 2 === 0);
-  const right = photos.length > 1 ? photos.filter((_, i) => i % 2 === 1) : photos;
-
+  const links = [
+    { href: place && buildMapUrl(place), icon: PIN, label: "Chỉ đường" },
+    { href: calendar, icon: CALENDAR, label: "Lưu lịch" },
+  ];
   return (
-    <>
-      <section className="d-wing d-left">
-        <Photos srcs={left} />
-        <div className="d-words">
-          <p className="d-hello">{guest ? `Kính mời ${guest}` : "Trân trọng kính mời"}</p>
-          <Name>{groom}</Name>
-          {d && (
-            <p className="d-date">
-              <b>
-                {d.day}.{d.month}.{d.year}
-              </b>
-              {d.time}, {d.weekday.toLowerCase()}
-              {lunar && ` (${lunar.day}/${lunar.month} âm lịch)`}
-            </p>
-          )}
-          <Countdown iso={weddingISO} />
-        </div>
-      </section>
-      <section className={`d-wing d-right ${photos.length === 1 ? "closer" : ""}`}>
-        <Photos srcs={right} late />
-        <div className="d-words">
-          <Name>{bride}</Name>
-          {(venueName || venueAddress) && (
-            <p className="d-place">
-              {venueName && <b>{venueName}</b>}
-              {venueAddress}
-            </p>
-          )}
-          <div className="d-links">
-            {place && (
-              <a href={buildMapUrl(place)} target="_blank" rel="noreferrer">
-                Chỉ đường
-              </a>
-            )}
-            {calendar && (
-              <a href={calendar} target="_blank" rel="noreferrer">
-                Lưu vào lịch
-              </a>
-            )}
-          </div>
-        </div>
-      </section>
-    </>
+    <nav className="d-actions">
+      {links.map(
+        ({ href, icon, label }) =>
+          href && (
+            <a key={label} href={href} target="_blank" rel="noreferrer">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d={icon} />
+              </svg>
+              {label}
+            </a>
+          ),
+      )}
+    </nav>
   );
 };
 
@@ -249,16 +125,21 @@ const Desk = () => {
   useEffect(() => {
     load().then((c) => setFound(c ?? "none"), () => setFound("none"));
   }, []);
-  const photos = usePhotos(card?.data);
+  const photo = usePhoto(card?.data);
   useEffect(() => {
     if (card?.data.groom) document.title = `Thiệp cưới ${card.data.groom} & ${card.data.bride}`;
   }, [card]);
 
   return (
-    <main className={`desk ${photos.length ? "" : "bare"}`} data-tone={TONES[card?.template ?? ""] ?? "amber"}>
-      {card && <Wings data={card.data} photos={photos} />}
-      <div className="d-card">
-        <iframe src={cardUrl()} title="Thiệp cưới" allow="autoplay; clipboard-write; gyroscope; accelerometer" />
+    <main className="desk" data-tone={TONES[card?.template ?? ""] ?? "paper"}>
+      <div className="d-book">
+        <div className={`d-photo ${photo ? "open" : ""}`} aria-hidden="true">
+          {photo && <img src={photo} alt="" />}
+        </div>
+        <div className="d-card">
+          <iframe src={cardUrl()} title="Thiệp cưới" allow="autoplay; clipboard-write; gyroscope; accelerometer" />
+        </div>
+        {card && <Actions data={card.data} />}
       </div>
     </main>
   );
