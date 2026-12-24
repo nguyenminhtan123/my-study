@@ -28,7 +28,7 @@ const CreatePage = ({ templateId }: { templateId: string }) => {
   return (
     <>
       <Header>
-        <span className="note">Nháp lưu trên máy này</span>
+        <span className="note">Tự lưu nháp</span>
       </Header>
       <Editor
         form={draft.form}

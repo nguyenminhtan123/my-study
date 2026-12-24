@@ -34,7 +34,7 @@ export const Link = ({ href = "/", ...rest }: AnchorHTMLAttributes<HTMLAnchorEle
 export const Header = ({ children }: { children?: React.ReactNode }) => (
   <header className="top">
     <Link href="/" className="brand">
-      Thiệp Cưới Z
+      Thiệp Cưới Nhà Tee
     </Link>
     {children}
   </header>
