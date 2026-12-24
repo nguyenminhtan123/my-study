@@ -51,6 +51,56 @@ export const newForm = (templateId: string): Form => ({
   album: [],
 });
 
+const pad = (n: number) => String(n).padStart(2, "0");
+
+/** The first Sunday at least 90 days away: a date for a card tried out before the real one is typed in. */
+export const sampleDate = () => {
+  const d = new Date(Date.now() + 7 * 3600000 + 90 * 86400000);
+  d.setUTCDate(d.getUTCDate() + ((7 - d.getUTCDay()) % 7));
+  return d.toISOString().slice(0, 10);
+};
+
+/**
+ * Nothing has to be filled in: what is left empty takes the sample shown greyed in its field, and the template's
+ * own photos. Never a bank account: guests must not send money to a made-up one.
+ */
+export const SAMPLE = {
+  groom: "Minh Khôi",
+  bride: "Bảo Ngọc",
+  groomParents: "Ông Nguyễn Văn An\nBà Trần Thị Bình",
+  brideParents: "Ông Lê Văn Hòa\nBà Phạm Thị Mai",
+  venueName: "Nhà hàng Hoa Sen, sảnh A",
+  venueAddress: "12 Lê Lợi, Quận 1, TP.HCM",
+};
+const noPhotos = (f: Form) => !f.album.length && !Object.keys(f.slots).length;
+const BLANKS: { key: string; label: string; empty: (f: Form) => boolean }[] = [
+  { key: "groom", label: "tên chú rể", empty: (f) => !f.groom.trim() },
+  { key: "bride", label: "tên cô dâu", empty: (f) => !f.bride.trim() },
+  { key: "groomParents", label: "bố mẹ chú rể", empty: (f) => !f.families.groom.trim() },
+  { key: "brideParents", label: "bố mẹ cô dâu", empty: (f) => !f.families.bride.trim() },
+  { key: "date", label: "ngày cưới", empty: (f) => !f.date },
+  { key: "venueName", label: "tên địa điểm", empty: (f) => !f.venueName.trim() },
+  { key: "venueAddress", label: "địa chỉ", empty: (f) => !f.venueAddress.trim() },
+  { key: "photos", label: "ảnh cưới", empty: noPhotos },
+];
+/** What still shows sample data. */
+export const blanksOf = (f: Form) => BLANKS.filter((b) => b.empty(f));
+
+/** The form with the sample in every empty field (photos aside: those come from the template). */
+export const filled = (f: Form): Form => ({
+  ...f,
+  groom: f.groom.trim() || SAMPLE.groom,
+  bride: f.bride.trim() || SAMPLE.bride,
+  families: {
+    groom: f.families.groom.trim() || SAMPLE.groomParents,
+    bride: f.families.bride.trim() || SAMPLE.brideParents,
+  },
+  date: f.date || sampleDate(),
+  time: f.time || "11:00",
+  venueName: f.venueName.trim() || SAMPLE.venueName,
+  venueAddress: f.venueAddress.trim() || SAMPLE.venueAddress,
+});
+
 export const slotsOf = (templateId: string) =>
   TEMPLATES.find((t) => t.id === templateId)?.photos ?? [];
 
@@ -61,7 +111,6 @@ export const templateName = (id: string) => {
   return name.split(" · ")[1] ?? name;
 };
 
-const pad = (n: number) => String(n).padStart(2, "0");
 const shift = (time: string, minutes: number) => {
   const [h, m] = time.split(":").map(Number);
   const t = (((h * 60 + m + minutes) % 1440) + 1440) % 1440;
@@ -95,7 +144,7 @@ const calendar = (iso: string) => {
   return `${fmt(start)}/${fmt(start + 4 * 3600000)}`;
 };
 
-/** Every photo spot any template may ask for, filled with the couple's own photos (none yet: undefined). */
+/** Every photo spot any template may ask for, filled with the couple's own photos (none: the template's sample shows). */
 const placePhotos = (f: Form) => {
   const chosen = slotsOf(f.templateId).map((k) => f.slots[k]).filter(Boolean);
   const all = chosen.length || f.album.length ? [...chosen, ...f.album] : Object.values(f.slots);
@@ -122,18 +171,19 @@ const giftsOf = (f: Form) => {
   return { groom: one(f.gifts.groom), bride: one(f.gifts.bride) };
 };
 
-/** For the preview: only what has been filled in, the template's sample shows through for the rest. */
-export const previewData = (f: Form): Partial<WeddingData> => {
-  const iso = f.date ? `${f.date}T${f.time || "11:00"}:00+07:00` : "";
-  const groom = lines(f.families.groom);
-  const bride = lines(f.families.bride);
+/** What the template draws, for the preview, the slideshow and the finished card alike. */
+export const previewData = (form: Form): Partial<WeddingData> => {
+  const f = filled(form);
+  const iso = `${f.date}T${f.time}:00+07:00`;
   return {
-    ...(f.groom.trim() && { groom: f.groom.trim() }),
-    ...(f.bride.trim() && { bride: f.bride.trim() }),
-    ...(iso && { weddingISO: iso, calendarDates: calendar(iso), rsvpDeadline: deadline(f.date) }),
-    ...(f.venueName.trim() && { venueName: f.venueName.trim() }),
-    ...(f.venueAddress.trim() && { venueAddress: f.venueAddress.trim() }),
-    ...((groom.length || bride.length) && { families: { groom, bride } }),
+    groom: f.groom,
+    bride: f.bride,
+    weddingISO: iso,
+    calendarDates: calendar(iso),
+    rsvpDeadline: deadline(f.date),
+    venueName: f.venueName,
+    venueAddress: f.venueAddress,
+    families: { groom: lines(f.families.groom), bride: lines(f.families.bride) },
     timeline: timelineOf(f),
     gifts: giftsOf(f),
     music: f.music,
@@ -141,60 +191,52 @@ export const previewData = (f: Form): Partial<WeddingData> => {
   };
 };
 
-/** Extra note kept with the card: which photos the couple placed themselves, to edit it again later. */
-type Saved = WeddingData & { web?: { slots: string[]; album: boolean; autoTimeline: boolean } };
+/** Extra note kept with the card, to edit it again later: which photos the couple placed, which fields are samples. */
+type Saved = WeddingData & { web?: { slots: string[]; album: boolean; autoTimeline: boolean; sample?: string[] } };
 
-/** Complete data for a real card. Call only when `missing(f)` is empty. */
-export const cardData = (f: Form): Saved => {
-  const p = previewData(f);
+/** Complete data for a real card. */
+export const cardData = (form: Form): Saved => {
+  const f = filled(form);
   return {
-    ...(p as WeddingData),
-    eventTitle: `Lễ thành hôn ${f.groom.trim()} & ${f.bride.trim()}`,
-    venueQuery: `${f.venueName.trim()} ${f.venueAddress.trim()}`,
-    families: { groom: lines(f.families.groom), bride: lines(f.families.bride) },
+    ...(previewData(form) as WeddingData),
+    eventTitle: `Lễ thành hôn ${f.groom} & ${f.bride}`,
+    venueQuery: `${f.venueName} ${f.venueAddress}`,
     introImage: "",
     dressColors: ["#cf2a34", "#f0a35e", "#fff6e9", "#5a3a32"],
-    web: { slots: Object.keys(f.slots), album: f.album.length > 0, autoTimeline: !f.timeline },
+    web: {
+      slots: Object.keys(f.slots),
+      album: f.album.length > 0,
+      autoTimeline: !f.timeline,
+      sample: blanksOf(form).map((b) => b.key),
+    },
   };
 };
 
 /** A saved card back into the form. */
 export const formFromCard = (templateId: string, d: Saved): Form => {
+  const sample = d.web?.sample ?? [];
+  const own = (key: string, value: string) => (sample.includes(key) ? "" : value);
   const [, date = "", time = "11:00"] = d.weddingISO.match(/^(\S{10})T(\d{2}:\d{2})/) ?? [];
   const pic = (p: PhotoSlot): Pic => ({ id: p.src, ratio: p.ratio, src: p.src });
   const gift = (g: GiftAccount): Gift => ({ ...g, qr: g.qr ? { id: g.qr, ratio: "1/1", src: g.qr } : null });
   return {
     templateId,
-    groom: d.groom,
-    bride: d.bride,
-    date,
+    groom: own("groom", d.groom),
+    bride: own("bride", d.bride),
+    date: own("date", date),
     time,
-    families: { groom: d.families.groom.join("\n"), bride: d.families.bride.join("\n") },
-    venueName: d.venueName,
-    venueAddress: d.venueAddress,
+    families: {
+      groom: own("groomParents", d.families.groom.join("\n")),
+      bride: own("brideParents", d.families.bride.join("\n")),
+    },
+    venueName: own("venueName", d.venueName),
+    venueAddress: own("venueAddress", d.venueAddress),
     timeline: d.web?.autoTimeline ? null : d.timeline,
     gifts: { groom: gift(d.gifts.groom), bride: gift(d.gifts.bride) },
     music: d.music ?? "",
-    slots: Object.fromEntries((d.web?.slots ?? []).filter((k) => d.photos[k]).map((k) => [k, pic(d.photos[k])])),
+    slots: Object.fromEntries((d.web?.slots ?? []).filter((k) => d.photos?.[k]).map((k) => [k, pic(d.photos[k])])),
     album: d.web?.album ? d.album.map(pic) : [],
   };
-};
-
-export type Section = "couple" | "time" | "photos";
-
-/** What still has to be filled in before the card can go out, with the section it is in. */
-export const missing = (f: Form): { section: Section; text: string }[] => {
-  const out: { section: Section; text: string }[] = [];
-  const need = (ok: unknown, section: Section, text: string) => ok || out.push({ section, text });
-  need(f.groom.trim(), "couple", "tên chú rể");
-  need(f.bride.trim(), "couple", "tên cô dâu");
-  need(lines(f.families.groom).length, "couple", "bố mẹ chú rể");
-  need(lines(f.families.bride).length, "couple", "bố mẹ cô dâu");
-  need(f.date && f.time, "time", "ngày giờ cưới");
-  need(f.venueName.trim(), "time", "tên địa điểm");
-  need(f.venueAddress.trim(), "time", "địa chỉ");
-  need(f.album.length || Object.keys(f.slots).length, "photos", "ít nhất một ảnh cưới");
-  return out;
 };
 
 const gcd = (a: number, b: number): number => (b ? gcd(b, a % b) : a);

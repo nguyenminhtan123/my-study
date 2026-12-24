@@ -669,6 +669,19 @@ summary::-webkit-details-marker {
 .keep p {
   margin: 8px 0 14px;
 }
+.sample {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-top: 18px;
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: var(--butter);
+}
+.sample p {
+  flex: 1 1 260px;
+}
 .manage .field {
   margin-top: 14px;
 }

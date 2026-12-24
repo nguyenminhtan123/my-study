@@ -9,10 +9,11 @@ import {
   Gift,
   MAX_ALBUM,
   Pic,
-  Section as SectionId,
-  missing,
+  SAMPLE,
+  blanksOf,
   previewData,
   readPic,
+  sampleDate,
   slotsOf,
   templateName,
   timelineOf,
@@ -60,8 +61,10 @@ const Section = ({ id, title, note, children }: { id?: string; title: string; no
   </section>
 );
 
-/** The real template in a phone-sized frame, following the form as it is typed. */
-const Preview = ({ form }: { form: Form }) => {
+type View = "card" | "slide";
+
+/** The real card, or its slideshow, in a phone-sized frame, following the form as it is typed. */
+const Preview = ({ form, view }: { form: Form; view: View }) => {
   const frame = useRef<HTMLIFrameElement>(null);
   const latest = useRef(form);
   latest.current = form;
@@ -82,7 +85,12 @@ const Preview = ({ form }: { form: Form }) => {
     return () => window.clearTimeout(t);
   }, [form]);
   return (
-    <iframe ref={frame} key={form.templateId} src={`/card.html?xem=${form.templateId}&live=1`} title="Xem trước thiệp của bạn" />
+    <iframe
+      ref={frame}
+      key={view + form.templateId}
+      src={view === "slide" ? `/slide/${form.templateId}?live=1` : `/card.html?xem=${form.templateId}&live=1`}
+      title={view === "slide" ? "Xem trước slide cưới của bạn" : "Xem trước thiệp của bạn"}
+    />
   );
 };
 
@@ -97,6 +105,8 @@ const useWide = () => {
   return wide;
 };
 
+/** "2027-05-16" -> "16/05/2027" */
+const dayText = (iso: string) => iso.split("-").reverse().join("/");
 const today = () => new Date(Date.now() + 7 * 3600000).toISOString().slice(0, 10);
 
 const Editor = ({
@@ -116,9 +126,9 @@ const Editor = ({
 }) => {
   const wide = useWide();
   const [previewing, setPreviewing] = useState(false);
+  const [view, setView] = useState<View>("card");
   const [busy, setBusy] = useState("");
   const [error, setError] = useState("");
-  const [asked, setAsked] = useState(false);
   // folded away until wanted; read once, so typing never folds or unfolds it
   const [hadGift] = useState(() => Object.values(form.gifts).some((g) => g.bank || g.account || g.owner || g.qr));
   const strip = useRef<HTMLDivElement>(null);
@@ -135,11 +145,6 @@ const Editor = ({
     const on = el?.querySelector<HTMLElement>("[aria-pressed=true]");
     if (el && on) el.scrollLeft = on.offsetLeft - el.clientWidth / 2 + on.clientWidth / 2;
   }, [form.templateId]);
-
-  const lacking = missing(form);
-  const lackingIn = (s: SectionId) => (asked ? lacking.filter((m) => m.section === s).map((m) => m.text) : []);
-  const Lacking = ({ of }: { of: SectionId }) =>
-    lackingIn(of).length ? <p className="error">Còn thiếu: {lackingIn(of).join(", ")}.</p> : null;
 
   const addPhotos = async (e: ChangeEvent<HTMLInputElement>, place: (pic: Pic) => void, max?: number) => {
     const files = Array.from(e.target.files ?? []);
@@ -163,12 +168,7 @@ const Editor = ({
     change({ timeline: timelineOf(form).map((s, j) => (j === i ? { ...s, ...patch } : s)) });
 
   const submit = async () => {
-    setAsked(true);
     setError("");
-    if (lacking.length) {
-      document.getElementById(`part-${lacking[0].section}`)?.scrollIntoView({ behavior: "smooth" });
-      return;
-    }
     setBusy("Đang tạo thiệp…");
     try {
       const saved = await publish(form, card, (f, c, label) => {
@@ -191,6 +191,12 @@ const Editor = ({
     </label>
   );
 
+  const switcher = (
+    <button type="button" className="btn" onClick={() => setView(view === "card" ? "slide" : "card")}>
+      {view === "card" ? "Xem slide" : "Xem thiệp"}
+    </button>
+  );
+
   return (
     <div className="editor">
       <fieldset className="form" disabled={!!busy}>
@@ -210,14 +216,13 @@ const Editor = ({
           </div>
         </Section>
 
-        <Section id="part-couple" title="Hai bạn và gia đình">
-          <Lacking of="couple" />
+        <Section id="part-couple" title="Hai bạn và gia đình" note="Mục nào để trống, thiệp dùng dữ liệu mẫu đang hiện mờ trong ô.">
           <div className="two pairs">
             <Field label="Tên chú rể">
-              <Input value={form.groom} onText={(groom) => change({ groom })} placeholder="Minh Khôi" maxLength={24} />
+              <Input value={form.groom} onText={(groom) => change({ groom })} placeholder={SAMPLE.groom} maxLength={24} />
             </Field>
             <Field label="Tên cô dâu">
-              <Input value={form.bride} onText={(bride) => change({ bride })} placeholder="Bảo Ngọc" maxLength={24} />
+              <Input value={form.bride} onText={(bride) => change({ bride })} placeholder={SAMPLE.bride} maxLength={24} />
             </Field>
             {SIDES.map(({ side, house }) => (
               <Field key={side} label={house} wide hint="Mỗi người một dòng">
@@ -225,7 +230,7 @@ const Editor = ({
                   rows={2}
                   maxLength={160}
                   value={form.families[side]}
-                  placeholder={"Ông Nguyễn Văn An\nBà Trần Thị Bình"}
+                  placeholder={side === "groom" ? SAMPLE.groomParents : SAMPLE.brideParents}
                   onChange={(e) => change({ families: { ...form.families, [side]: e.target.value } })}
                 />
               </Field>
@@ -234,9 +239,8 @@ const Editor = ({
         </Section>
 
         <Section id="part-time" title="Ngày giờ và địa điểm">
-          <Lacking of="time" />
           <div className="two pairs">
-            <Field label="Ngày cưới" hint="Ngày âm lịch tự tính">
+            <Field label="Ngày cưới" hint={form.date ? "Ngày âm lịch tự tính" : `Để trống: ${dayText(sampleDate())}`}>
               <Input type="date" min={today()} value={form.date} onText={(date) => change({ date })} />
             </Field>
             <Field label="Giờ làm lễ">
@@ -246,7 +250,7 @@ const Editor = ({
               <Input
                 value={form.venueName}
                 onText={(venueName) => change({ venueName })}
-                placeholder="Nhà hàng Hoa Sen, sảnh A"
+                placeholder={SAMPLE.venueName}
                 maxLength={80}
               />
             </Field>
@@ -254,7 +258,7 @@ const Editor = ({
               <Input
                 value={form.venueAddress}
                 onText={(venueAddress) => change({ venueAddress })}
-                placeholder="12 Lê Lợi, Quận 1, TP.HCM"
+                placeholder={SAMPLE.venueAddress}
                 maxLength={160}
               />
             </Field>
@@ -278,9 +282,8 @@ const Editor = ({
         <Section
           id="part-photos"
           title="Ảnh cưới"
-          note="Chỉ cần một ảnh là đủ. Chỗ nào để trống, thiệp tự lấy ảnh khác của hai bạn thay vào."
+          note="Chưa có ảnh thì thiệp và slide dùng ảnh mẫu. Có ảnh của hai bạn thì chỉ dùng ảnh đó, một ảnh cũng đủ."
         >
-          <Lacking of="photos" />
           <div className="photos">
             {slotsOf(form.templateId).map((key) => (
               <div key={key}>
@@ -396,20 +399,22 @@ const Editor = ({
 
       {wide && (
         <aside className="phone">
-          <Preview form={form} />
+          <Preview form={form} view={view} />
         </aside>
       )}
 
       <div className="actions">
         <p role="status" className={error ? "error" : "note"}>
-          {error || busy || (asked && lacking.length ? `Còn thiếu ${lacking.length} mục` : "")}
+          {error || busy || (blanksOf(form).length ? "Có thể tạo ngay: mục để trống dùng dữ liệu mẫu." : "")}
         </p>
         {onCancel && (
           <button type="button" className="btn" onClick={onCancel} disabled={!!busy}>
             Thôi
           </button>
         )}
-        {!wide && (
+        {wide ? (
+          switcher
+        ) : (
           <button type="button" className="btn" onClick={() => setPreviewing(true)}>
             Xem thử
           </button>
@@ -421,8 +426,9 @@ const Editor = ({
 
       {previewing && !wide && (
         <Sheet label="Xem trước thiệp" onClose={() => setPreviewing(false)}>
-          <Preview form={form} />
+          <Preview form={form} view={view} />
           <div className="sheet-bar">
+            {switcher}
             <button type="button" className="btn main" onClick={() => setPreviewing(false)}>
               Sửa tiếp
             </button>

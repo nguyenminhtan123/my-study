@@ -9,7 +9,14 @@ khách mời. Không cần đăng nhập.
 - Mỗi thiệp có hai link: `/t/<mã>` cho khách mời (thêm `?khach=<tên>` để ghi tên; dạng cũ `/?thiep=<mã>` vẫn mở được) và `/?sua=<mã>#<khóa>` để cô
   dâu chú rể sửa, đọc lời chúc, tải danh sách, xóa thiệp. Mất link quản lý thì không lấy lại được: máy chủ chỉ lưu
   mã băm của khóa.
-- `/t/<mã>` do `api/card.js` trả về: ghi sẵn tên hai bạn, ngày cưới và ảnh để Zalo, Facebook hiện khung xem trước.
+- Không có mục nào bắt buộc: ô để trống dùng dữ liệu mẫu (`SAMPLE` trong `src/site/form.ts`, ảnh mẫu của mẫu thiệp), trang quản
+  lý nhắc mục nào còn là mẫu. Riêng tài khoản mừng cưới không bao giờ có mẫu, để khách không chuyển nhầm tiền.
+- `/slide/<mã>`: slide cưới làm từ chính thiệp đó (`src/slide/`), phát toàn màn hình có nhạc hoặc tải về MP4. Phần vẽ và màu
+  theo mẫu dùng chung với trang admin (`admin/src/slide/`). `/slide/t33` là bản mẫu.
+- Đếm lượt truy cập: Vercel → project → **Analytics** (trang, quốc gia, thiết bị, hệ điều hành, trình duyệt, nguồn).
+  `src/track.ts` chỉ gửi loại trang (`/thiep`, `/slide`, `/tao/t33`, `/tao-xong/t33`, `/quan-ly`...), không gửi mã thiệp, khóa hay
+  tên khách. `/tao-xong/...` là số thiệp đã tạo.
+- `/t/<mã>` do `api/card.js` trả về (`/slide/<mã>` cũng vậy): ghi sẵn tên hai bạn, ngày cưới và ảnh để Zalo, Facebook hiện khung xem trước.
   Thiệp của shop (tạo trong admin) cũng mở bằng link này.
 - `/mau/<tên mẫu>`: trang riêng từng mẫu cho Google, dựng sẵn thành HTML lúc build (`prerender.mjs`), cùng `sitemap.xml`
   và `robots.txt`. Mẫu mới thì thêm lời tả vào `src/site/templates.ts`.

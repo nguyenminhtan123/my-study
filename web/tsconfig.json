@@ -15,6 +15,7 @@
       "react": ["./node_modules/@types/react"],
       "react/*": ["./node_modules/@types/react/*"],
       "zmp-ui": ["./node_modules/zmp-ui/index.d.ts"],
+      "mp4-muxer": ["./node_modules/mp4-muxer"],
       "lucide-react": ["./node_modules/lucide-react"]
     }
   },

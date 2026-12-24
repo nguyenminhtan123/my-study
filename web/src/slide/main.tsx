@@ -1,0 +1,254 @@
+import "./slide.css";
+
+import { useCallback, useEffect, useRef, useState } from "react";
+import { createRoot } from "react-dom/client";
+
+import { Scene, drawFrame } from "../../../admin/src/slide/render";
+import { themeOf } from "../../../admin/src/slide/themes";
+import { code } from "../card/row";
+import Download from "./Download";
+import { Expand, Pause, Play, Save, Sound, SoundOff } from "./icons";
+import { Show, load, prepare, showOf } from "./show";
+
+// The wedding slideshow of a card: same names, date, photos, song and look. Plays full screen in the browser, to
+// show at the party, or is saved as a video. The drawing is the admin web's (admin/src/slide).
+
+const live = new URLSearchParams(location.search).get("live") === "1";
+
+/** Pixels to draw for the window: sharp on a TV, light enough for a phone. */
+const screenSize = () => {
+  const k = Math.min(devicePixelRatio || 1, 1920 / Math.max(innerWidth, innerHeight));
+  return { w: Math.round(innerWidth * k), h: Math.round(innerHeight * k) };
+};
+const useScreen = () => {
+  const [size, setSize] = useState(screenSize);
+  useEffect(() => {
+    let t = 0;
+    const on = () => {
+      window.clearTimeout(t);
+      t = window.setTimeout(() => setSize(screenSize()), 250);
+    };
+    addEventListener("resize", on);
+    return () => removeEventListener("resize", on);
+  }, []);
+  return size;
+};
+
+/** Keeps the computer or phone from going to sleep while the show runs. */
+const useAwake = (on: boolean) => {
+  useEffect(() => {
+    if (!on || !navigator.wakeLock) return undefined;
+    let lock: WakeLockSentinel | undefined;
+    let gone = false;
+    const ask = () => {
+      if (document.hidden) return;
+      navigator.wakeLock.request("screen").then(
+        (l) => {
+          lock = l;
+          if (gone) l.release();
+        },
+        () => undefined,
+      );
+    };
+    ask();
+    document.addEventListener("visibilitychange", ask);
+    return () => {
+      gone = true;
+      document.removeEventListener("visibilitychange", ask);
+      lock?.release();
+    };
+  }, [on]);
+};
+
+const TITLE_AT = 2.5; // seconds in, the opening card is fully drawn
+
+const Player = ({ show }: { show: Show }) => {
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const audio = useRef<HTMLAudioElement>(null);
+  const { w, h } = useScreen();
+  const [scene, setScene] = useState<Scene | null>(null);
+  const [failed, setFailed] = useState(false);
+  const [started, setStarted] = useState(live);
+  const [playing, setPlaying] = useState(live);
+  const [muted, setMuted] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [awake, setAwake] = useState(true);
+  const time = useRef(live ? 0 : TITLE_AT);
+  const bar = useRef<HTMLInputElement>(null);
+
+  const key = JSON.stringify([show, w, h]);
+  useEffect(() => {
+    let gone = false;
+    prepare(show, w, h).then(
+      (sc) => !gone && setScene(sc),
+      () => !gone && setFailed(true),
+    );
+    return () => {
+      gone = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [key]);
+
+  useEffect(() => {
+    const cv = canvas.current;
+    if (!cv || !scene) return undefined;
+    cv.width = scene.opt.width;
+    cv.height = scene.opt.height;
+    const ctx = cv.getContext("2d")!;
+    time.current %= scene.duration;
+    let raf = 0;
+    let last = 0;
+    const tick = (now: number) => {
+      // a tab left in the background picks up where it was
+      if (playing && last) time.current = (time.current + Math.min(0.25, (now - last) / 1000)) % scene.duration;
+      last = now;
+      drawFrame(ctx, scene, time.current);
+      if (bar.current) bar.current.value = String(time.current / scene.duration);
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [scene, playing]);
+
+  useAwake(playing && !live);
+
+  const play = useCallback((on: boolean) => {
+    setPlaying(on);
+    // the song can only start inside the tap itself
+    if (on) audio.current?.play().catch(() => undefined);
+    else audio.current?.pause();
+  }, []);
+
+  const start = () => {
+    time.current = 0;
+    setStarted(true);
+    play(true);
+  };
+  const fullscreen = () =>
+    (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen()).catch(
+      () => undefined,
+    );
+  const save = () => {
+    play(false);
+    setSaving(true);
+  };
+
+  // the controls step aside while nobody touches anything
+  useEffect(() => {
+    if (live) return undefined;
+    let t = 0;
+    const wake = () => {
+      setAwake(true);
+      window.clearTimeout(t);
+      t = window.setTimeout(() => setAwake(false), 3000);
+    };
+    wake();
+    const events = ["pointermove", "pointerdown", "keydown", "focusin"];
+    events.forEach((e) => addEventListener(e, wake));
+    return () => {
+      window.clearTimeout(t);
+      events.forEach((e) => removeEventListener(e, wake));
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!started || live || saving) return undefined;
+    const on = (e: KeyboardEvent) => {
+      if ((e.target as HTMLElement).closest("button, input")) return;
+      if (e.key === " ") play(!playing);
+      else if (e.key === "f") fullscreen();
+      else if (e.key === "ArrowRight" && scene) time.current = (time.current + 5) % scene.duration;
+      else if (e.key === "ArrowLeft") time.current = Math.max(0, time.current - 5);
+      else return;
+      e.preventDefault();
+    };
+    addEventListener("keydown", on);
+    return () => removeEventListener("keydown", on);
+  }, [started, saving, playing, scene, play]);
+
+  if (failed) return <Notice title="Chưa mở được slide" text="Vui lòng tải lại trang." />;
+  const idle = playing && !awake;
+  return (
+    <div className={idle ? "show idle" : "show"} style={{ background: themeOf(show.template).bg }}>
+      <canvas ref={canvas} onClick={() => started && !live && play(!playing)} aria-label={`Slide cưới ${show.text.groom} và ${show.text.bride}`} />
+      {!scene && <p className="s-wait">Đang tải ảnh…</p>}
+      {!live && <audio ref={audio} src={show.song || undefined} loop muted={muted} preload="auto" />}
+      {scene && !started && (
+        <div className="s-start">
+          <button type="button" className="s-main" onClick={start}>
+            <Play /> Phát slide
+          </button>
+          <button type="button" onClick={save}>
+            <Save /> Tải video
+          </button>
+        </div>
+      )}
+      {scene && started && !live && (
+        <div className="s-bar">
+          <button type="button" onClick={() => play(!playing)} aria-label={playing ? "Tạm dừng" : "Phát tiếp"}>
+            {playing ? <Pause /> : <Play />}
+          </button>
+          <input
+            ref={bar}
+            type="range"
+            min={0}
+            max={0.999}
+            step={0.001}
+            defaultValue={0}
+            aria-label="Vị trí trong slide"
+            onChange={(e) => (time.current = Number(e.target.value) * scene.duration)}
+          />
+          <button type="button" onClick={() => setMuted(!muted)} aria-label={muted ? "Bật nhạc" : "Tắt nhạc"}>
+            {muted ? <SoundOff /> : <Sound />}
+          </button>
+          <button type="button" onClick={save} aria-label="Tải video">
+            <Save />
+          </button>
+          {document.fullscreenEnabled && (
+            <button type="button" onClick={fullscreen} aria-label="Toàn màn hình">
+              <Expand />
+            </button>
+          )}
+        </div>
+      )}
+      {saving && <Download show={show} onClose={() => setSaving(false)} />}
+    </div>
+  );
+};
+
+const Notice = ({ title, text }: { title: string; text: string }) => (
+  <div className="s-notice">
+    <h1>{title}</h1>
+    <p>{text}</p>
+  </div>
+);
+
+const Page = () => {
+  const [show, setShow] = useState<Show | "missing" | "error" | null>(null);
+  useEffect(() => {
+    if (!live) {
+      load().then((s) => setShow(s ?? "missing"), () => setShow("error"));
+      return undefined;
+    }
+    // the editor sends the form as it is typed
+    let t = 0;
+    const onMessage = (e: MessageEvent) => {
+      if (e.origin !== location.origin || e.data?.type !== "card-data") return;
+      window.clearTimeout(t);
+      t = window.setTimeout(() => showOf(code, e.data.data).then(setShow), 200);
+    };
+    addEventListener("message", onMessage);
+    window.parent.postMessage({ type: "card-ready" }, location.origin);
+    return () => removeEventListener("message", onMessage);
+  }, []);
+  useEffect(() => {
+    if (show && typeof show === "object") document.title = `Slide cưới ${show.text.groom} & ${show.text.bride}`;
+  }, [show]);
+
+  if (!show) return <p className="s-wait">Đang tải…</p>;
+  if (show === "missing") return <Notice title="Không tìm thấy slide" text="Đường link không đúng, hoặc thiệp đã hết hạn." />;
+  if (show === "error") return <Notice title="Chưa mở được slide" text="Vui lòng kiểm tra kết nối mạng và tải lại trang." />;
+  return <Player show={show} />;
+};
+
+createRoot(document.getElementById("app")!).render(<Page />);

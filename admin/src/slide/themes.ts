@@ -11,7 +11,7 @@
 import t03garland from "../../../my-wed/src/static/t03/garland.webp";
 import t13shells from "../../../my-wed/src/static/t13/shells.webp";
 import t15damask from "../../../my-wed/src/static/t15-damask.jpg";
-import t16garland from "../../../my-wed/src/static/t16-garland.webp";
+import t16garland from "../../../my-wed/src/static/t16-garland-spill.webp";
 import t22bokeh from "../../../my-wed/src/static/t22-gold-bokeh.webp";
 import t26paper from "../../../my-wed/src/static/t26/paper-cream.webp";
 import t27paper from "../../../my-wed/src/static/t27/paper-ivory.webp";
@@ -81,7 +81,7 @@ export const THEMES: Record<string, SlideTheme> = {
   },
   t16: { bg: "#f7f3fb", ink: "#3e3352", muted: "#8a7f9c", accent: "#7b5ea7", title: "Cormorant Garamond", script: "Great Vibes", body: BODY, frame: "soft", top: t16garland },
   t17: { bg: "#fff8f4", ink: "#4a3330", muted: "#937570", accent: "#c97a6d", title: "Cormorant Garamond", script: "Great Vibes", body: BODY, frame: "soft" },
-  t19: { bg: "#1d1613", ink: "#f6e9da", muted: "#c2a995", accent: "#e8c27a", title: "Cormorant Garamond", script: "Great Vibes", body: BODY, frame: "full" },
+  t19: { bg: "#1d1613", ink: "#f6e9da", muted: "#c2a995", accent: "#e8c27a", title: "Cormorant Garamond", script: "Great Vibes", body: BODY, frame: "full", cardBg: t22bokeh },
   t20: { bg: "#fffaf3", ink: "#4b3a30", muted: "#94817a", accent: "#c97f86", title: "Playfair Display", script: "Dancing Script", body: BODY, frame: "soft" },
   t22: {
     bg: "#14100b", ink: "#f3e6cc", muted: "#b5a283", accent: "#d9b77a", title: "Playfair Display", script: "Great Vibes", body: BODY, frame: "full",
@@ -101,7 +101,7 @@ export const THEMES: Record<string, SlideTheme> = {
   t30: { bg: "#fbf4e6", ink: "#234a5a", muted: "#7d8b8f", accent: "#d9952b", title: "Lora", script: "Dancing Script", body: "Lora", frame: "soft", top: t30shells, divider: t30divider },
   t31: { bg: "#f9f6f0", paper: t31paper, ink: "#4a443d", muted: "#8f877c", accent: "#b08d57", title: "Cormorant Garamond", script: "Mea Culpa", body: "Cormorant Garamond", frame: "arch", top: t31rose },
   t32: { bg: "#fff5ef", paper: t32paper, ink: "#6b3f48", muted: "#a0787f", accent: "#d4607a", title: "Playfair Display", script: "Great Vibes", body: "Playfair Display", frame: "soft", top: t32heart },
-  t33: { bg: "#fffdf9", ink: "#2f4637", muted: "#6c7a6f", accent: "#d0708c", title: "Cormorant Garamond", script: "Allura", body: "Cormorant Garamond", frame: "soft", corner: t33corner },
+  t33: { bg: "#fff5e2", ink: "#b8324c", muted: "#8a4f3c", accent: "#e0567a", title: "Cormorant Garamond", script: "Allura", body: "Cormorant Garamond", frame: "soft", corner: t33corner },
   t34: {
     bg: "#f9f4ea", paper: t34paper, ink: "#4b3428", muted: "#8a6f5f", accent: "#c4704e", title: "Fahkwang", script: "Fahkwang", body: BODY, titleWeight: 300, frame: "arch",
     pin: t34bloom,

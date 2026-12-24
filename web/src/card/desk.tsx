@@ -11,14 +11,9 @@ import { createRoot } from "react-dom/client";
 
 import { WeddingData } from "@/core/types";
 import { buildMapUrl } from "@/core/utils/wedding";
-import beach1 from "@/static/album1.jpeg";
-import beach2 from "@/static/album2.jpeg";
-import beachCover from "@/static/cover.webp";
-import beachCouple from "@/static/couple.jpeg";
-import beachHands from "@/static/destiny.webp";
-import studio from "@/static/destiny.jpeg";
 
 import { readParam } from "./params";
+import { ownPhotos, withPhotos } from "./photos";
 import { code, fetchCard, samples } from "./row";
 
 // A card on a computer lies open like a book on a plain table. The left page shows the couple's photos one after
@@ -41,28 +36,17 @@ const TONES: Record<string, string> = {
 interface Shown {
   template: string;
   data: Partial<WeddingData>;
+  /** the photos are the template's sample ones */
+  sample: boolean;
 }
 
 const load = async (): Promise<Shown | null> => {
   if (code) {
     const row = await fetchCard();
-    return row && { template: row.template_id, data: row.data };
+    return row && { template: row.template_id, ...(await withPhotos(row.template_id, row.data)) };
   }
   const sample = Object.entries(samples).find(([path]) => path.includes(`/${sampleId}/`))?.[1];
-  return sample ? { template: sampleId, data: (await sample()).demoData } : null;
-};
-
-/** Samples to start from the first photo: their second is a detail, or colder. */
-const FROM_FIRST = ["t01", "t14", "t17", "t27", "t28", "t32"];
-
-/** Samples fill some places with stock photos of other couples; the left page keeps to the sample's own couple. */
-const ownPhotos = (all: string[]) => {
-  if (code) return { srcs: all, from: 1 };
-  // the samples with the whole beach album are about that couple
-  const stock = all.includes(beach2) ? [studio] : [studio, beachCover, beach1, beachCouple, beachHands];
-  const own = all.filter((src) => !stock.includes(src));
-  const from = all[0] !== own[0] || FROM_FIRST.includes(sampleId) ? 0 : 1;
-  return own.length ? { srcs: own, from } : { srcs: all, from: 0 };
+  return sample ? { template: sampleId, data: (await sample()).demoData, sample: true } : null;
 };
 
 // How long the left page waits for all of its photos before it makes do with those that are in.
@@ -72,14 +56,15 @@ const PHOTO_WAIT = 2500;
  * The couple's own photos in the order the left page shows them; only upright ones if there are any: the page is
  * tall. null while they load.
  */
-const usePhotos = (data: Partial<WeddingData> | undefined) => {
+const usePhotos = (card: Shown | null) => {
+  const data = card?.data;
   const [photos, setPhotos] = useState<string[] | null>(null);
   useEffect(() => {
-    if (!data) return undefined;
+    if (!card || !data) return undefined;
     let alive = true;
     const { cover, couple, destiny } = data.photos ?? {};
     const all = [cover, couple, destiny, ...(data.album ?? [])].map((p) => p?.src).filter((s): s is string => !!s);
-    const { srcs, from } = ownPhotos([...new Set(all)]);
+    const { srcs, from } = ownPhotos([...new Set(all)], card.sample ? card.template : "");
     const list = srcs.slice(0, 8).map((src) => ({ src, ok: false, tall: false }));
     const measured = list.map(
       (p) =>
@@ -111,6 +96,7 @@ const usePhotos = (data: Partial<WeddingData> | undefined) => {
       alive = false;
       window.clearTimeout(t);
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [data]);
   return photos;
 };
@@ -251,7 +237,7 @@ const Desk = () => {
   useEffect(() => {
     load().then((c) => setFound(c ?? "none"), () => setFound("none"));
   }, []);
-  const loadedPhotos = usePhotos(card?.data);
+  const loadedPhotos = usePhotos(card);
   const { frame, loaded, open } = useOpening(loadedPhotos);
   const photos = loadedPhotos ?? [];
   useEffect(() => {

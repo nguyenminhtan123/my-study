@@ -1,0 +1,191 @@
+/* the bar over the slideshow; the slides themselves are drawn on a canvas in the card's own look */
+html,
+body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: #fff6ea;
+  color: #4b1c17;
+  font: 400 16px/1.5 "Be Vietnam Pro", system-ui, sans-serif;
+}
+.show {
+  position: fixed;
+  inset: 0;
+}
+.show.idle {
+  cursor: none;
+}
+.show canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.s-wait {
+  position: fixed;
+  inset: auto 0 45%;
+  margin: 0;
+  text-align: center;
+}
+.show button,
+.show a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 48px;
+  min-height: 48px;
+  padding: 0 20px;
+  box-sizing: border-box;
+  border: 0;
+  border-radius: 999px;
+  background: #fff1dc;
+  color: #a91d28;
+  font: 600 16px/1 "Be Vietnam Pro", system-ui, sans-serif;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.show .s-main {
+  background: #cf2a34;
+  color: #fffaf2;
+}
+.show button:disabled {
+  opacity: 0.55;
+}
+.show :focus-visible {
+  outline: 3px solid #cf2a34;
+  outline-offset: 2px;
+}
+.show svg {
+  flex: none;
+  width: 22px;
+  height: 22px;
+}
+.s-start,
+.s-bar {
+  position: absolute;
+  left: 50%;
+  bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+  display: flex;
+  align-items: center;
+  transform: translateX(-50%);
+}
+.s-start {
+  gap: 12px;
+}
+.s-start button {
+  box-shadow: 0 6px 22px rgba(90, 25, 15, 0.28);
+}
+.s-bar {
+  gap: 2px;
+  width: min(560px, calc(100vw - 24px));
+  padding: 4px;
+  box-sizing: border-box;
+  border-radius: 999px;
+  background: #fff1dc;
+  box-shadow: 0 6px 22px rgba(90, 25, 15, 0.28);
+  transition: opacity 0.3s;
+}
+.idle .s-bar {
+  opacity: 0;
+  pointer-events: none;
+}
+.s-bar button {
+  flex: none;
+  width: 48px;
+  padding: 0;
+  background: none;
+}
+.s-bar button:hover {
+  background: #ffdcb8;
+}
+.s-bar input {
+  flex: 1;
+  min-width: 0;
+  height: 48px;
+  margin: 0 8px;
+  accent-color: #cf2a34;
+}
+.s-save {
+  width: min(420px, calc(100vw - 32px));
+  padding: 24px;
+  box-sizing: border-box;
+  border: 0;
+  border-radius: 20px;
+  background: #fffdf8;
+  color: #4b1c17;
+}
+.s-save::backdrop {
+  background: rgba(90, 25, 15, 0.6);
+}
+.s-save h2 {
+  margin: 0 0 16px;
+  font-size: 22px;
+}
+.s-save fieldset {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.s-save label {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  border: 1.5px solid #e6b48f;
+  border-radius: 14px;
+  cursor: pointer;
+}
+.s-save label:has(:checked) {
+  border-color: #cf2a34;
+  background: #ffeedd;
+}
+.s-save input {
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  accent-color: #cf2a34;
+}
+.s-save small {
+  display: block;
+  color: #8a4f42;
+  font-size: 14px;
+}
+.s-save p {
+  margin: 16px 0 0;
+}
+.s-save progress {
+  display: block;
+  width: 100%;
+  height: 10px;
+  margin-bottom: 8px;
+  accent-color: #cf2a34;
+}
+.s-row {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 20px;
+}
+.s-notice {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  padding: 24px;
+  text-align: center;
+}
+.s-notice h1 {
+  margin: 0 0 8px;
+  font-size: 24px;
+}
+.s-notice p {
+  margin: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  .s-bar {
+    transition: none;
+  }
+}

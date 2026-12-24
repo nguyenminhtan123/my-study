@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 
 import { explain, removeFiles, rpc } from "../api";
 import Editor from "./Editor";
-import { Form, formFromCard } from "./form";
+import { Form, blanksOf, filled, formFromCard } from "./form";
 import { CardKey, forgetCard, rememberCard } from "./store";
 import { CopyButton, Header, Link, go } from "./ui";
 
@@ -36,6 +36,11 @@ const toCsv = (rows: Rsvp[]) => {
     .join("\r\n")}`;
 };
 
+const namesOf = (f: Form) => {
+  const { groom, bride } = filled(f);
+  return `${groom} & ${bride}`;
+};
+
 const ManagePage = ({ card }: { card: CardKey }) => {
   const [form, setForm] = useState<Form | null>(null);
   const [draft, setDraft] = useState<Form | null>(null);
@@ -55,7 +60,7 @@ const ManagePage = ({ card }: { card: CardKey }) => {
         setRsvps(row.rsvps);
         setCloses(day(row.expires_at));
         // opened from the edit link on another phone: keep it there too
-        rememberCard({ ...card, names: `${f.groom} & ${f.bride}` });
+        rememberCard({ ...card, names: namesOf(f) });
       },
       (e) => setError(explain(e)),
     );
@@ -105,7 +110,9 @@ const ManagePage = ({ card }: { card: CardKey }) => {
     );
   }
 
+  const blanks = blanksOf(form);
   const link = `${location.origin}/t/${card.code}`;
+  const slide = `${location.origin}/slide/${card.code}`;
   const editLink = `${location.origin}/?sua=${card.code}#${card.key}`;
   const names = guests.split("\n").map((s) => s.trim()).filter(Boolean).slice(0, 300);
   const coming = rsvps.filter((r) => r.attending);
@@ -135,10 +142,19 @@ const ManagePage = ({ card }: { card: CardKey }) => {
     <>
       <Header />
       <main className="manage">
-        <h1>
-          Thiệp của {form.groom} &amp; {form.bride}
-        </h1>
-        <p className="lead">Thiệp đã sẵn sàng để gửi. Thiệp tự đóng vào ngày {closes}.</p>
+        <h1>Thiệp của {namesOf(form)}</h1>
+        <p className="lead">Thiệp và slide đã sẵn sàng. Thiệp tự đóng vào ngày {closes}.</p>
+        {blanks.length > 0 && (
+          <div className="sample">
+            <p>
+              <b>Đang dùng dữ liệu mẫu:</b> {blanks.map((b) => b.label).join(", ")}. Bạn thay bằng thông tin thật trước khi
+              gửi khách.
+            </p>
+            <button type="button" className="btn small" onClick={() => setDraft(form)}>
+              Điền thông tin
+            </button>
+          </div>
+        )}
 
         <section className="part">
           <h2>Link gửi khách mời</h2>
@@ -155,6 +171,20 @@ const ManagePage = ({ card }: { card: CardKey }) => {
             <button type="button" className="btn" onClick={() => setDraft(form)}>
               Sửa thiệp
             </button>
+          </div>
+        </section>
+
+        <section className="part">
+          <h2>Slide cưới</h2>
+          <p className="lead">
+            Ảnh cưới của hai bạn chạy có nhạc, cùng kiểu với mẫu thiệp. Chiếu thẳng từ trang này ở tiệc cưới, hoặc tải về
+            thành video MP4.
+          </p>
+          <div className="row">
+            <a className="btn main" href={slide} target="_blank" rel="noreferrer">
+              Mở slide
+            </a>
+            <CopyButton text={slide} label="Sao chép link slide" />
           </div>
         </section>
 

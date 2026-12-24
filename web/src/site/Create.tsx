@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 
 import Editor from "./Editor";
-import { newForm } from "./form";
+import { filled, newForm } from "./form";
+import { visit } from "../track";
 import { Draft, clearDraft, loadDraft, rememberCard, saveDraft } from "./store";
 import { Header, go } from "./ui";
 
@@ -40,8 +41,10 @@ const CreatePage = ({ templateId }: { templateId: string }) => {
         }}
         onDone={async (form, card) => {
           done.current = true;
-          rememberCard({ ...card, names: `${form.groom.trim()} & ${form.bride.trim()}` });
+          const { groom, bride } = filled(form);
+          rememberCard({ ...card, names: `${groom} & ${bride}` });
           await clearDraft();
+          visit(`/tao-xong/${form.templateId}`);
           go(`/?sua=${card.code}#${card.key}`, true);
         }}
       />

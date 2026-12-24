@@ -7,17 +7,19 @@ import { Plugin, defineConfig } from "vite";
 
 const at = (path: string) => fileURLToPath(new URL(path, import.meta.url));
 const MINI_APP = at("../my-wed/src");
+const ADMIN = at("../admin/src");
 
 /**
  * The templates are the mini app's own files (my-wed/src), used as they are. Two things differ here:
  *  - their packages come from web/node_modules, so my-wed needs no install of its own on the build machine;
+ *    the slideshow (admin/src/slide) is shared the same way;
  *  - RSVPs go to the free cards' tables, and links open in a normal browser tab instead of through Zalo.
  */
 const miniAppTemplates = (): Plugin => ({
   name: "mini-app-templates",
   enforce: "pre",
   resolveId(source, importer) {
-    if (!importer?.startsWith(MINI_APP)) return null;
+    if (!importer?.startsWith(MINI_APP) && !importer?.startsWith(ADMIN)) return null;
     // the "@" alias has already been applied by the time this runs
     if (source === `${MINI_APP}/core/invitations`) return at("src/card/invitations.ts");
     if (source === `${MINI_APP}/core/params`) return at("src/card/params.ts");

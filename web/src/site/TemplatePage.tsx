@@ -37,6 +37,9 @@ const TemplatePage = ({ template: t }: { template: TemplateInfo }) => {
               <button type="button" className="btn" onClick={() => setOpen(true)}>
                 Xem thử
               </button>
+              <a className="btn" href={`/slide/${t.id}`} target="_blank" rel="noreferrer">
+                Xem slide cưới
+              </a>
             </div>
             <h2>Trong thiệp có gì</h2>
             <ul className="has">
@@ -46,9 +49,10 @@ const TemplatePage = ({ template: t }: { template: TemplateInfo }) => {
               <li>Album ảnh cưới và nhạc nền</li>
               <li>Khách xác nhận tham dự và gửi lời chúc ngay trên thiệp</li>
               <li>Số tài khoản và mã QR mừng cưới, nếu hai bạn muốn</li>
+              <li>Slide ảnh cưới cùng kiểu, có nhạc, để chiếu ở tiệc hoặc tải về thành video</li>
             </ul>
             <p className="lead">
-              Miễn phí, không cần đăng nhập. Điền thông tin, thêm ảnh là có đường link gửi khách qua Zalo, Messenger hay
+              Miễn phí, không cần đăng nhập. Muốn thử thì bấm tạo ngay, chưa cần điền gì. Điền thông tin, thêm ảnh là có đường link gửi khách qua Zalo, Messenger hay
               tin nhắn. Gửi rồi vẫn sửa được.
             </p>
           </div>

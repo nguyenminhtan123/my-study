@@ -133,10 +133,10 @@ const paint = (theme: SlideTheme, w: number, h: number, art: Scene["art"], card:
     ctx.fillRect(0, 0, w, h);
   }
   if (theme.frame !== "full") {
-    // a soft light in the middle, the edges a touch darker, as paper under a lamp
+    // a soft light in the middle, the edges warmer, as paper under a lamp (brown shade there turned white paper grey)
     const g = ctx.createRadialGradient(w / 2, h / 2, Math.min(w, h) * 0.2, w / 2, h / 2, Math.max(w, h) * 0.75);
-    g.addColorStop(0, "rgba(255,255,255,.10)");
-    g.addColorStop(1, "rgba(60,40,25,.10)");
+    g.addColorStop(0, "rgba(255,250,235,.35)");
+    g.addColorStop(1, "rgba(246,164,96,.30)");
     ctx.fillStyle = g;
     ctx.fillRect(0, 0, w, h);
   }
@@ -251,9 +251,11 @@ const drawCard = (ctx: CanvasRenderingContext2D, sc: Scene, kind: "open" | "clos
   const names = `${text.groom} & ${text.bride}`;
 
   // vertical layout from the middle: art, small line, names, divider, date
-  const titleSize = (landscape ? 150 : 118) * u;
+  let titleSize = (landscape ? 150 : 118) * u;
   font(ctx, theme.titleWeight ?? 400, titleSize, theme.title);
   const oneLine = landscape && ctx.measureText(names).width < maxW;
+  // on two lines, with art above and below, the full size would push the date off a landscape screen
+  if (landscape && !oneLine) titleSize *= 0.78;
   const topH = art.top ? (landscape ? 190 : 230) * u : 0;
   const nameBlock = kind === "open" ? (oneLine ? titleSize * 1.2 : titleSize * 3.1) : 190 * u;
   const block = topH + 70 * u + nameBlock + 150 * u;

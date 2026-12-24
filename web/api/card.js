@@ -1,5 +1,6 @@
 // "/t/<code>[?khach=<name>]": the card page, with the couple's names, date and photo in its <head>, so a link
 // sent in Zalo, Messenger or Facebook shows a proper preview. Those apps do not run the page's scripts.
+// "/slide/<code>" (&slide=1 here, see vercel.json) is the couple's slideshow; "/slide/t33" a template's sample.
 const SUPABASE = process.env.VITE_SUPABASE_URL;
 const KEY = process.env.VITE_SUPABASE_ANON_KEY;
 
@@ -40,6 +41,7 @@ const photoOf = (data) => {
 export async function GET(request) {
   const url = new URL(request.url);
   const code = (url.searchParams.get("code") ?? url.pathname.split("/").pop() ?? "").trim().toLowerCase();
+  const slide = url.searchParams.has("slide");
   const guest = (url.searchParams.get("khach") ?? "").trim().slice(0, 60);
 
   // undefined: could not ask, the page itself will try again; null: no such card
@@ -47,6 +49,7 @@ export async function GET(request) {
   const [shell] = await Promise.all([
     fetch(new URL("/card.html", url.origin)).then((r) => (r.ok ? r.text() : "")).catch(() => ""),
     (async () => {
+      if (slide && /^t\d\d$/.test(code)) return; // the sample: nothing to look up
       if (!/^[a-z0-9-]{6,64}$/.test(code)) card = null;
       else card = (await rpc("free_get", code)) ?? (await rpc("get_invitation", code));
     })().catch((e) => console.error(e.message)),
@@ -62,8 +65,8 @@ export async function GET(request) {
   if (card) {
     const { data } = card;
     const day = dayOf(data.weddingISO);
-    const title = `Thiệp cưới ${data.groom} & ${data.bride}`;
-    const text = [day && `${day}.`, guest ? `Kính mời ${guest} đến chung vui.` : "Trân trọng kính mời bạn đến chung vui."]
+    const title = `${slide ? "Slide" : "Thiệp"} cưới ${data.groom} & ${data.bride}`;
+    const text = slide ? `Slide ảnh cưới của ${data.groom} & ${data.bride}${day && `. ${day}`}.` : [day && `${day}.`, guest ? `Kính mời ${guest} đến chung vui.` : "Trân trọng kính mời bạn đến chung vui."]
       .filter(Boolean)
       .join(" ");
     const image = photoOf(data) ?? `${url.origin}/thumbs/${card.template_id}.jpg`;

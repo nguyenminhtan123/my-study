@@ -26,8 +26,8 @@ const HomePage = () => {
           <div>
             <h1>Tự làm thiệp cưới online, miễn phí</h1>
             <p>
-              Chọn một mẫu, điền thông tin và thêm ảnh cưới của hai bạn. Xong là có đường link để gửi khách mời, không
-              cần đăng nhập.
+              Chọn một mẫu là có ngay thiệp và slide cưới để xem thử. Điền thông tin, thêm ảnh của hai bạn rồi gửi đường
+              link cho khách mời. Không cần đăng nhập.
             </p>
             <a className="btn main" href="#mau">
               Chọn mẫu thiệp
@@ -95,7 +95,8 @@ const HomePage = () => {
         <h2>Về thông tin của hai bạn</h2>
         <p>
           Ai có đường link thiệp đều xem được thiệp. Lời chúc và xác nhận tham dự chỉ hai bạn đọc được, qua link quản lý.
-          Thiệp tự đóng sau ngày cưới 30 ngày, và hai bạn có thể xóa thiệp cùng toàn bộ ảnh bất cứ lúc nào.
+          Trang có đếm lượt truy cập (quốc gia, loại máy, trình duyệt), không ghi tên hay nội dung thiệp. Thiệp tự đóng sau
+          ngày cưới 30 ngày, và hai bạn có thể xóa thiệp cùng toàn bộ ảnh bất cứ lúc nào.
         </p>
       </footer>
 
