@@ -14,7 +14,7 @@ khách mời. Không cần đăng nhập.
 - `/mau/<tên mẫu>`: trang riêng từng mẫu cho Google, dựng sẵn thành HTML lúc build (`prerender.mjs`), cùng `sitemap.xml`
   và `robots.txt`. Mẫu mới thì thêm lời tả vào `src/site/templates.ts`.
 - Thiệp của khách và link quản lý được đánh dấu `noindex` (`vercel.json`, `api/card.js`), không hiện trên Google.
-- Có tên miền riêng thì gắn vào Vercel rồi deploy lại, và sửa `SITE` trong `admin/src/catalog.ts`.
+- Có tên miền riêng thì gắn vào Vercel, sửa `SITE` trong `web/prerender.mjs` và `admin/src/catalog.ts` rồi deploy lại.
 - Mở trên máy tính thì thiệp nằm trong khung cỡ điện thoại.
 
 ## Dữ liệu

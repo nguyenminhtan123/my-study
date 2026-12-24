@@ -4,8 +4,8 @@ import { copyFileSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "no
 
 import { pages, thumbs } from "./dist-ssr/prerender.js";
 
-// on Vercel this is the site's own domain, so buying one needs no change here
-const SITE = `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL || "thiep-cuoi-mien-phi.vercel.app"}`;
+// the address search engines should list; the project's older address (thiep-cuoi-mien-phi) still opens the site
+const SITE = "https://thiepcuoinhatee.vercel.app";
 const esc = (s) => s.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
 
 const shell = readFileSync("dist/index.html", "utf8");

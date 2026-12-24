@@ -56,6 +56,6 @@ export const SONGS: { id: string; name: string }[] = [
 ];
 
 /** The public site (web/); invitation links are <SITE>/t/<code> */
-export const SITE = "https://thiep-cuoi-mien-phi.vercel.app";
+export const SITE = "https://thiepcuoinhatee.vercel.app";
 
 export const MIN_ALBUM = 4;

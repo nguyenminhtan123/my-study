@@ -1,6 +1,6 @@
 # Kế hoạch: Gallery mẫu thiệp cưới online (Zalo Mini App)
 
-> **Đổi hướng (24/12/2026, chủ repo chốt):** không kinh doanh trên Zalo Mini App nữa, chuyển sang web. Tên doanh nghiệp: **Thiệp Cưới Nhà Tee**. Tạm thời miễn phí hết để khách trải nghiệm, thu phí sau. Link khách mời là link web (`/t/<mã>`), cả thiệp tạo trong admin. Tạm dùng địa chỉ https://thiep-cuoi-mien-phi.vercel.app, chưa mua tên miền. Các phần về Mini App bên dưới là kế hoạch cũ.
+> **Đổi hướng (24/12/2026, chủ repo chốt):** không kinh doanh trên Zalo Mini App nữa, chuyển sang web. Tên doanh nghiệp: **Thiệp Cưới Nhà Tee**. Tạm thời miễn phí hết để khách trải nghiệm, thu phí sau. Link khách mời là link web (`/t/<mã>`), cả thiệp tạo trong admin. Tạm dùng địa chỉ https://thiepcuoinhatee.vercel.app, chưa mua tên miền. Các phần về Mini App bên dưới là kế hoạch cũ.
 
 Trạng thái: **bước 1 (tái cấu trúc) và bước 2 (gallery) đã xong**, giao diện mẫu 1 giữ nguyên (so ảnh 10/10 giống hệt, xem `tools/visual-check/`). Chưa deploy bản có gallery. Bước 3 trở đi chưa làm.
 App hiện tại: `my-wed/` (React + TypeScript + zmp-ui + Vite), là 1 thiệp cưới đơn.
