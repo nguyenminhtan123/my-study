@@ -1006,17 +1006,11 @@ summary::-webkit-details-marker {
   .quick .q-slide {
     grid-area: slide;
     min-height: 0;
-    container-type: size;
   }
   .quick .q-slide iframe {
-    width: min(100cqw, 100cqh * 16 / 9);
-    height: auto;
-    aspect-ratio: 16 / 9;
     border-radius: 16px;
   }
   .quick .q-slide:fullscreen iframe {
-    width: 100%;
-    height: 100%;
     border-radius: 0;
   }
   .quick footer {

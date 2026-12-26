@@ -1,6 +1,6 @@
 import "./slide.css";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { CSSProperties, useCallback, useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 
 import { Scene, drawFrame, lap, want } from "../../../admin/src/slide/render";
@@ -9,6 +9,7 @@ import { code } from "../card/row";
 import Download from "./Download";
 import { Expand, Images, Pause, Play, Save, Skip, Sound, SoundOff } from "./icons";
 import Photos from "./Photos";
+import Stage from "./Stage";
 import { Music } from "./Songs";
 import { Mine, cardSongOff, loadMine, loadSongs } from "./mine";
 import { Show, load, prepare, settled, showOf, withMine } from "./show";
@@ -28,10 +29,19 @@ if (live)
     onWanted?.(wanted);
   });
 
-/** Pixels to draw for the window: sharp on a TV, light enough for a phone. */
+/**
+ * Where the slideshow is drawn. It is made for the wide screen of the party: a window of that kind is filled, a phone
+ * held upright and the site's previews show it on the stage of a wedding hall (Stage.tsx). `w`, `h`: pixels to
+ * draw, sharp on a TV, light enough for a phone; `css`: how wide it stands on the page.
+ */
 const screenSize = () => {
-  const k = Math.min(devicePixelRatio || 1, 1920 / Math.max(innerWidth, innerHeight));
-  return { w: Math.round(innerWidth * k), h: Math.round(innerHeight * k) };
+  const [W, H] = [innerWidth, innerHeight];
+  const whole = W >= screen.width - 1 && H >= screen.height * 0.95 && W > H;
+  const stage = live ? !whole : W < H;
+  const css = stage ? Math.round(Math.min(W * 0.92, H * 0.6 * (16 / 9))) : W;
+  const high = stage ? (css * 9) / 16 : H;
+  const k = Math.min(devicePixelRatio || 1, 1920 / Math.max(css, high));
+  return { stage, css, w: Math.round(css * k), h: Math.round(high * k) };
 };
 const useScreen = () => {
   const [size, setSize] = useState(screenSize);
@@ -82,7 +92,7 @@ const Player = ({ show: card }: { show: Show }) => {
   const { songs } = show;
   const canvas = useRef<HTMLCanvasElement>(null);
   const audio = useRef<HTMLAudioElement>(null);
-  const { w, h } = useScreen();
+  const { stage, css, w, h } = useScreen();
   const [scene, setScene] = useState<Scene | null>(null);
   const [failed, setFailed] = useState(false);
   const [started, setStarted] = useState(live);
@@ -148,7 +158,8 @@ const Player = ({ show: card }: { show: Show }) => {
     };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
-  }, [scene, playing]);
+    // turned from upright to wide, the canvas is another one
+  }, [scene, playing, stage]);
 
   useAwake(playing && !live);
 
@@ -174,10 +185,15 @@ const Player = ({ show: card }: { show: Show }) => {
     setStarted(true);
     play(true);
   };
-  const fullscreen = () =>
-    (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen()).catch(
-      () => undefined,
-    );
+  const fullscreen = () => {
+    if (document.fullscreenElement) return void document.exitFullscreen().catch(() => undefined);
+    // the show is wide: a phone that can (Android) turns with it
+    type Turn = ScreenOrientation & { lock?: (to: string) => Promise<void> };
+    document.documentElement
+      .requestFullscreen()
+      .then(() => (screen.orientation as Turn | undefined)?.lock?.("landscape"))
+      .catch(() => undefined);
+  };
   const open = (which: "save" | "photos") => {
     play(false);
     setBox(which);
@@ -218,15 +234,21 @@ const Player = ({ show: card }: { show: Show }) => {
 
   if (failed) return <Notice title="Chưa mở được slide" text="Vui lòng tải lại trang." />;
   const idle = playing && !awake;
+  const picture = (
+    <canvas
+      ref={canvas}
+      aria-label={`Slide cưới ${show.text.groom} và ${show.text.bride}`}
+      onPointerDown={() => (woke.current = idle)}
+      // a tap that only brings the controls back does not stop the show
+      onClick={() => started && !live && !woke.current && play(!playing)}
+    />
+  );
   return (
-    <div className={idle ? "show idle" : "show"} style={{ background: themeOf(show.template).bg }}>
-      <canvas
-        ref={canvas}
-        aria-label={`Slide cưới ${show.text.groom} và ${show.text.bride}`}
-        onPointerDown={() => (woke.current = idle)}
-        // a tap that only brings the controls back does not stop the show
-        onClick={() => started && !live && !woke.current && play(!playing)}
-      />
+    <div
+      className={["show", idle && "idle", stage && "on-stage", live && "live"].filter(Boolean).join(" ")}
+      style={{ background: themeOf(show.template).bg, "--u": `${css / 100}px` } as CSSProperties}
+    >
+      {stage ? <Stage>{picture}</Stage> : picture}
       {!scene && <p className="s-wait">Đang tải ảnh…</p>}
       {!live && (
         <audio
@@ -253,6 +275,7 @@ const Player = ({ show: card }: { show: Show }) => {
           <button type="button" onClick={() => open("save")}>
             <Save /> Tải video
           </button>
+          {stage && <p>Xoay ngang máy để xem toàn màn hình</p>}
         </div>
       )}
       {scene && started && !live && (

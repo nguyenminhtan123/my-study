@@ -20,6 +20,154 @@ body {
   width: 100%;
   height: 100%;
 }
+/* ---------- a wedding hall around the screen (Stage.tsx) ---------- */
+.hall {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: #ffdcae;
+}
+.hall > div {
+  position: absolute;
+  inset: 0;
+}
+/* cream drapes, lit warm from below */
+.h-wall {
+  background:
+    radial-gradient(ellipse calc(70 * var(--u)) calc(52 * var(--u)) at 50% 44%, rgba(255, 250, 235, 0.95), rgba(255, 238, 205, 0.55) 55%, transparent 100%),
+    linear-gradient(rgba(214, 112, 62, 0.32), transparent 30%, transparent 60%, rgba(255, 150, 90, 0.35)),
+    repeating-linear-gradient(90deg, rgba(196, 118, 62, 0.34) 0, rgba(255, 246, 228, 0.5) calc(1.6 * var(--u)), rgba(255, 236, 205, 0) calc(3.4 * var(--u)), rgba(196, 118, 62, 0.34) calc(5 * var(--u))),
+    #ffe3bd;
+}
+.h-lights {
+  --lamp: radial-gradient(circle, #fffdf0 0 9%, rgba(255, 221, 145, 0.55) 22%, transparent 60%);
+  background:
+    var(--lamp) calc(50% - 2 * var(--u)) calc(-1 * var(--u)) / calc(11 * var(--u)) calc(7 * var(--u)),
+    var(--lamp) calc(50% + 3 * var(--u)) calc(3 * var(--u)) / calc(17 * var(--u)) calc(11 * var(--u));
+  -webkit-mask-image: linear-gradient(#000, transparent calc(24 * var(--u)));
+  mask-image: linear-gradient(#000, transparent calc(24 * var(--u)));
+}
+.hall > .h-floor {
+  top: calc(var(--mid) + 38 * var(--u));
+  background:
+    radial-gradient(ellipse 60% calc(30 * var(--u)) at 50% 0, rgba(255, 252, 240, 0.9), transparent),
+    linear-gradient(#f9cc9e, #f2a877 calc(40 * var(--u)), #ea9163);
+}
+.hall > .h-set {
+  inset: var(--mid) auto auto 50%;
+}
+.h-set > * {
+  position: absolute;
+}
+.h-screen {
+  box-sizing: content-box;
+  left: calc(-50 * var(--u));
+  top: calc(-28.125 * var(--u));
+  width: calc(100 * var(--u));
+  height: calc(56.25 * var(--u));
+  border-radius: calc(0.6 * var(--u));
+  box-shadow:
+    0 0 0 calc(0.9 * var(--u)) #6d2f1c,
+    0 0 0 calc(1.5 * var(--u)) #e9b961,
+    0 0 calc(14 * var(--u)) calc(2 * var(--u)) rgba(255, 244, 214, 0.95),
+    0 calc(3 * var(--u)) calc(9 * var(--u)) rgba(150, 62, 22, 0.4);
+}
+.h-screen canvas {
+  border-radius: inherit;
+  -webkit-box-reflect: below calc(11 * var(--u)) linear-gradient(transparent 68%, rgba(0, 0, 0, 0.3));
+}
+.h-top {
+  left: calc(-32 * var(--u));
+  top: calc(-37.5 * var(--u));
+  width: calc(64 * var(--u));
+}
+/* the front of the stage, with its row of flowers */
+.h-step {
+  left: calc(-78 * var(--u));
+  top: calc(34 * var(--u));
+  width: calc(156 * var(--u));
+  height: calc(4.6 * var(--u));
+  background: linear-gradient(#fffaf0, #ffe9cb 30%, #f3c393);
+  box-shadow: 0 calc(1 * var(--u)) calc(3 * var(--u)) rgba(150, 62, 22, 0.35);
+}
+.h-row {
+  left: calc(-56 * var(--u));
+  top: calc(28.4 * var(--u));
+  width: calc(40 * var(--u));
+}
+.h-row.h-right {
+  left: calc(16 * var(--u));
+}
+.h-row.h-mid {
+  left: calc(-19 * var(--u));
+  top: calc(29.4 * var(--u));
+  width: calc(38 * var(--u));
+}
+.h-bouquet {
+  left: calc(-61 * var(--u));
+  top: calc(18.5 * var(--u));
+  width: calc(16 * var(--u));
+}
+.h-bouquet.h-right {
+  left: calc(45 * var(--u));
+}
+.h-candles {
+  left: calc(-74 * var(--u));
+  top: calc(5 * var(--u));
+  width: calc(16 * var(--u));
+}
+.h-candles.h-right {
+  left: calc(58 * var(--u));
+}
+.h-set > img.h-right {
+  transform: scaleX(-1);
+}
+.h-near {
+  position: absolute;
+  bottom: calc(-29 * var(--u));
+  left: calc(50% - 82 * var(--u));
+  width: calc(44 * var(--u));
+  filter: blur(calc(0.7 * var(--u)));
+}
+.h-near.h-right {
+  left: calc(50% + 38 * var(--u));
+  transform: scaleX(-1);
+}
+/* upright phone: the buttons stand on the floor, clear of the screen */
+.on-stage .s-start {
+  top: calc(var(--mid) + 50 * var(--u));
+  bottom: auto;
+  width: 100%;
+}
+/* where the middle of the screen hangs: higher on a short phone, so the buttons fit under it */
+.show {
+  --mid: 46%;
+}
+.on-stage:not(.live) {
+  --mid: min(46%, calc(100% - 50 * var(--u) - 180px));
+}
+@media (max-width: 380px) {
+  .on-stage .s-start {
+    gap: 8px;
+  }
+  .on-stage .s-start button {
+    padding: 0 12px;
+    font-size: 15px;
+  }
+}
+@media (max-width: 350px) {
+  .on-stage .s-start svg {
+    display: none;
+  }
+}
+.on-stage .s-start p {
+  width: 200px;
+  margin: 0 60px;
+  text-wrap: balance;
+  font-size: 15px;
+  text-align: center;
+}
+
 .s-wait {
   position: fixed;
   inset: auto 0 45%;

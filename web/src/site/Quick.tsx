@@ -85,7 +85,7 @@ const Look = ({ form, card, onChange, onDone }: {
           <Phone form={form} view="card" quick />
         </div>
         <div className="q-slide" data-off={!slide || undefined} aria-hidden={!slide} ref={screen}>
-          {(slide || ready) && (wide ? <Preview form={form} view="slide" /> : <Phone form={form} view="slide" on={slide} />)}
+          {(slide || ready) && <Preview form={form} view="slide" on={slide} />}
         </div>
       </main>
       <footer>
