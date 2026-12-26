@@ -48,7 +48,7 @@ Python cần Pillow; đặt `PYTHON=` nếu dùng venv.
 
 ## Video hướng dẫn tự tạo thiệp trên web
 
-`my-wed/scripts/design/guide-web/make.sh <thư mục ra>`: quay trang web thật trong khung điện thoại (mẫu Nắng đồng hoa), có chữ từng bước, chấm bấm và phóng to chỗ cần nhìn. Kịch bản nằm trong `rec.mjs` (`scenes`). Không tạo thiệp thật, tên và link đều là ví dụ.
+`my-wed/scripts/design/guide-web/make.sh <thư mục ra>`: quay trang web thật trong khung điện thoại (mẫu Nắng đồng hoa), có chữ từng bước, chấm bấm và phóng to chỗ cần nhìn. Theo luồng tạo nhanh: gõ tên và chọn ảnh ở trang chủ, xem thiệp và slide, đổi mẫu, điền thêm, tạo link. Trả về video và ảnh bìa. Cần dựng `web/` trước với `VITE_SUPABASE_URL=https://mock.supabase.co`. Kịch bản nằm trong `rec.mjs` (`scenes`). Không tạo thiệp thật, tên và link đều là ví dụ.
 
 ## Không được quay (TikTok gỡ vì "Thông tin cá nhân")
 

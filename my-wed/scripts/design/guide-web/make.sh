@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Records the t33 guide video (see rec.mjs) into <outDir>/t33-huong-dan.mp4. About two minutes.
+# Records the t33 guide video (see rec.mjs) and its cover into <outDir>. About two minutes.
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd); root=$(cd "$here/../../../.." && pwd); out=$(realpath -m "$1"); mkdir -p "$out"
 tmp=$(mktemp -d); trap 'rm -rf "$tmp"' EXIT; cd "$tmp"; mkdir m all
@@ -12,8 +12,12 @@ for f in album1 album2 album3 album4 cover destiny; do
   v=$warm; [ $f = album4 ] && v=$gold
   ffmpeg -v error -i "$root/my-wed/src/static/t33/demo/$f.webp" -vf "$v" -q:v 2 $f.jpg
 done
-pids=(); for g in hook,make pick,more names,open photos,guest slide,end; do node "$here/rec.mjs" $g & pids+=($!); done
+pids=(); for g in hook,home look swap fill,make guest,open more slide,end; do node "$here/rec.mjs" $g & pids+=($!); done
 for p in "${pids[@]}"; do wait "$p"; done
-i=0; for k in hook pick names photos make guest open more slide end; do for f in fr/$k/*.jpg; do ln -s "../$f" "all/$(printf %05d $i).jpg"; i=$((i+1)); done; done
+i=0; for k in hook home look swap fill make guest open more slide end; do for f in fr/$k/*.jpg; do ln -s "../$f" "all/$(printf %05d $i).jpg"; i=$((i+1)); done; done
 ffmpeg -v error -y -framerate 30 -i all/%05d.jpg -vf "scale=out_range=tv:out_color_matrix=bt709,format=yuv420p" \
   -color_primaries bt709 -color_trc bt709 -colorspace bt709 -c:v libx264 -preset fast -crf 18 -movflags +faststart "$out/t33-huong-dan.mp4"
+
+# the cover: the last frame of the opening, warmed
+ffmpeg -v error -y -i "$out/t33-huong-dan.mp4" -vf "select=eq(n\,126),eq=gamma=1.28:saturation=1.12,colorbalance=rs=.20:gs=.02:bs=-.10:rm=.14:bm=-.12:rh=.05:bh=-.05" -frames:v 1 -q:v 1 cover-frame.jpg
+node "$here/cover.mjs" cover-frame.jpg "$out/t33-huong-dan-cover.jpg"
