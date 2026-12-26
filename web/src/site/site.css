@@ -221,15 +221,6 @@ small {
   gap: 10px;
   align-content: start;
 }
-.gallery button {
-  padding: 0;
-  overflow: hidden;
-  border: 0;
-  border-radius: 16px;
-  background: var(--peach);
-  box-shadow: 0 6px 20px rgba(160, 60, 30, 0.16);
-  cursor: zoom-in;
-}
 .gallery img {
   width: 100%;
   height: auto;
@@ -238,7 +229,11 @@ small {
   object-position: 50% 0;
   transition: transform 0.35s ease;
 }
-.gallery button:hover img {
+.gallery .pic {
+  overflow: hidden;
+  border-radius: 16px;
+}
+.gallery .pic:hover img {
   transform: scale(1.03);
 }
 .gallery h3 a {
@@ -273,14 +268,13 @@ small {
   background: linear-gradient(160deg, #ffd9a0, #ffb48c 70%, #ff9c80);
 }
 .about .cover {
+  display: block;
   width: min(100%, 230px);
-  padding: 0;
   overflow: hidden;
   border: 5px solid var(--card);
   border-radius: 22px;
   background: var(--peach);
   box-shadow: 0 14px 34px rgba(150, 40, 20, 0.24);
-  cursor: zoom-in;
 }
 .about .cover img {
   width: 100%;
@@ -631,6 +625,170 @@ summary::-webkit-details-marker {
   box-shadow: 0 18px 50px rgba(150, 50, 20, 0.28);
 }
 
+/* ---------- quick look: names and photos in, card and slideshow out ---------- */
+.q-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.q-fields span {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 15px;
+  font-weight: 600;
+}
+.q-fields .btn {
+  position: relative;
+}
+.q-fields [type="file"] {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+.q-fields .btn:focus-within {
+  outline: 3px solid var(--red);
+  outline-offset: 2px;
+}
+.start {
+  display: grid;
+  gap: 12px;
+  max-width: 460px;
+}
+.start .q-fields .btn {
+  grid-column: 1 / -1;
+}
+.hide {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.quick {
+  display: grid;
+  grid-template: "top" auto "look" minmax(0, 1fr) "strip" auto "bar" auto / minmax(0, 1fr);
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+}
+.quick .top {
+  grid-area: top;
+  gap: 0;
+  width: 100%;
+  min-height: 0;
+  padding: 6px 10px 6px 0;
+}
+.quick .brand {
+  flex: none;
+  justify-content: center;
+  width: 44px;
+  font-size: 0;
+}
+.quick .brand::before {
+  content: "\2039";
+  font: 400 34px/1 var(--sans);
+}
+.quick fieldset {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.quick .q-fields {
+  grid-template-columns: repeat(2, minmax(0, 1fr)) auto;
+  gap: 8px;
+}
+.quick .q-fields span {
+  display: none;
+}
+.quick .q-fields input,
+.quick .q-fields .btn {
+  min-height: 44px;
+  padding: 0 12px;
+}
+.quick main {
+  grid-area: look;
+  position: relative;
+  background: var(--butter);
+}
+.quick main > div {
+  position: absolute;
+  inset: 0;
+}
+.quick [data-off] {
+  visibility: hidden;
+}
+.quick iframe {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: var(--card);
+}
+.q-phone {
+  display: flex;
+  justify-content: center;
+  height: 100%;
+}
+.quick .strip {
+  grid-area: strip;
+  gap: 8px;
+  margin: 0;
+  padding: 8px 12px;
+}
+.quick .strip button,
+.quick .strip img {
+  width: 44px;
+  height: 60px;
+}
+.quick .strip button {
+  border-radius: 7px;
+}
+.quick footer {
+  grid-area: bar;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 0 12px calc(10px + env(safe-area-inset-bottom, 0px));
+}
+.quick footer p {
+  flex: 1 0 100%;
+}
+.quick footer p:empty {
+  display: none;
+}
+.quick footer .btn {
+  flex: 1 0 auto;
+  padding: 0 12px;
+}
+.seg {
+  display: flex;
+  flex: 1 0 auto;
+  padding: 3px;
+  border-radius: 999px;
+  background: #ffdcb8;
+}
+.seg button {
+  flex: 1;
+  min-width: 56px;
+  min-height: 44px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  font-weight: 600;
+  cursor: pointer;
+}
+.seg [aria-pressed="true"] {
+  background: var(--card);
+  color: var(--red-deep);
+}
+
 /* ---------- manage ---------- */
 .manage {
   max-width: 720px;
@@ -714,6 +872,12 @@ summary::-webkit-details-marker {
 }
 /* a phone held sideways: leave the height to the card and the form */
 @media (max-height: 480px) {
+  .quick .strip {
+    display: none;
+  }
+  .quick footer {
+    padding-top: 6px;
+  }
   .actions,
   .sheet-bar {
     padding-top: 4px;
@@ -778,7 +942,93 @@ summary::-webkit-details-marker {
     grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
   }
 }
+@media (max-width: 359px) {
+  .quick footer .btn,
+  .quick .q-fields .btn {
+    padding: 0 9px;
+    font-size: 14px;
+  }
+  .seg button {
+    min-width: 0;
+    padding: 0 8px;
+    font-size: 14px;
+  }
+}
 @media (min-width: 960px) {
+  .quick {
+    grid-template: "top top" auto "strip look" auto "slide look" minmax(0, 1fr) "bar look" auto / minmax(0, 1fr) auto;
+    column-gap: 40px;
+    max-width: 1720px;
+    margin: 0 auto;
+    padding: 0 20px;
+  }
+  .quick .top {
+    max-width: none;
+    padding: 14px 0 6px;
+  }
+  .quick .brand {
+    width: auto;
+    margin-right: 40px;
+    font-size: 20px;
+  }
+  .quick .brand::before {
+    content: none;
+  }
+  .quick fieldset {
+    flex: 0 1 620px;
+  }
+  .quick .q-fields {
+    gap: 12px;
+  }
+  .quick .strip {
+    margin: 0 -8px;
+    padding: 10px 8px 12px;
+  }
+  .quick .strip button,
+  .quick .strip img {
+    width: 58px;
+    height: 88px;
+  }
+  .quick main {
+    display: contents;
+  }
+  .quick main > div {
+    position: static;
+  }
+  .quick .q-card {
+    grid-area: look;
+    width: min(390px, calc((100vh - 110px) * 0.52));
+    margin: 8px 0 20px;
+    overflow: hidden;
+    border: 8px solid #5b2119;
+    border-radius: 34px;
+  }
+  .quick .q-slide {
+    grid-area: slide;
+    min-height: 0;
+    container-type: size;
+  }
+  .quick .q-slide iframe {
+    width: min(100cqw, 100cqh * 16 / 9);
+    height: auto;
+    aspect-ratio: 16 / 9;
+    border-radius: 16px;
+  }
+  .quick .q-slide:fullscreen iframe {
+    width: 100%;
+    height: 100%;
+    border-radius: 0;
+  }
+  .quick footer {
+    padding: 14px 0 20px;
+  }
+  .quick footer p {
+    flex: 1;
+  }
+  .quick footer .btn {
+    flex: none;
+    padding: 0 22px;
+  }
   .editor {
     display: grid;
     grid-template-columns: minmax(0, 1fr) 406px;

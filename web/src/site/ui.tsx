@@ -60,6 +60,18 @@ export const CopyButton = ({ text, label = "Sao chép" }: { text: string; label?
   );
 };
 
+// the pages are also made ready at build time, where there is no window
+const wideQuery = typeof window === "undefined" ? null : window.matchMedia("(min-width: 960px)");
+export const useWide = () => {
+  const [wide, setWide] = useState(!!wideQuery?.matches);
+  useEffect(() => {
+    const on = () => setWide(!!wideQuery?.matches);
+    wideQuery?.addEventListener("change", on);
+    return () => wideQuery?.removeEventListener("change", on);
+  }, []);
+  return wide;
+};
+
 /** Full-screen sheet over the page; Escape closes it. */
 export const Sheet = ({
   label,

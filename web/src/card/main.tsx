@@ -30,6 +30,11 @@ const loadTemplate = async (id: string) => {
 
 const query = new URLSearchParams(location.search);
 const live = query.get("live") === "1";
+/** the site's quick look: with music, and opened by itself so the names show without a tap */
+const quick = query.get("nhanh") === "1";
+/** what a guest taps to open the templates that start closed */
+const OPENERS =
+  ".wd-env, .t03-cloth, .t11-wax, .t14-gate-btn, .t15-env-seal, .t26-doors, .t27-env, .t28-intro, .t29-intro, .t30-intro, .t31-intro, .t35-intro";
 
 /** On a computer the card lies in a book (desk.tsx): once loaded, it stays shut until the book around it is open. */
 const bookOpen = () =>
@@ -87,8 +92,17 @@ const Card = () => {
     document.title = names[0] && names[1] ? `Thiệp cưới ${names[0]} & ${names[1]}` : "Thiệp mời cưới";
   }, [names[0], names[1]]);
 
+  const data = typeof state === "object" ? mergeInvitationData(state.sample, live ? edits : state.own) : null;
+  const shape = data && live ? shapeOf(data) : "card";
+  const loaded = !!data;
+  useEffect(() => {
+    if (!quick || !loaded) return undefined;
+    const t = window.setTimeout(() => document.querySelector<HTMLElement>(OPENERS)?.click(), 1300);
+    return () => window.clearTimeout(t);
+  }, [loaded, shape]);
+
   if (state === "loading") return <LoadingScreen />;
-  if (typeof state === "string") {
+  if (typeof state === "string" || !data) {
     return (
       <div className="iv-page">
         <div className="iv-box">
@@ -108,12 +122,11 @@ const Card = () => {
     );
   }
 
-  const { Component, sample } = state;
-  const data = mergeInvitationData(sample, live ? edits : state.own);
+  const { Component } = state;
   return (
     <>
-      {!live && <MusicPlayer song={data.music} corner />}
-      <Component key={live ? shapeOf(data) : "card"} data={data} />
+      {(!live || quick) && <MusicPlayer song={data.music} corner />}
+      <Component key={shape} data={data} />
       {!live && <Preloader names={[data.groom, data.bride]} beforeOpen={inBook ? bookOpen : undefined} afterFade />}
     </>
   );

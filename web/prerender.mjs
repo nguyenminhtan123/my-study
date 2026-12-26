@@ -30,8 +30,15 @@ for (const p of pages) {
     <meta property="og:description" content="${esc(p.about)}" />
     <meta property="og:image" content="${SITE}${p.image}" />
     ${css}`;
-  // "/?thiep=", "/?mau=", "/?sua=" are served this same file: drop the gallery before it is painted
-  const clear = p.path === "/" ? `<script>if (location.search.length > 1 && /[?&](thiep|xem|mau|sua)=/.test(location.search)) document.getElementById("app").textContent = "";</script>` : "";
+  // "/?thiep=", "/?thu=", "/?mau=", "/?sua=" are served this same file: drop the gallery before it is painted.
+  // A card ("/?thiep=", "/?xem=") must not wear the site's styles either: they would recolour its names.
+  const clear =
+    p.path === "/"
+      ? `<script>(function (q) {
+  if (/[?&](thiep|xem|thu|mau|sua)=/.test(q)) document.getElementById("app").textContent = "";
+  if (/[?&](thiep|xem)=/.test(q)) document.querySelectorAll("link[rel=stylesheet]").forEach(function (l) { l.remove(); });
+})(location.search);</script>`
+      : "";
   const html = shell
     .replace(/<!--head-->[\s\S]*?<!--\/head-->/, () => head)
     .replace('<div id="app"></div>', () => `<div id="app">${p.html}</div>${clear}`);

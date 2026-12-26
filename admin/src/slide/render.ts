@@ -103,6 +103,38 @@ export const loadImage = (src: string) =>
     im.src = src;
   });
 
+/** Width over height, known from the first bytes of the file. The rest goes on loading and is there when needed. */
+export const loadShape = (src: string, first = false) =>
+  new Promise<number>((ok, fail) => {
+    const im = new Image();
+    im.crossOrigin = "anonymous";
+    im.setAttribute("fetchpriority", first ? "high" : "low");
+    let timer = 0;
+    const look = () => {
+      if (!im.naturalWidth) return;
+      window.clearInterval(timer);
+      ok(im.naturalWidth / im.naturalHeight);
+    };
+    im.onload = look;
+    im.onerror = () => {
+      window.clearInterval(timer);
+      fail(new Error(`Không tải được ảnh: ${src}`));
+    };
+    im.src = src;
+    timer = window.setInterval(look, 30);
+  });
+
+const loadArt = async (theme: SlideTheme) => {
+  const art: Scene["art"] = {};
+  await Promise.all(
+    ART.map(async (k) => {
+      const src = theme[k];
+      if (src) art[k] = await loadImage(src).catch(() => undefined);
+    }),
+  );
+  return art;
+};
+
 const canvas = (w: number, h: number) => {
   const c = document.createElement("canvas");
   c.width = Math.max(1, Math.round(w));
@@ -277,19 +309,14 @@ const paint = (colour: string, sc: { opt: SlideOptions; art: Scene["art"] }, gra
 const unit = ({ width: w, height: h }: SlideOptions) => (w > h ? Math.min(w / 1920, h / 1080) : Math.min(w / 1080, h / 1920));
 
 export const buildScene = async (theme: SlideTheme, text: SlideText, list: SlidePhoto[], opt: SlideOptions): Promise<Scene> => {
-  const art: Scene["art"] = {};
-  await Promise.all(
-    ART.map(async (k) => {
-      const src = theme[k];
-      if (src) art[k] = await loadImage(src).catch(() => undefined);
-    }),
-  );
-  const photos = await Promise.all(
-    list.map(async ({ src, ar }): Promise<Photo> => {
-      const im = ar ? null : await loadImage(src);
-      return { src, ar: im ? im.naturalWidth / im.naturalHeight : ar!, img: null, busy: false, fx: 0.5, fy: 0.42 };
-    }),
-  );
+  const [art, photos] = await Promise.all([
+    loadArt(theme),
+    Promise.all(
+      list.map(
+        async ({ src, ar }, i): Promise<Photo> => ({ src, ar: ar ?? (await loadShape(src, !i)), img: null, busy: false, fx: 0.5, fy: 0.42 }),
+      ),
+    ),
+  ]);
   return {
     theme,
     text,

@@ -11,12 +11,22 @@ import { Expand, Images, Pause, Play, Save, Skip, Sound, SoundOff } from "./icon
 import Photos from "./Photos";
 import { Music } from "./Songs";
 import { Mine, cardSongOff, loadMine, loadSongs } from "./mine";
-import { Show, load, prepare, showOf, withMine } from "./show";
+import { Show, load, prepare, settled, showOf, withMine } from "./show";
 
 // The wedding slideshow of a card: same names, date, photos, song and look. Plays full screen in the browser, to
 // show at the party (the names once, then the photos round and round), or is saved as a video. The drawing is the admin web's (admin/src/slide).
 
 const live = new URLSearchParams(location.search).get("live") === "1";
+
+// the site's quick look keeps the show ready out of sight, and starts it when it is wanted
+let wanted = true;
+let onWanted: ((on: boolean) => void) | undefined;
+if (live)
+  addEventListener("message", (e) => {
+    if (e.origin !== location.origin || e.data?.type !== "slide-on" || e.data.on === wanted) return;
+    wanted = e.data.on;
+    onWanted?.(wanted);
+  });
 
 /** Pixels to draw for the window: sharp on a TV, light enough for a phone. */
 const screenSize = () => {
@@ -76,13 +86,22 @@ const Player = ({ show: card }: { show: Show }) => {
   const [scene, setScene] = useState<Scene | null>(null);
   const [failed, setFailed] = useState(false);
   const [started, setStarted] = useState(live);
-  const [playing, setPlaying] = useState(live);
+  const [playing, setPlaying] = useState(live && wanted);
   const [muted, setMuted] = useState(false);
   const [box, setBox] = useState<"save" | "photos" | null>(null);
   const [awake, setAwake] = useState(true);
   const [track, setTrack] = useState(0);
   const broken = useRef(0);
   const time = useRef(live ? 0 : TITLE_AT);
+  useEffect(() => {
+    onWanted = (on) => {
+      if (on) time.current = 0;
+      setPlaying(live && on);
+    };
+    return () => {
+      onWanted = undefined;
+    };
+  }, []);
   const bar = useRef<HTMLInputElement>(null);
   const woke = useRef(false);
 
@@ -94,10 +113,16 @@ const Player = ({ show: card }: { show: Show }) => {
   const key = JSON.stringify([show.template, show.text, show.photos, w, h]);
   useEffect(() => {
     let gone = false;
-    prepare(show, w, h, true).then(
-      (sc) => !gone && setScene(sc),
-      () => !gone && setFailed(true),
-    );
+    // the one before stays on screen until this one can take over; another template starts from its first page
+    const at = () => (live && scene && scene.theme !== themeOf(show.template) ? 0 : time.current);
+    prepare(show, w, h, true)
+      .then(async (sc) => {
+        await settled(sc, at);
+        if (gone) return;
+        time.current = at();
+        setScene(sc);
+      })
+      .catch(() => !gone && setFailed(true));
     return () => {
       gone = true;
     };
@@ -209,7 +234,8 @@ const Player = ({ show: card }: { show: Show }) => {
           src={song}
           loop={songs.length === 1}
           muted={muted}
-          preload="auto"
+          // the photos first
+          preload={scene ? "auto" : "none"}
           onEnded={skip}
           onPlaying={() => (broken.current = 0)}
           // past a song that does not load, unless none of them does
@@ -301,7 +327,7 @@ const Page = () => {
     const onMessage = (e: MessageEvent) => {
       if (e.origin !== location.origin || e.data?.type !== "card-data") return;
       window.clearTimeout(t);
-      t = window.setTimeout(() => showOf(code, e.data.data).then(setShow), 200);
+      t = window.setTimeout(() => showOf(e.data.template, e.data.data).then(setShow), e.data.now ? 0 : 200);
     };
     addEventListener("message", onMessage);
     window.parent.postMessage({ type: "card-ready" }, location.origin);

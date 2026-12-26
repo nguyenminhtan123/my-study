@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { TEMPLATES } from "../../../admin/src/catalog";
 import { templateName } from "./form";
 import { Draft, loadDraft, myCards } from "./store";
-import TryOut from "./TryOut";
+import { QuickStart } from "./Quick";
 import { pageOf } from "./templates";
 import { Header, Link, thumbOf } from "./ui";
 
@@ -12,7 +12,6 @@ const HERO = ["t28", "t26", "t32"];
 const HomePage = () => {
   const [draft, setDraft] = useState<Draft | null>(null);
   const [cards] = useState(myCards);
-  const [viewing, setViewing] = useState("");
   useEffect(() => {
     loadDraft().then(setDraft);
   }, []);
@@ -26,12 +25,9 @@ const HomePage = () => {
           <div>
             <h1>Tự làm thiệp cưới online, miễn phí</h1>
             <p>
-              Chọn một mẫu là có ngay thiệp và slide cưới để xem thử. Điền thông tin, thêm ảnh của hai bạn rồi gửi đường
-              link cho khách mời. Không cần đăng nhập.
+              Nhập tên, chọn vài ảnh là xem được ngay thiệp mời và slide chiếu tiệc của hai bạn. Không cần đăng nhập.
             </p>
-            <a className="btn main" href="#mau">
-              Chọn mẫu thiệp
-            </a>
+            <QuickStart />
           </div>
           <div className="fan" aria-hidden="true">
             {HERO.map((id) => (
@@ -72,19 +68,16 @@ const HomePage = () => {
 
         <section id="mau">
           <h2>{TEMPLATES.length} mẫu thiệp</h2>
-          <p className="lead">Bấm vào ảnh để xem thử trọn thiệp. Chọn rồi vẫn đổi sang mẫu khác được.</p>
+          <p className="lead">Bấm vào mẫu để xem thử thiệp và slide. Xem rồi vẫn đổi sang mẫu khác được.</p>
           <div className="gallery">
             {TEMPLATES.map((t) => (
               <article key={t.id}>
-                <button type="button" onClick={() => setViewing(t.id)} aria-label={`Xem thử mẫu ${templateName(t.id)}`}>
+                <Link className="pic" href={`/?thu=${t.id}`} aria-label={`Xem thử mẫu ${templateName(t.id)}`}>
                   <img src={thumbOf(t.id)} alt="" loading="lazy" width="390" height="693" />
-                </button>
+                </Link>
                 <h3>
                   <Link href={pageOf(t.id).path}>{templateName(t.id)}</Link>
                 </h3>
-                <Link className="btn small" href={`/?mau=${t.id}`} aria-label={`Dùng mẫu ${templateName(t.id)}`}>
-                  Dùng mẫu này
-                </Link>
               </article>
             ))}
           </div>
@@ -100,7 +93,6 @@ const HomePage = () => {
         </p>
       </footer>
 
-      {viewing && <TryOut id={viewing} onClose={() => setViewing("")} />}
     </>
   );
 };

@@ -15,12 +15,13 @@ import { TEMPLATES } from "../../../admin/src/catalog";
 import CreatePage from "./Create";
 import HomePage from "./Home";
 import ManagePage from "./Manage";
+import QuickPage from "./Quick";
 import TemplatePage from "./TemplatePage";
 import { pageAt } from "./templates";
 import { visit } from "../track";
 import { onRoute } from "./ui";
 
-// "/": gallery · "/mau/<name>": one template · "?mau=t33": write a card with that template · "?sua=<code>#<key>": manage a card
+// "/": gallery · "/mau/<name>": one template · "?thu=t33": quick look at the card and slideshow · "?mau=t33": the whole form · "?sua=<code>#<key>": manage a card
 const Site = () => {
   const [url, setUrl] = useState(location.href);
   useEffect(() => onRoute(() => setUrl(location.href)), []);
@@ -34,8 +35,10 @@ const Site = () => {
 
   const code = searchParams.get("sua");
   if (code) return <ManagePage key={code} card={{ code, key: hash.slice(1) }} />;
-  const template = searchParams.get("mau");
-  if (template && TEMPLATES.some((t) => t.id === template)) return <CreatePage templateId={template} />;
+  const known = (key: string) => TEMPLATES.find((t) => t.id === searchParams.get(key))?.id;
+  const [quick, whole] = [known("thu"), known("mau")];
+  if (quick) return <QuickPage key={`thu-${quick}`} templateId={quick} />;
+  if (whole) return <CreatePage key={`mau-${whole}`} templateId={whole} />;
   const page = pageAt(pathname);
   if (page) return <TemplatePage key={page.id} template={page} />;
   return <HomePage />;

@@ -9,13 +9,16 @@ const pageOf = ({ pathname, searchParams }: URL) => {
   if (pathname.startsWith("/t/") || searchParams.has("thiep")) return "/thiep";
   if (searchParams.has("xem")) return "/xem-thu";
   if (searchParams.has("sua")) return "/quan-ly";
+  const look = searchParams.get("thu");
+  if (look) return /^t\d\d$/.test(look) ? `/thu/${look}` : "/thu";
   const template = searchParams.get("mau");
   if (template) return /^t\d\d$/.test(template) ? `/tao/${template}` : "/tao";
   return pathname;
 };
 
-// the editor's preview and the card in the desktop book are pages within a page: already counted
-const on = window.top === window;
+// the editor's preview and the card in the desktop book are pages within a page: already counted; and the build,
+// which has no window, counts nothing
+const on = typeof window !== "undefined" && window.top === window;
 
 export const visit = (path = pageOf(new URL(location.href))) => {
   if (on) pageview({ path });

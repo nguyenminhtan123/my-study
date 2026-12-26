@@ -274,6 +274,19 @@ export const readPic = async (file: File, max = 1400): Promise<Pic> => {
   }
 };
 
+/** Reads photos one after another; tells how many could not be read. */
+export const readPics = async (files: File[], place: (pic: Pic) => void, max?: number) => {
+  let bad = 0;
+  for (const file of files) {
+    try {
+      place(await readPic(file, max));
+    } catch {
+      bad += 1;
+    }
+  }
+  return bad;
+};
+
 /** Runs `fn` on every photo in the form, wherever it sits. */
 export const mapPics = (f: Form, fn: (p: Pic) => Pic): Form => {
   const gift = (g: Gift): Gift => ({ ...g, qr: g.qr && fn(g.qr) });

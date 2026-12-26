@@ -1,6 +1,5 @@
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 
-import TryOut from "./TryOut";
 import { PAGES, TemplateInfo } from "./templates";
 import { Header, Link, thumbOf } from "./ui";
 
@@ -8,7 +7,6 @@ export const titleOf = (t: TemplateInfo) => `Mẫu thiệp cưới ${t.name}, t�
 
 /** One template on a page of its own, so it can be found by name and shared. */
 const TemplatePage = ({ template: t }: { template: TemplateInfo }) => {
-  const [open, setOpen] = useState(false);
   useEffect(() => {
     const before = document.title;
     document.title = titleOf(t);
@@ -24,19 +22,16 @@ const TemplatePage = ({ template: t }: { template: TemplateInfo }) => {
       <Header />
       <main className="home">
         <section className="about">
-          <button type="button" className="cover" onClick={() => setOpen(true)} aria-label={`Xem thử mẫu ${t.name}`}>
+          <Link className="cover" href={`/?thu=${t.id}`} aria-label={`Xem thử mẫu ${t.name}`}>
             <img src={thumbOf(t.id)} alt={`Mẫu thiệp cưới online ${t.name}`} width="390" height="693" />
-          </button>
+          </Link>
           <div>
             <h1>Mẫu thiệp cưới {t.name}</h1>
             <p>{t.about}</p>
             <div className="row">
-              <Link className="btn main" href={`/?mau=${t.id}`}>
-                Dùng mẫu này
+              <Link className="btn main" href={`/?thu=${t.id}`}>
+                Xem thử với tên hai bạn
               </Link>
-              <button type="button" className="btn" onClick={() => setOpen(true)}>
-                Xem thử
-              </button>
               <a className="btn" href={`/slide/${t.id}`} target="_blank" rel="noreferrer">
                 Xem slide cưới
               </a>
@@ -75,7 +70,6 @@ const TemplatePage = ({ template: t }: { template: TemplateInfo }) => {
           </p>
         </section>
       </main>
-      {open && <TryOut id={t.id} onClose={() => setOpen(false)} />}
     </>
   );
 };

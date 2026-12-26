@@ -4,7 +4,7 @@ import { WeddingData } from "@/core/types";
 
 import { fontsReady } from "../../../admin/src/slide/fonts";
 import { slideOrder } from "../../../admin/src/slide/order";
-import { SlidePhoto, SlideText, buildScene, loadImage } from "../../../admin/src/slide/render";
+import { Scene, SlidePhoto, SlideText, buildScene, loadShape, want } from "../../../admin/src/slide/render";
 import { themeOf } from "../../../admin/src/slide/themes";
 import { ownPhotos, withPhotos } from "../card/photos";
 import { code, fetchCard, samples } from "../card/row";
@@ -62,7 +62,17 @@ export const withMine = (show: Show, mine: SlidePhoto[], songs: string[], noCard
 /** The show drawn for a screen of this size, without end or as a video. A photo that does not load is left out. */
 export const prepare = async (show: Show, width: number, height: number, loop: boolean) => {
   const theme = themeOf(show.template);
-  const [tried] = await Promise.all([Promise.allSettled(show.photos.map((p) => (p.ar ? null : loadImage(p.src)))), fontsReady(theme)]);
-  const photos = show.photos.filter((_, i) => tried[i].status === "fulfilled");
-  return buildScene(theme, show.text, photos, { width, height, perPhoto: 5, card: 5, loop });
+  const build = async () => {
+    const photos = await Promise.all(
+      show.photos.map(({ src, ar }, i) => (ar ? { src, ar } : loadShape(src, !i).then((shape) => ({ src, ar: shape }), () => null))),
+    );
+    const good = photos.filter((p) => !!p);
+    return buildScene(theme, show.text, good, { width, height, perPhoto: 5, card: 5, loop });
+  };
+  return (await Promise.all([build(), fontsReady(theme)]))[0];
+};
+
+/** Resolves once the page at `at()` seconds can be drawn whole. */
+export const settled = async (scene: Scene, at: () => number) => {
+  while (want(scene, at())) await new Promise((r) => window.setTimeout(r, 30));
 };

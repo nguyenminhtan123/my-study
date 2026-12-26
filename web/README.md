@@ -5,6 +5,9 @@ khách mời. Không cần đăng nhập.
 
 - Mẫu thiệp **không chép sang đây**: `vite.config.ts` đọc thẳng `my-wed/src`. Sửa mẫu ở `my-wed` là web có theo.
   Danh sách mẫu và các ô ảnh lấy từ `admin/src/catalog.ts`; thêm mẫu mới vào đó là hiện trên web.
+- Xem thử nhanh (`src/site/Quick.tsx`, `/?thu=t33`): trang chủ chỉ hỏi tên hai bạn và ảnh, bấm là thấy cả thiệp lẫn slide, đổi mẫu
+  tại chỗ, tạo link luôn. Thiệp ở đây tự mở (`?nhanh=1`, danh sách `OPENERS` trong `src/card/main.tsx`: mẫu mới có màn mở đầu phải chạm
+  thì thêm vào). "Điền thêm" sang biểu mẫu đủ mục `/?mau=t33`. Ba nơi dùng chung một bản nháp (`src/site/draft.ts`).
 - Bản nháp (cả ảnh) nằm trên máy của khách cho tới khi bấm "Tạo link thiệp".
 - Mỗi thiệp có hai link: `/t/<mã>` cho khách mời (thêm `?khach=<tên>` để ghi tên; dạng cũ `/?thiep=<mã>` vẫn mở được) và `/?sua=<mã>#<khóa>` để cô
   dâu chú rể sửa, đọc lời chúc, tải danh sách, xóa thiệp. Mất link quản lý thì không lấy lại được: máy chủ chỉ lưu

@@ -1,9 +1,8 @@
-import { ChangeEvent, InputHTMLAttributes, ReactNode, useEffect, useRef, useState } from "react";
+import { ChangeEvent, InputHTMLAttributes, ReactNode, useRef, useState } from "react";
 
 import { GiftSide } from "@/core/types";
 
-import { PHOTO_LABELS, SONGS, TEMPLATES } from "../../../admin/src/catalog";
-import { explain } from "../api";
+import { PHOTO_LABELS, SONGS } from "../../../admin/src/catalog";
 import {
   Form,
   Gift,
@@ -11,16 +10,17 @@ import {
   Pic,
   SAMPLE,
   blanksOf,
-  previewData,
-  readPic,
+  readPics,
   sampleDate,
   slotsOf,
   templateName,
   timelineOf,
 } from "./form";
-import { publish } from "./publish";
+import Preview, { View } from "./Preview";
+import { Strip } from "./Strip";
+import { usePublish } from "./draft";
 import { CardKey } from "./store";
-import { Sheet, thumbOf } from "./ui";
+import { Sheet, useWide } from "./ui";
 
 const SIDES: { side: GiftSide; who: string; house: string }[] = [
   { side: "groom", who: "Chú rể", house: "Bố mẹ chú rể" },
@@ -61,50 +61,6 @@ const Section = ({ id, title, note, children }: { id?: string; title: string; no
   </section>
 );
 
-type View = "card" | "slide";
-
-/** The real card, or its slideshow, in a phone-sized frame, following the form as it is typed. */
-const Preview = ({ form, view }: { form: Form; view: View }) => {
-  const frame = useRef<HTMLIFrameElement>(null);
-  const latest = useRef(form);
-  latest.current = form;
-  const send = () =>
-    frame.current?.contentWindow?.postMessage(
-      { type: "card-data", data: previewData(latest.current) },
-      location.origin,
-    );
-  useEffect(() => {
-    const onMessage = (e: MessageEvent) => {
-      if (e.source === frame.current?.contentWindow && e.data?.type === "card-ready") send();
-    };
-    window.addEventListener("message", onMessage);
-    return () => window.removeEventListener("message", onMessage);
-  }, []);
-  useEffect(() => {
-    const t = window.setTimeout(send, 250);
-    return () => window.clearTimeout(t);
-  }, [form]);
-  return (
-    <iframe
-      ref={frame}
-      key={view + form.templateId}
-      src={view === "slide" ? `/slide/${form.templateId}?live=1` : `/card.html?xem=${form.templateId}&live=1`}
-      title={view === "slide" ? "Xem trước slide cưới của bạn" : "Xem trước thiệp của bạn"}
-    />
-  );
-};
-
-const wideQuery = window.matchMedia("(min-width: 960px)");
-const useWide = () => {
-  const [wide, setWide] = useState(wideQuery.matches);
-  useEffect(() => {
-    const on = () => setWide(wideQuery.matches);
-    wideQuery.addEventListener("change", on);
-    return () => wideQuery.removeEventListener("change", on);
-  }, []);
-  return wide;
-};
-
 /** "2027-05-16" -> "16/05/2027" */
 const dayText = (iso: string) => iso.split("-").reverse().join("/");
 const today = () => new Date(Date.now() + 7 * 3600000).toISOString().slice(0, 10);
@@ -127,11 +83,8 @@ const Editor = ({
   const wide = useWide();
   const [previewing, setPreviewing] = useState(false);
   const [view, setView] = useState<View>("card");
-  const [busy, setBusy] = useState("");
-  const [error, setError] = useState("");
   // folded away until wanted; read once, so typing never folds or unfolds it
   const [hadGift] = useState(() => Object.values(form.gifts).some((g) => g.bank || g.account || g.owner || g.qr));
-  const strip = useRef<HTMLDivElement>(null);
   // photos are read one after another; each result must land on the newest form
   const latest = useRef(form);
   latest.current = form;
@@ -140,24 +93,13 @@ const Editor = ({
     onChange(latest.current);
   };
 
-  useEffect(() => {
-    const el = strip.current;
-    const on = el?.querySelector<HTMLElement>("[aria-pressed=true]");
-    if (el && on) el.scrollLeft = on.offsetLeft - el.clientWidth / 2 + on.clientWidth / 2;
-  }, [form.templateId]);
+  const { busy, error, setError, submit } = usePublish(form, card, onChange, onDone);
 
   const addPhotos = async (e: ChangeEvent<HTMLInputElement>, place: (pic: Pic) => void, max?: number) => {
     const files = Array.from(e.target.files ?? []);
     e.target.value = "";
     setError("");
-    let bad = 0;
-    for (const file of files) {
-      try {
-        place(await readPic(file, max));
-      } catch {
-        bad += 1;
-      }
-    }
+    const bad = await readPics(files, place, max);
     if (bad) setError(`Không đọc được ${bad} ảnh. Bạn thử ảnh JPG hoặc PNG nhé.`);
   };
 
@@ -166,22 +108,6 @@ const Editor = ({
 
   const setStep = (i: number, patch: { time?: string; label?: string }) =>
     change({ timeline: timelineOf(form).map((s, j) => (j === i ? { ...s, ...patch } : s)) });
-
-  const submit = async () => {
-    setError("");
-    setBusy("Đang tạo thiệp…");
-    try {
-      const saved = await publish(form, card, (f, c, label) => {
-        latest.current = f;
-        onChange(f, c);
-        setBusy(label);
-      });
-      onDone(latest.current, saved);
-    } catch (e) {
-      setError(explain(e));
-      setBusy("");
-    }
-  };
 
   const photoButton = (label: string, pic: Pic | undefined | null, onFile: (e: ChangeEvent<HTMLInputElement>) => void) => (
     <label className="photo">
@@ -201,19 +127,7 @@ const Editor = ({
     <div className="editor">
       <fieldset className="form" disabled={!!busy}>
         <Section title="Mẫu thiệp" note={`Đang dùng: ${templateName(form.templateId)}`}>
-          <div className="strip" ref={strip}>
-            {TEMPLATES.map((t) => (
-              <button
-                key={t.id}
-                type="button"
-                aria-pressed={t.id === form.templateId}
-                aria-label={templateName(t.id)}
-                onClick={() => change({ templateId: t.id })}
-              >
-                <img src={thumbOf(t.id)} alt="" loading="lazy" />
-              </button>
-            ))}
-          </div>
+          <Strip value={form.templateId} onPick={(templateId) => change({ templateId })} />
         </Section>
 
         <Section id="part-couple" title="Hai bạn và gia đình" note="Mục nào để trống, thiệp dùng dữ liệu mẫu đang hiện mờ trong ô.">
