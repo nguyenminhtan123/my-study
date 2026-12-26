@@ -20,6 +20,8 @@ photos:{cover:pic("cover","4/5"),destiny:pic("destiny","1/1"),couple:pic("album1
 const br=await chromium.launch({args:["--lang=vi"],env:{...process.env,LANGUAGE:"vi",LANG:"vi_VN.UTF-8"}});
 const ctx=await br.newContext({viewport:{width:1080,height:1920},locale:"vi-VN",permissions:["clipboard-read","clipboard-write"]});
 await ctx.addInitScript(CLOCK);
+// the site keeps programs off the pages that make cards; this recording is of the local copy
+await ctx.addInitScript(()=>Object.defineProperty(navigator,"webdriver",{get:()=>false}));
 let row=null,gate=false,tokens=0;const stored={};
 const file=(r,f)=>fs.existsSync(f)?r.fulfill({body:fs.readFileSync(f),contentType:mime[path.extname(f)]||"application/octet-stream"}):r.fulfill({status:404,body:""});
 await ctx.route("**/*",async r=>{const u=new URL(r.request().url());const p=decodeURIComponent(u.pathname);

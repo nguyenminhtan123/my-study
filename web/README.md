@@ -38,10 +38,18 @@ khách mời. Không cần đăng nhập.
 `my-wed/supabase/free.sql`: bảng `free_*` và kho ảnh `free`, tách hẳn khỏi thiệp của shop. Thiệp miễn phí **không mở
 được trong Mini App**, vì ảnh do người lạ tải lên chưa ai kiểm duyệt.
 
-- Giới hạn: 300 thiệp/ngày toàn trang, 15 thiệp/ngày mỗi địa chỉ mạng, 60 file ảnh/thiệp, 1000 lời đáp/thiệp
-  (sửa số trong file SQL rồi chạy lại).
-- Thiệp tự đóng sau ngày cưới 30 ngày. Dòng dữ liệu và ảnh vẫn còn trong Supabase, chưa có dọn tự động.
-- Gỡ một thiệp xấu: Supabase → Table Editor → `free_invitations` → đặt `hidden` = true.
+- Giới hạn: 300 thiệp/ngày toàn trang; mỗi địa chỉ mạng 15 thiệp/ngày, 4 thiệp/10 phút, 5 thiệp/ngày còn tên hoặc ngày cưới mẫu;
+  60 file ảnh/thiệp, 1000 lời đáp/thiệp (sửa số trong file SQL rồi chạy lại).
+- Tự hủy link không dùng (`free_due`, chạy mỗi ngày lúc 2 giờ sáng qua `api/clean.js`, lịch trong `vercel.json`):
+  - Còn tên hoặc ngày cưới mẫu, hoặc tên gõ bừa: hủy sau 7 ngày cô dâu chú rể không sửa và không mở link quản lý, xóa hẳn cả ảnh sau 30 ngày nữa.
+  - Đã điền đủ: hủy khi 90 ngày không ai mở, **không xóa**. Mở link quản lý là dùng lại được.
+  - Có khách trả lời thì không tự hủy. Tạo dở dang (chưa có link) xóa sau 1 ngày.
+- Xem thiệp nào đang dùng, hủy hoặc mở lại bằng tay: trang admin → **Thiệp miễn phí**.
+- Chặn máy và AI vào trang tạo thiệp: `robots.txt`; `vercel.json` đẩy các bot tự xưng tên (GPTBot, ClaudeBot, curl...) khỏi `/?thu=`, `/?mau=`;
+  trang báo dừng khi trình duyệt do chương trình điều khiển (`navigator.webdriver`); máy chủ từ chối tạo thiệp (`free_is_robot`). Trang chủ và
+  trang mẫu vẫn mở cho Google. Bot cố giả làm người thật vẫn qua được, khi đó chỉ còn các giới hạn ở trên; cần chắc hơn thì gắn Cloudflare Turnstile.
+- Thiệp tự đóng sau ngày cưới 30 ngày. Dữ liệu và ảnh của thiệp đã điền đủ vẫn còn trong Supabase.
+- Gỡ một thiệp xấu: Supabase → Table Editor → `free_invitations` → đặt `hidden` = true, hoặc bấm **Hủy link** trong trang admin.
 
 ## Chạy trên máy
 

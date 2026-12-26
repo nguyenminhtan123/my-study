@@ -47,11 +47,13 @@ const ManagePage = ({ card }: { card: CardKey }) => {
   const [draft, setDraft] = useState<Form | null>(null);
   const [rsvps, setRsvps] = useState<Rsvp[]>([]);
   const [closes, setCloses] = useState("");
+  const [due, setDue] = useState("");
+  const [views, setViews] = useState(0);
   const [error, setError] = useState("");
   const [guests, setGuests] = useState("");
 
   const load = () =>
-    rpc<{ template_id: string; data: Parameters<typeof formFromCard>[1]; expires_at: string; rsvps: Rsvp[] }>(
+    rpc<{ template_id: string; data: Parameters<typeof formFromCard>[1]; expires_at: string; due?: string | null; views?: number; rsvps: Rsvp[] }>(
       "free_manage",
       { p_code: card.code, p_key: card.key },
     ).then(
@@ -60,6 +62,8 @@ const ManagePage = ({ card }: { card: CardKey }) => {
         setForm(f);
         setRsvps(row.rsvps);
         setCloses(day(row.expires_at));
+        setDue(row.due ? day(row.due) : "");
+        setViews(row.views ?? 0);
         // opened from the edit link on another phone: keep it there too
         rememberCard({ ...card, names: namesOf(f) });
       },
@@ -145,12 +149,12 @@ const ManagePage = ({ card }: { card: CardKey }) => {
       <Header />
       <main className="manage">
         <h1>Thiệp của {namesOf(form)}</h1>
-        <p className="lead">Thiệp và slide đã sẵn sàng. Thiệp tự đóng vào ngày {closes}.</p>
+        <p className="lead">Thiệp và slide đã sẵn sàng{views > 0 && `, khách đã mở ${views} lần`}. Thiệp tự đóng vào ngày {closes}.</p>
         {blanks.length > 0 && (
           <div className="sample">
             <p>
               <b>Đang dùng dữ liệu mẫu:</b> {blanks.map((b) => b.label).join(", ")}. Bạn thay bằng thông tin thật trước khi
-              gửi khách.
+              gửi khách.{due && ` Nếu tên và ngày cưới vẫn chưa điền thật, link tự hủy vào ngày ${due}.`}
             </p>
             <button type="button" className="btn small" onClick={() => setDraft(form)}>
               Điền thông tin

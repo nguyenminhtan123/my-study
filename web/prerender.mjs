@@ -53,7 +53,8 @@ writeFileSync(
     .map((p) => `  <url><loc>${SITE}${p.path}</loc></url>`)
     .join("\n")}\n</urlset>\n`,
 );
-// cards are not blocked here: a crawler has to open one to see its "noindex"
-writeFileSync("dist/robots.txt", `User-agent: *\nAllow: /\n\nSitemap: ${SITE}/sitemap.xml\n`);
+// cards are not blocked here: a crawler has to open one to see its "noindex". The pages
+// that make cards are for people
+writeFileSync("dist/robots.txt", `User-agent: *\nAllow: /\nDisallow: /*?thu=\nDisallow: /*?mau=\nDisallow: /*?sua=\n\nSitemap: ${SITE}/sitemap.xml\n`);
 rmSync("dist/.vite", { recursive: true });
 console.log(`${pages.length} trang tĩnh, ${SITE}`);

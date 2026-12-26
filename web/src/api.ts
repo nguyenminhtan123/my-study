@@ -64,6 +64,9 @@ export const explain = (e: unknown) => {
     bad_date: "Ngày cưới phải từ hôm nay đến tối đa 2 năm nữa.",
     bad_data: "Có thông tin chưa hợp lệ hoặc quá dài. Bạn xem lại các mục đã điền nhé.",
     too_many: "Hôm nay đã có quá nhiều thiệp được tạo. Bạn thử lại vào ngày mai nhé, bản nháp vẫn được giữ.",
+    too_fast: "Bạn vừa tạo nhiều thiệp liên tiếp. Vui lòng đợi 10 phút, bản nháp vẫn được giữ.",
+    too_many_blank: "Hôm nay đã có 5 thiệp chưa điền tên hoặc ngày cưới. Vui lòng điền đủ tên và ngày cưới rồi tạo link.",
+    robot: "Trình duyệt này đang chạy tự động nên không tạo được thiệp. Vui lòng mở trang bằng Chrome, Safari hoặc Zalo.",
     too_many_files: "Thiệp này đã tải lên quá nhiều ảnh, không thêm ảnh mới được nữa.",
     not_found: "Không tìm thấy thiệp, hoặc link sửa không đúng.",
   };

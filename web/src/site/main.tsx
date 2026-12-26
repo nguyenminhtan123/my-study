@@ -19,7 +19,17 @@ import QuickPage from "./Quick";
 import TemplatePage from "./TemplatePage";
 import { pageAt } from "./templates";
 import { visit } from "../track";
-import { onRoute } from "./ui";
+import { Header, onRoute } from "./ui";
+
+const Robot = () => (
+  <>
+    <Header />
+    <main className="manage">
+      <h1>Trang tạo thiệp dành cho cô dâu chú rể</h1>
+      <p className="lead">Trình duyệt này đang chạy tự động nên không tạo được thiệp. Vui lòng mở bằng Chrome, Safari hoặc Zalo.</p>
+    </main>
+  </>
+);
 
 // "/": gallery · "/mau/<name>": one template · "?thu=t33": quick look at the card and slideshow · "?mau=t33": the whole form · "?sua=<code>#<key>": manage a card
 const Site = () => {
@@ -37,6 +47,9 @@ const Site = () => {
   if (code) return <ManagePage key={code} card={{ code, key: hash.slice(1) }} />;
   const known = (key: string) => TEMPLATES.find((t) => t.id === searchParams.get(key))?.id;
   const [quick, whole] = [known("thu"), known("mau")];
+  // Making cards is for people. A browser driven by a program (Selenium, Playwright, many AI agents) stops here; the
+  // ones that name themselves are turned away by vercel.json, and by the database (free_is_robot).
+  if ((quick || whole) && navigator.webdriver) return <Robot />;
   if (quick) return <QuickPage key={`thu-${quick}`} templateId={quick} />;
   if (whole) return <CreatePage key={`mau-${whole}`} templateId={whole} />;
   const page = pageAt(pathname);

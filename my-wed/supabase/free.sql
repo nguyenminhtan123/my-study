@@ -23,6 +23,11 @@ create table if not exists public.free_invitations (
   updated_at   timestamptz not null default now()
 );
 create index if not exists free_invitations_created_idx on public.free_invitations (created_at);
+alter table public.free_invitations
+  add column if not exists views     int not null default 0,              -- opened by guests
+  add column if not exists seen_at   timestamptz,                         -- last opened, by anyone
+  add column if not exists active_at timestamptz not null default now(),  -- last saved, or its edit link opened
+  add column if not exists closed_at timestamptz;                         -- closed by itself, see free_due
 
 create table if not exists public.free_rsvps (
   id          bigint generated always as identity primary key,
@@ -126,6 +131,33 @@ begin
 end;
 $$;
 
+-- Not a card to send yet: the names or the date are still the sample's, or the names are only keys pressed.
+create or replace function public.free_unfinished(p_data jsonb) returns boolean
+language sql immutable set search_path = pg_catalog as $$
+  select coalesce(p_data #> '{web,sample}' ?| array['groom', 'bride', 'date'], false)
+      or exists (
+        select 1 from unnest(array[p_data ->> 'groom', p_data ->> 'bride']) n
+        where lower(trim(n)) ~ '^([a-xz]|(test|demo|asd|qwe|abc|zxc).*|(.)\3{2,}|[^[:alpha:]]+)$');
+$$;
+
+-- When a card closes by itself: 7 days after the couple last touched an unfinished one, 90 days after anyone last
+-- opened a finished one. Null: it stays until free_expiry, since guests have answered or it is closed already.
+create or replace function public.free_due(i public.free_invitations) returns timestamptz
+language sql stable set search_path = public as $$
+  select case
+    when i.closed_at is not null or exists (select 1 from free_rsvps r where r.code = i.code) then null
+    when free_unfinished(i.data) then i.active_at + interval '7 days'
+    else greatest(i.active_at, i.seen_at) + interval '90 days'
+  end;
+$$;
+
+-- Programs that name themselves: scripts, crawlers, AI agents, browsers without a screen.
+create or replace function public.free_is_robot(p_agent text) returns boolean
+language sql immutable set search_path = pg_catalog as $$
+  select coalesce(p_agent, '') !~ '^Mozilla/'
+      or p_agent ~* '(headless|phantomjs|selenium|puppeteer|playwright|python|scrapy|crawler|spider|bot[/;)]|gptbot|chatgpt|openai|oai-|claude|anthropic|perplexity|cohere|mistral|manus|bytespider|ccbot|meta-external)';
+$$;
+
 -- ---------- functions the web calls ----------
 -- Reserves the code. The card opens to guests only after free_save.
 create or replace function public.free_create(p_code text, p_key text, p_template text, p_data jsonb)
@@ -136,6 +168,7 @@ declare
   ip text := coalesce(h ->> 'cf-connecting-ip', split_part(h ->> 'x-forwarded-for', ',', 1), '');
   who text := free_hash(ip || current_date::text);
 begin
+  if free_is_robot(h ->> 'user-agent') then raise exception 'robot'; end if;
   if char_length(p_key) < 32 then raise exception 'bad_data'; end if;
   perform free_check_data(p_code, p_data);
   -- one at a time, so the limits below cannot be raced past
@@ -143,6 +176,15 @@ begin
   if (select count(*) from free_invitations where created_at > now() - interval '1 day') >= 300
      or (select count(*) from free_invitations where created_at > now() - interval '1 day' and ip_hash = who) >= 15 then
     raise exception 'too_many';
+  end if;
+  -- from one address (a family, an office, sometimes many phones on one mobile network)
+  if (select count(*) from free_invitations where created_at > now() - interval '10 minutes' and ip_hash = who) >= 4 then
+    raise exception 'too_fast';
+  end if;
+  if free_unfinished(p_data) and (
+    select count(*) from free_invitations
+    where created_at > now() - interval '1 day' and ip_hash = who and closed_at is null and free_unfinished(data)) >= 5 then
+    raise exception 'too_many_blank';
   end if;
   insert into free_invitations (code, key_hash, template_id, data, expires_at, ip_hash)
   values (p_code, free_hash(p_key), p_template, p_data, free_expiry(p_data), who);
@@ -177,7 +219,7 @@ begin
   perform free_check_data(p_code, p_data);
   update free_invitations
   set template_id = p_template, data = p_data, expires_at = free_expiry(p_data),
-      published = true, updated_at = now()
+      published = true, updated_at = now(), active_at = now(), closed_at = null
   where code = p_code;
   update free_files set doomed = true
   where code = p_code and position(path in p_data::text) = 0;
@@ -185,22 +227,32 @@ begin
 end;
 $$;
 
--- What a guest sees; null when unknown, not published, expired or taken down.
+-- What a guest sees; null when unknown, not published, expired, closed or taken down.
 create or replace function public.free_get(p_code text) returns jsonb
 language sql stable security definer set search_path = public as $$
   select jsonb_build_object('template_id', template_id, 'data', data)
   from free_invitations
-  where code = lower(p_code) and published and not hidden and expires_at > now();
+  where code = lower(p_code) and published and not hidden and closed_at is null and expires_at > now();
 $$;
 
--- What the couple sees: the card and its RSVPs.
+-- Told by the page when a card or its slideshow is opened. p_guest: not on the couple's own device.
+create or replace function public.free_open(p_code text, p_guest boolean) returns boolean
+language sql security definer set search_path = public as $$
+  update free_invitations set seen_at = now(), views = views + coalesce(p_guest, true)::int
+  where code = lower(p_code) and published and closed_at is null
+  returning true;
+$$;
+
+-- What the couple sees: the card and its RSVPs. Coming back to a card that closed by itself opens it again.
 create or replace function public.free_manage(p_code text, p_key text) returns jsonb
-language plpgsql stable security definer set search_path = public as $$
+language plpgsql security definer set search_path = public as $$
 begin
   perform free_check_key(p_code, p_key);
+  update free_invitations set active_at = now(), closed_at = null where code = p_code;
   return (
     select jsonb_build_object(
       'template_id', i.template_id, 'data', i.data, 'expires_at', i.expires_at,
+      'views', i.views, 'due', case when free_unfinished(i.data) then free_due(i) end,
       'rsvps', coalesce((
         select jsonb_agg(jsonb_build_object(
           'name', r.guest_name, 'attending', r.attending, 'party', r.party_size,
@@ -218,6 +270,47 @@ begin
   delete from free_invitations where code = p_code;
   update free_files set doomed = true where code = p_code;
   return query select path from free_files where code = p_code;
+end;
+$$;
+
+-- Daily (web/api/clean.js): closes the cards nobody uses, erases the leftovers. Returns files for the caller to
+-- delete from storage. Open to anyone, since it only ever does what is due.
+create or replace function public.free_clean() returns setof text
+language plpgsql security definer set search_path = public as $$
+begin
+  update free_invitations i set closed_at = now() where closed_at is null and free_due(i) < now();
+  -- never published, or unfinished and closed for 30 days. A finished card is only closed, never erased here.
+  with gone as (
+    delete from free_invitations i
+    where not hidden and (
+      (not published and created_at < now() - interval '1 day')
+      or (closed_at < now() - interval '30 days' and free_unfinished(data)
+          and not exists (select 1 from free_rsvps r where r.code = i.code)))
+    returning code)
+  update free_files f set doomed = true from gone where f.code = gone.code;
+  delete from free_files f
+  where doomed and created_at < now() - interval '1 hour'
+    and not exists (select 1 from storage.objects o where o.bucket_id = 'free' and o.name = f.path);
+  return query select path from free_files where doomed limit 100;
+end;
+$$;
+
+-- For the shop's admin web: every card and how it is doing.
+create or replace function public.free_list() returns jsonb
+language plpgsql stable security definer set search_path = public as $$
+begin
+  if not is_admin() then raise exception 'not_found'; end if;
+  return (
+    select coalesce(jsonb_agg(jsonb_build_object(
+      'code', i.code, 'template_id', i.template_id, 'groom', i.data ->> 'groom', 'bride', i.data ->> 'bride',
+      'wedding', i.data ->> 'weddingISO', 'created_at', i.created_at, 'expires_at', i.expires_at,
+      'views', i.views, 'seen_at', i.seen_at, 'due', free_due(i), 'closed_at', i.closed_at,
+      'published', i.published, 'hidden', i.hidden, 'unfinished', free_unfinished(i.data),
+      'rsvps', (select count(*) from free_rsvps r where r.code = i.code),
+      'same_ip', (select count(*) from free_invitations o where o.ip_hash = i.ip_hash)
+    ) order by i.created_at desc), '[]'::jsonb)
+    from free_invitations i
+    where i.created_at >= coalesce((select created_at from free_invitations order by created_at desc offset 500 limit 1), '-infinity'));
 end;
 $$;
 
@@ -276,7 +369,8 @@ do $$
 declare f text;
 begin
   foreach f in array array[
-    'free_hash(text)', 'free_check_key(text, text)', 'free_expiry(jsonb)', 'free_check_data(text, jsonb)'
+    'free_hash(text)', 'free_check_key(text, text)', 'free_expiry(jsonb)', 'free_check_data(text, jsonb)',
+    'free_unfinished(jsonb)', 'free_due(public.free_invitations)', 'free_is_robot(text)'
   ] loop
     execute format('revoke all on function public.%s from public, anon, authenticated', f);
   end loop;
@@ -284,6 +378,7 @@ begin
     'free_create(text, text, text, jsonb)', 'free_upload(text, text, int)',
     'free_save(text, text, text, jsonb)', 'free_get(text)', 'free_manage(text, text)',
     'free_delete(text, text)', 'free_rsvp(text, text, boolean, int, text, text, boolean)',
+    'free_open(text, boolean)', 'free_clean()', 'free_list()',
     'free_can_upload(text)', 'free_can_delete(text)'
   ] loop
     execute format('revoke all on function public.%s from public', f);

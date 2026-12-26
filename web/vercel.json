@@ -1,5 +1,10 @@
 {
   "regions": ["sin1"],
+  "crons": [{ "path": "/api/clean", "schedule": "17 19 * * *" }],
+  "redirects": [
+    { "source": "/", "has": [{ "type": "query", "key": "thu" }, { "type": "header", "key": "user-agent", "value": ".*(GPTBot|ChatGPT|OAI-SearchBot|OpenAI|ClaudeBot|Claude-User|Claude-SearchBot|Claude-Web|anthropic|Perplexity|Bytespider|CCBot|Amazonbot|meta-external|Applebot-Extended|cohere|Mistral|Manus|HeadlessChrome|PhantomJS|python|Python|Scrapy|curl|Wget|axios|node-fetch|Go-http).*" }], "destination": "/robots.txt", "permanent": false },
+    { "source": "/", "has": [{ "type": "query", "key": "mau" }, { "type": "header", "key": "user-agent", "value": ".*(GPTBot|ChatGPT|OAI-SearchBot|OpenAI|ClaudeBot|Claude-User|Claude-SearchBot|Claude-Web|anthropic|Perplexity|Bytespider|CCBot|Amazonbot|meta-external|Applebot-Extended|cohere|Mistral|Manus|HeadlessChrome|PhantomJS|python|Python|Scrapy|curl|Wget|axios|node-fetch|Go-http).*" }], "destination": "/robots.txt", "permanent": false }
+  ],
   "rewrites": [
     { "source": "/t/:code", "destination": "/api/card?code=:code" },
     { "source": "/slide/:code", "destination": "/api/card?code=:code&slide=1" }
