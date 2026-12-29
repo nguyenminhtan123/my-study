@@ -8,8 +8,8 @@ import wide from "./hall-wide.webp";
 // `screen`: the hole, left, top, right and bottom in pixels of the picture; `tables`: where the stage ends.
 // `most`: how much of the window's width the screen may take when it is brought closer.
 const HALLS = {
-  wide: { src: wide, w: 1920, h: 1088, screen: [605, 241, 1301, 681], tables: 910, most: 0.56 },
-  tall: { src: tall, w: 848, h: 1638, screen: [124, 476, 739, 832], tables: 1080, most: 0.86 },
+  wide: { src: wide, w: 1920, h: 1088, screen: [447, 174, 1469, 683], tables: 900, most: 0.68 },
+  tall: { src: tall, w: 848, h: 1728, screen: [135, 515, 739, 905], tables: 1130, most: 0.92 },
 };
 
 export interface Hall {

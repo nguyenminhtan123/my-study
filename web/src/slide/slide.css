@@ -26,7 +26,7 @@ body {
   inset: 0;
   overflow: hidden;
   /* the aisle, should the picture end above the bottom of the window */
-  background: #a8161f;
+  background: #7d1420;
 }
 .hall > * {
   position: absolute;
