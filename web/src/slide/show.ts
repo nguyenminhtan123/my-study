@@ -69,7 +69,7 @@ export const prepare = async (show: Show, width: number, height: number, loop: b
       show.photos.map(({ src, ar }, i) => (ar ? { src, ar } : loadShape(src, !i).then((shape) => ({ src, ar: shape }), () => null))),
     );
     const good = photos.filter((p) => !!p);
-    return buildScene(theme, show.text, good, { width, height, perPhoto: 5, card: 5, loop });
+    return buildScene(theme, show.text, good, { width, height, perPhoto: 5, card: 7, loop });
   };
   return (await Promise.all([build(), fontsReady(theme)]))[0];
 };

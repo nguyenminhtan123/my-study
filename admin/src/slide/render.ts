@@ -9,12 +9,14 @@
 //   duo    a large and a small photo on paper, the small one over the edge of the colour block; or one photo
 //   trio   three photos edge to edge
 //   solo   one photo of the screen's own shape all over it
-//   close  "Cảm ơn", mirrored from the opening
+//   close  "Cảm ơn", the cover again with another photo
 //
 // It plays behind a party: guests look up now and then for hours, and the couple may bring two hundred photos or
 // four. So on a screen (`loop`) the opening is shown once and then photos go round without end, in new company each
 // round; a video holds every photo, goes round again if there are few, and ends with the thanks. Only the photos of
 // the pages at hand are kept in memory (`want`).
+import { Cover, coverOf } from "./covers";
+import { CoverArt, backdrop, coverPage, loadCover } from "./opening";
 import { Frame, SlideTheme } from "./themes";
 
 export interface SlideText {
@@ -51,7 +53,7 @@ export const FPS = 30;
 const TURN = 1.2; // seconds one page takes to slide over the other
 const LEAST = { loop: 600, video: 90 }; // seconds to fill, showing photos again if needed
 
-interface Photo {
+export interface Photo {
   src: string;
   /** ready to draw; only near its page */
   img: HTMLCanvasElement | null;
@@ -63,7 +65,7 @@ interface Photo {
   fy: number;
 }
 type Kind = "open" | "duo" | "trio" | "solo" | "close";
-interface Slide {
+export interface Slide {
   kind: Kind;
   pics: Photo[];
   dur: number;
@@ -88,10 +90,14 @@ export interface Scene {
   paper: HTMLCanvasElement;
   colour: HTMLCanvasElement;
   layer: HTMLCanvasElement;
+  /** the first page: the cover of the card (covers.ts), its pictures and its backdrop */
+  cover: Cover;
+  coverArt: CoverArt;
+  back: HTMLCanvasElement;
 }
 
-type Ctx = CanvasRenderingContext2D;
-type Box = [x: number, y: number, w: number, h: number];
+export type Ctx = CanvasRenderingContext2D;
+export type Box = [x: number, y: number, w: number, h: number];
 
 export const loadImage = (src: string) =>
   new Promise<HTMLImageElement>((ok, fail) => {
@@ -135,13 +141,13 @@ const loadArt = async (theme: SlideTheme) => {
   return art;
 };
 
-const canvas = (w: number, h: number) => {
+export const canvas = (w: number, h: number) => {
   const c = document.createElement("canvas");
   c.width = Math.max(1, Math.round(w));
   c.height = Math.max(1, Math.round(h));
   return c;
 };
-const clamp = (x: number, a: number, b: number) => Math.min(b, Math.max(a, x));
+export const clamp = (x: number, a: number, b: number) => Math.min(b, Math.max(a, x));
 
 // ---------- getting ready ----------
 
@@ -253,7 +259,7 @@ const plan = (photos: Photo[], opt: SlideOptions) => {
     const turn = { wide: 0, tall: 0 };
     const least = opt.loop ? LEAST.loop : LEAST.video;
     // the round ends on photos other than those it begins with again
-    const joins = () => photos.length < 8 || !slides[slides.length - 1].pics.some((p) => slides[1].pics.includes(p));
+    const joins = () => photos.length < 8 || !slides[slides.length - 1].pics.some((p) => [...slides[0].pics, ...slides[1].pics].includes(p));
     for (let extra = 0; unseen.size || t < least || (opt.loop && !joins() && extra++ < 6); ) {
       const recent = slides.slice(photos.length < 10 ? -1 : -2).flatMap((s) => s.pics);
       const first = next([], recent)!;
@@ -317,16 +323,25 @@ export const buildScene = async (theme: SlideTheme, text: SlideText, list: Slide
       ),
     ),
   ]);
+  const cover = coverOf(theme);
+  const coverArt = await loadCover(cover);
+  const { width, height } = opt;
+  // the page of the cover, and the colour blocks of the other pages, which are cut from the same cloth
+  const ground = (colour: string, block: boolean) =>
+    cover.back ? backdrop(cover, coverArt, width, height, unit(opt), block) : paint(colour, { opt, art }, "source-over", "rgba(255,255,255,.25)", "rgba(246,150,84,.14)");
   return {
     theme,
-    text,
+    cover,
+    coverArt,
+    back: ground(cover.colour ?? theme.bg, false),
+    text: theme.titleCaps ? { ...text, groom: text.groom.toUpperCase(), bride: text.bride.toUpperCase() } : text,
     opt,
     ...plan(photos, opt),
     near: new Set(),
     queue: Promise.resolve(),
     art,
     paper: paint(theme.bg, { opt, art }, "source-over", "rgba(255,255,255,.35)", "rgba(246,150,84,.30)"),
-    colour: paint(theme.panel, { opt, art }, "multiply", "rgba(255,150,60,.30)", "rgba(110,0,0,.22)"),
+    colour: cover.back && cover.blocks ? ground("", true) : paint(theme.panel, { opt, art }, "multiply", "rgba(255,240,220,.16)", "rgba(80,10,0,.12)"),
     layer: canvas(opt.width, opt.height),
   };
 };
@@ -334,7 +349,7 @@ export const buildScene = async (theme: SlideTheme, text: SlideText, list: Slide
 // ---------- moving ----------
 
 /** quick start, long gentle stop */
-const settle = (x: number) => 1 - (1 - clamp(x, 0, 1)) ** 4;
+export const settle = (x: number) => 1 - (1 - clamp(x, 0, 1)) ** 4;
 const glide = (x: number) => {
   const k = clamp(x, 0, 1);
   return k < 0.5 ? 4 * k ** 3 : 1 - (2 - 2 * k) ** 3 / 2;
@@ -345,7 +360,7 @@ type Side = "left" | "right" | "up" | "down";
 const uncovered = ([x, y, w, h]: Box, to: Side, k: number): Box =>
   to === "right" ? [x, y, w * k, h] : to === "left" ? [x + w * (1 - k), y, w * k, h] : to === "down" ? [x, y, w, h * k] : [x, y + h * (1 - k), w, h * k];
 
-interface Page {
+export interface Page {
   ctx: Ctx;
   sc: Scene;
   /** seconds since the page began, and how long it stays */
@@ -359,7 +374,7 @@ interface Page {
 // ---------- photos ----------
 
 /** The photo filling the box: uncovered towards `to` after `wait` seconds, then drifting slowly all the while. */
-const photo = (pg: Page, p: Photo | undefined, box: Box, to: Side, wait = 0, drift = 1) => {
+export const photo = (pg: Page, p: Photo | undefined, box: Box, to: Side, wait = 0, drift = 1) => {
   if (!p?.img) return;
   const { ctx, t, dur } = pg;
   const k = settle((t - wait) / 1.5);
@@ -428,11 +443,13 @@ const shape = (p: Photo | undefined, min: number, max: number, frame?: Frame) =>
 
 // ---------- words ----------
 
-interface Words {
+export interface Words {
   size: number;
   font: string;
   colour: string;
   weight?: number;
+  /** gold letters instead of `colour` */
+  gold?: boolean;
   align?: CanvasTextAlign;
   spacing?: number;
   max?: number;
@@ -442,13 +459,31 @@ const setFont = (ctx: Ctx, o: Words, size: number) => {
   if ("letterSpacing" in ctx) (ctx as { letterSpacing: string }).letterSpacing = `${((o.spacing ?? 0) * size) / o.size}px`;
 };
 /** the size at which the words fit */
-const fit = (ctx: Ctx, s: string, o: Words) => {
+export const fit = (ctx: Ctx, s: string, o: Words) => {
   setFont(ctx, o, o.size);
   const w = ctx.measureText(s).width;
   return o.max && w > o.max ? (o.size * o.max) / w : o.size;
 };
+// handwriting is small for its size: drawn larger, so that names read as well as printed ones from the last table
+const LARGER: Record<string, number> = { "Great Vibes": 1.24, Allura: 1.32, "Mea Culpa": 1.5, "Dancing Script": 1.1 };
+/** how the couple's names are written, as on the card */
+export const nameWords = ({ title, titleWeight, titleCaps }: SlideTheme, size: number, o: Omit<Words, "size" | "font">): Words => {
+  const z = size * (LARGER[title] ?? 1) * (titleCaps ? 0.8 : 1);
+  return { ...o, size: z, font: title, weight: titleWeight, spacing: titleCaps ? z * 0.14 : 0 };
+};
+/** makes both lines one size, that of the longer */
+const oneSize = (o: Words, ...sizes: number[]) => {
+  const size = Math.min(...sizes);
+  o.spacing = ((o.spacing ?? 0) * size) / o.size;
+  o.size = size;
+};
+const goldLetters = (ctx: Ctx, y: number, size: number) => {
+  const g = ctx.createLinearGradient(0, y - size * 0.8, 0, y + size * 0.25);
+  ["#fff3cc", "#e8c069", "#fbe7ae", "#d3a14a"].forEach((c, i) => g.addColorStop(i / 3, c));
+  return g;
+};
 /** One line, rising into place from behind its own baseline. */
-const say = (pg: Page, s: string, x: number, y: number, wait: number, o: Words) => {
+export const say = (pg: Page, s: string, x: number, y: number, wait: number, o: Words) => {
   const { ctx, t, W } = pg;
   const k = settle((t - wait) / 1.3);
   if (k <= 0 || !s) return;
@@ -460,16 +495,10 @@ const say = (pg: Page, s: string, x: number, y: number, wait: number, o: Words) 
   ctx.clip();
   ctx.globalAlpha = Math.min(1, k * 1.6);
   ctx.textAlign = o.align ?? "left";
-  ctx.fillStyle = o.colour;
+  ctx.fillStyle = o.gold ? goldLetters(ctx, y, size) : o.colour;
   ctx.fillText(s, x, y + (1 - k) * size * 1.1);
   ctx.restore();
 };
-/** a thin line drawn from one end to the other */
-const rule = (pg: Page, x: number, y: number, len: number, wait: number, colour: string) => {
-  pg.ctx.fillStyle = colour;
-  pg.ctx.fillRect(x, y, len * settle((pg.t - wait) / 1.4), Math.max(1, 2 * pg.u));
-};
-
 const art = (pg: Page, im: HTMLImageElement | undefined, cx: number, top: number, w: number, wait: number, turn = 0) => {
   if (!im) return;
   const { ctx, t } = pg;
@@ -484,65 +513,12 @@ const art = (pg: Page, im: HTMLImageElement | undefined, cx: number, top: number
 
 // ---------- pages ----------
 
-const names = (pg: Page, x: number, y: number, size: number, max: number, indent: number) => {
-  const { theme, text } = pg.sc;
-  const o: Words = { size, font: theme.title, weight: theme.titleWeight ?? 500, colour: theme.panelInk, max };
-  // both names at one size
-  o.size = Math.min(fit(pg.ctx, text.groom, o), fit(pg.ctx, text.bride, { ...o, max: max - indent }));
-  say(pg, text.groom, x, y, 0.55, o);
-  say(pg, "&", x + indent * 0.36, y + o.size * 1.18, 0.75, { size: o.size * 0.92, font: theme.script, colour: theme.panelAccent, align: "center" });
-  say(pg, text.bride, x + indent, y + o.size * 1.18, 0.8, o);
-};
-const small = (pg: Page, size: number, colour: string, max?: number): Words => ({ size: size * pg.u, font: pg.sc.theme.body, weight: 500, colour, spacing: 0.16 * size * pg.u, max });
+export const small = (pg: Page, size: number, colour: string, max?: number): Words => ({ size: size * pg.u, font: pg.sc.theme.body, weight: 500, colour, spacing: 0.16 * size * pg.u, max });
 
-const openPage = (pg: Page, s: Slide) => {
-  const { ctx, sc, W, H, u } = pg;
-  const { theme, text } = sc;
-  const [p] = s.pics;
-  ctx.drawImage(sc.colour, 0, 0);
-  if (W > H) {
-    const cut = !p ? W : wide(p) ? W * 0.47 : W * 0.56;
-    photo(pg, p, [cut, 0, W - cut, H], "left", 0.1);
-    const x = W * 0.06;
-    const max = p ? cut - W * 0.105 : W * 0.6;
-    // everything in the upper part: at a party, flowers or guests often stand in front of the lower corners of the screen
-    say(pg, text.opening.toUpperCase(), x, H * 0.15, 0.4, small(pg, 36, theme.panelInk, max));
-    if (text.date) rule(pg, x, H * 0.23 - 10 * u, W * 0.04, 0.55, theme.panelAccent);
-    say(pg, text.date, x + W * 0.052, H * 0.23, 0.55, small(pg, 42, theme.panelInk, max - W * 0.052));
-    names(pg, x, H * 0.5, 210 * u, max, W * 0.085);
-    return;
-  }
-  const cut = p ? H * 0.64 : H * 0.3;
-  photo(pg, p, [0, 0, W, cut], "down", 0.1);
-  const x = W * 0.09;
-  const room = H - cut;
-  const size = Math.min(150 * u * 1.12, room * 0.24);
-  say(pg, text.opening.toUpperCase(), x, cut + room * 0.17, 0.4, small(pg, 34, theme.panelInk, W * 0.8));
-  names(pg, x, cut + room * 0.17 + size * 1.25, size, W * 0.82, W * 0.15);
-  if (text.date) rule(pg, x, H - room * 0.13 - 9 * u, W * 0.12, 1.1, theme.panelAccent);
-  say(pg, text.date, x + W * 0.15, H - room * 0.13, 1.1, small(pg, 42, theme.panelInk, W * 0.66));
-};
+const openPage = (pg: Page, s: Slide) => coverPage(pg, s, pg.sc.cover, pg.sc.coverArt, pg.sc.back);
 
-const closePage = (pg: Page, s: Slide) => {
-  const { ctx, sc, W, H, u } = pg;
-  const { theme, text } = sc;
-  const [p] = s.pics;
-  ctx.drawImage(sc.colour, 0, 0);
-  const land = W > H;
-  const cut = land ? W * 0.44 : H * 0.44;
-  if (land) photo(pg, p, [0, 0, p ? cut : 0, H], "right", 0.1, -1);
-  else photo(pg, p, [0, cut, W, H - cut], "up", 0.1, -1);
-  corner(pg, land ? "right" : "");
-  const cx = land ? (p ? (cut + W) / 2 : W / 2) : W / 2;
-  const top = land || !p ? H * 0.5 : cut * 0.52;
-  const max = land ? W * 0.44 : W * 0.84;
-  const word = Math.min((land ? 270 : 230) * u, cut * 0.4);
-  say(pg, text.closingWord, cx, top, 0.5, { size: word, font: theme.script, colour: theme.panelInk, align: "center", max });
-  say(pg, text.closing, cx, top + word * 0.52, 0.85, { ...small(pg, 40, theme.panelInk, max), spacing: 0, align: "center" });
-  say(pg, `${text.groom} & ${text.bride}`, cx, top + word * 0.52 + 104 * u, 1.05, {
-    size: 58 * u, font: theme.title, weight: theme.titleWeight, colour: theme.panelAccent, align: "center", max: max * (sc.art.corner ? 0.72 : 1),
-  });
-};
+/** the cover again, with another photo and the thanks in place of the invitation */
+const closePage = (pg: Page, s: Slide) => coverPage(pg, s, pg.sc.cover, pg.sc.coverArt, pg.sc.back, true);
 
 /** Mirrors a box left to right on every other page. */
 const flip = (pg: Page, [x, y, w, h]: Box, on: boolean): Box => (on ? [pg.W - x - w, y, w, h] : [x, y, w, h]);
@@ -580,8 +556,8 @@ const duoPage = (pg: Page, s: Slide) => {
     if (bleed) photo(pg, a, flip(pg, [ax, 0, aw, H], mirror), mirror ? "left" : "right", 0.3);
     else laid(pg, a, flip(pg, [ax, b ? H * 0.08 : (H - ah) / 2, aw, ah], mirror), mirror ? "left" : "right", 0.3, 1);
     laid(pg, b, flip(pg, [Math.min(ax + aw - lap, W * 0.95 - bw), H * 0.95 - bh, bw, bh], mirror), "up", 0.65, -1, true);
-    const o: Words = { size: (b ? 62 : 84) * u, font: theme.title, weight: theme.titleWeight, colour: theme.panelInk, max: W * 0.27, align: b ? (mirror ? "left" : "right") : "center" };
-    o.size = Math.min(fit(ctx, text.groom, o), fit(ctx, `& ${text.bride}`, o));
+    const o = nameWords(theme, (b ? 62 : 84) * u, { colour: theme.panelInk, max: W * 0.27, align: b ? (mirror ? "left" : "right") : "center" });
+    oneSize(o, fit(ctx, text.groom, o), fit(ctx, `& ${text.bride}`, o));
     const tx = b ? W * 0.95 : (Math.max(W * 0.68, ax + aw) + W) / 2;
     const ty = b ? H * 0.08 + 30 * u : H * 0.5 - o.size * 0.3;
     say(pg, text.groom, mirror ? W - tx : tx, ty, 1, o);
@@ -602,8 +578,8 @@ const duoPage = (pg: Page, s: Slide) => {
   corner(pg, mirror ? "right" : "left");
   laid(pg, a, flip(pg, [W * 0.07, H * 0.08, aw, ah], mirror), mirror ? "left" : "right", 0.3, 1);
   laid(pg, b, flip(pg, [W * 0.93 - bw, H * 0.93 - bh, bw, bh], mirror), "up", 0.65, -1, true);
-  const o: Words = { size: 58 * u, font: theme.title, weight: theme.titleWeight, colour: theme.ink, max: W * 0.27, align: mirror ? "right" : "left" };
-  o.size = Math.min(fit(ctx, text.groom, o), fit(ctx, `& ${text.bride}`, o));
+  const o = nameWords(theme, 58 * u, { colour: theme.ink, max: W * 0.27, align: mirror ? "right" : "left" });
+  oneSize(o, fit(ctx, text.groom, o), fit(ctx, `& ${text.bride}`, o));
   const tx = mirror ? W * 0.93 : W * 0.07;
   const ty = H * 0.93 - (sc.art.corner ? bh - 40 * u : o.size * 1.3);
   say(pg, text.groom, tx, ty, 1, o);
@@ -668,7 +644,7 @@ const soloPage = (pg: Page, s: Slide) => {
   g.addColorStop(1, "rgba(84,22,8,0)");
   ctx.fillStyle = g;
   ctx.fillRect(0, H - 420 * u, W, 420 * u);
-  say(pg, `${text.groom} & ${text.bride}`, W * 0.05, H - 84 * u, 0.9, { size: 76 * u, font: theme.title, weight: theme.titleWeight, colour: theme.panelInk, max: W * 0.8 });
+  say(pg, `${text.groom} & ${text.bride}`, W * 0.05, H - 84 * u, 0.9, nameWords(theme, 76 * u, { colour: "#fff6e8", max: W * 0.8 }));
 };
 
 const PAGES = { open: openPage, duo: duoPage, trio: trioPage, solo: soloPage, close: closePage };
@@ -695,13 +671,12 @@ const sunlight = (ctx: Ctx, sc: Scene, time: number, turning: number) => {
 /** Where the show is at `time` seconds: the page, the one before it, and how long the page has been there. */
 const locate = (sc: Scene, time: number) => {
   const { slides, duration, opt } = sc;
-  const again = !!opt.loop && slides.length > 1 && time >= duration;
-  const from = again ? slides[1].start : 0;
-  const t = again ? from + ((time - from) % (duration - from)) : time;
+  const again = !!opt.loop && time >= duration;
+  const t = again ? time % duration : time;
   let i = slides.length - 1;
   while (i > 0 && t < slides[i].start) i--;
   const since = t - slides[i].start;
-  const prev = again && i === 1 ? slides[slides.length - 1] : slides[i - 1];
+  const prev = again && !i ? slides[slides.length - 1] : slides[i - 1];
   return { t, i, since, prev: prev && since < TURN ? prev : undefined };
 };
 
@@ -716,7 +691,7 @@ export const want = (sc: Scene, time: number): Promise<void> | null => {
   const { slides, opt } = sc;
   const { i, prev } = locate(sc, time);
   const now = [...(prev?.pics ?? []), ...slides[i].pics];
-  const after = (n: number) => slides[i + n] ?? (opt.loop ? slides[i + n - slides.length + 1] : undefined);
+  const after = (n: number) => slides[i + n] ?? (opt.loop ? slides[(i + n) % slides.length] : undefined);
   const near = new Set([...now, ...(after(1)?.pics ?? []), ...(after(2)?.pics ?? [])]);
   for (const p of sc.near) if (!near.has(p)) p.img = null;
   sc.near = near;
@@ -766,7 +741,7 @@ export const drawFrame = (ctx: Ctx, sc: Scene, time: number) => {
   const edge = Math.min(time / 0.5, opt.loop ? 1 : sc.duration - time);
   if (edge < 1) {
     ctx.globalAlpha = 1 - Math.max(0, edge);
-    ctx.drawImage(sc.colour, 0, 0);
+    ctx.drawImage(sc.back, 0, 0);
     ctx.globalAlpha = 1;
   }
 };

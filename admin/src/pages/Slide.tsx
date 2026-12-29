@@ -82,7 +82,7 @@ const SlidePage = ({ code }: { code: string }) => {
     let gone = false;
     setPreparing(true);
     fontsReady(theme)
-      .then(() => buildScene(theme, shown, chosen, { width: fmt.w / 2, height: fmt.h / 2, perPhoto: per, card: 5 }))
+      .then(() => buildScene(theme, shown, chosen, { width: fmt.w / 2, height: fmt.h / 2, perPhoto: per, card: 7 }))
       .then((sc) => {
         if (gone) return;
         setScene(sc);
@@ -142,7 +142,7 @@ const SlidePage = ({ code }: { code: string }) => {
     abort.current = ac;
     try {
       await fontsReady(theme);
-      const sc = await buildScene(theme, text, chosen, { width: fmt.w, height: fmt.h, perPhoto: per, card: 5 });
+      const sc = await buildScene(theme, text, chosen, { width: fmt.w, height: fmt.h, perPhoto: per, card: 7 });
       let song: ArrayBuffer | undefined;
       if (music === "card" && row.data.music) song = await fetch(row.data.music).then((r) => r.arrayBuffer());
       if (music === "file" && songFile) song = await songFile.arrayBuffer();

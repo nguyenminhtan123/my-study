@@ -3,6 +3,8 @@
 // ready, so ready() waits until every face the theme uses has really loaded.
 import "@fontsource/playfair-display/latin-400.css";
 import "@fontsource/playfair-display/vietnamese-400.css";
+import "@fontsource/playfair-display/latin-700.css";
+import "@fontsource/playfair-display/vietnamese-700.css";
 import "@fontsource/playfair-display/latin-400-italic.css";
 import "@fontsource/playfair-display/vietnamese-400-italic.css";
 import "@fontsource/cormorant-garamond/latin-400.css";
@@ -19,6 +21,7 @@ import "@fontsource/be-vietnam-pro/latin-400.css";
 import "@fontsource/be-vietnam-pro/vietnamese-400.css";
 import "@fontsource/be-vietnam-pro/latin-500.css";
 import "@fontsource/be-vietnam-pro/vietnamese-500.css";
+import "@fontsource/be-vietnam-pro/latin-700.css";
 import "@fontsource/fahkwang/latin-300.css";
 import "@fontsource/fahkwang/vietnamese-300.css";
 import "@fontsource/fahkwang/latin-400.css";
@@ -43,7 +46,12 @@ export const fontsReady = async (t: SlideTheme) => {
   const sample = "Aa Ăâ Đđ Ơơ Ưư ẫ ộ ử";
   const faces = [
     `${t.titleWeight ?? 400} 40px "${t.title}"`,
+    `${t.titleWeight ?? 500} 40px "${t.title}"`,
     `400 40px "${t.script}"`,
+    // the first page: the seal, the large date (opening.ts)
+    `400 40px "Great Vibes"`,
+    `400 40px "Playfair Display"`,
+    `700 40px "Be Vietnam Pro"`,
     `300 40px "${t.body}"`,
     `400 40px "${t.body}"`,
     `500 40px "${t.body}"`,
