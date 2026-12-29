@@ -51,7 +51,12 @@ khách mời. Không cần đăng nhập.
 - Thiệp tự đóng sau ngày cưới 30 ngày. Dữ liệu và ảnh của thiệp đã điền đủ vẫn còn trong Supabase.
 - Gỡ một thiệp xấu: Supabase → Table Editor → `free_invitations` → đặt `hidden` = true, hoặc bấm **Hủy link** trong trang admin.
 
-## Chuyển sang Cloudflare Pages (đã thử xong, **chưa chuyển**)
+## Chuyển sang Cloudflare Pages (đang chạy song song, **chưa chuyển link cũ**)
+
+29/12/2026: dự án `thiepcuoinhatee` đã có, https://thiepcuoinhatee.pages.dev, dùng chung dữ liệu với bản Vercel. Tạm lấy mã từ nhánh
+`claude/bold-feynman-r270kf`; khi chuyển thật thì đổi nhánh chính của dự án về `main`. Chưa chạy bước 1 (nên chưa đếm lượt) và chưa làm bước 4, 5.
+Dự án `thiep-cuoi-media` trong cùng tài khoản là kho ảnh của Zalo Mini App: **không xoá, không sửa**.
+Trang vừa tạo xong có thể báo lỗi 522 trong vài phút đầu.
 
 Gói miễn phí của Vercel cấm kinh doanh, nên trước khi thu tiền thì chuyển web sang Cloudflare. Mã nguồn chạy được trên cả hai:
 Vercel đọc `vercel.json` và `api/`; Cloudflare đọc `functions/` (gọi lại chính các file trong `api/`), `public/_routes.json`, `public/_headers`.
