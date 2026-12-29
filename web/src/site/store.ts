@@ -62,3 +62,22 @@ const keep = (cards: MyCard[]) => {
 };
 export const rememberCard = (card: MyCard) => keep([card, ...myCards().filter((c) => c.code !== card.code)]);
 export const forgetCard = (code: string) => keep(myCards().filter((c) => c.code !== code));
+
+/**
+ * The list "Thiệp của bạn" as the site's older address hands it over (moved/index.html): "/#nhan=<the list>". The part
+ * after "#" stays in the browser. Known cards are left as they are.
+ */
+export const takeOver = () => {
+  const list = /^#nhan=(.+)$/.exec(location.hash)?.[1];
+  if (!list) return;
+  history.replaceState(null, "", location.pathname + location.search);
+  try {
+    const known = myCards();
+    const good = (JSON.parse(decodeURIComponent(list)) as MyCard[]).filter(
+      (c) => /^[a-z0-9-]{8,64}$/.test(c.code) && /^[a-z0-9]{32,64}$/.test(c.key) && !known.some((k) => k.code === c.code),
+    );
+    keep([...known, ...good.slice(0, 50).map(({ code, key, names }) => ({ code, key, names: String(names).slice(0, 90) }))]);
+  } catch {
+    // not a list: nothing to take
+  }
+};

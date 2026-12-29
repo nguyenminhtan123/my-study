@@ -1,14 +1,12 @@
 // "/t/<code>[?khach=<name>]": the card page, with the couple's names, date and photo in its <head>, so a link
 // sent in Zalo, Messenger or Facebook shows a proper preview. Those apps do not run the page's scripts.
 // "/slide/<code>" (&slide=1 here, see vercel.json) is the couple's slideshow; "/slide/t33" a template's sample.
-const SUPABASE = process.env.VITE_SUPABASE_URL;
-const KEY = process.env.VITE_SUPABASE_ANON_KEY;
-
 const esc = (s) =>
   String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 
-const rpc = async (fn, code) => {
-  const res = await fetch(`${SUPABASE}/rest/v1/rpc/${fn}`, {
+const rpc = async (env, fn, code) => {
+  const KEY = env.VITE_SUPABASE_ANON_KEY;
+  const res = await fetch(`${env.VITE_SUPABASE_URL}/rest/v1/rpc/${fn}`, {
     method: "POST",
     headers: { apikey: KEY, Authorization: `Bearer ${KEY}`, "Content-Type": "application/json" },
     body: JSON.stringify({ p_code: code }),
@@ -38,20 +36,21 @@ const photoOf = (data) => {
     .find((src) => typeof src === "string" && src.startsWith("https://"));
 };
 
-export async function GET(request) {
+/** `env`: the settings of the host, and on Cloudflare (functions/) its files too (ASSETS). */
+export const card = async (request, env) => {
   const url = new URL(request.url);
   const code = (url.searchParams.get("code") ?? url.pathname.split("/").pop() ?? "").trim().toLowerCase();
-  const slide = url.searchParams.has("slide");
+  const slide = url.searchParams.has("slide") || url.pathname.startsWith("/slide/");
   const guest = (url.searchParams.get("khach") ?? "").trim().slice(0, 60);
 
   // undefined: could not ask, the page itself will try again; null: no such card
-  let card;
+  let row;
   const [shell] = await Promise.all([
-    fetch(new URL("/card.html", url.origin)).then((r) => (r.ok ? r.text() : "")).catch(() => ""),
+    (env.ASSETS ? env.ASSETS.fetch(new URL("/card", url.origin)) : fetch(new URL("/card.html", url.origin))).then((r) => (r.ok ? r.text() : "")).catch(() => ""),
     (async () => {
       if (slide && /^t\d\d$/.test(code)) return; // the sample: nothing to look up
-      if (!/^[a-z0-9-]{6,64}$/.test(code)) card = null;
-      else card = (await rpc("free_get", code)) ?? (await rpc("get_invitation", code));
+      if (!/^[a-z0-9-]{6,64}$/.test(code)) row = null;
+      else row = (await rpc(env, "free_get", code)) ?? (await rpc(env, "get_invitation", code));
     })().catch((e) => console.error(e.message)),
   ]);
   if (!shell) {
@@ -62,16 +61,16 @@ export async function GET(request) {
   }
 
   let head = "";
-  const locked = !!card?.locked; // its free days are over: the page says so
+  const locked = !!row?.locked; // its free days are over: the page says so
   if (locked) head = `<title>Thiệp mời cưới</title>`;
-  else if (card) {
-    const { data } = card;
+  else if (row) {
+    const { data } = row;
     const day = dayOf(data.weddingISO);
     const title = `${slide ? "Slide" : "Thiệp"} cưới ${data.groom} & ${data.bride}`;
     const text = slide ? `Slide ảnh cưới của ${data.groom} & ${data.bride}${day && `. ${day}`}.` : [day && `${day}.`, guest ? `Kính mời ${guest} đến chung vui.` : "Trân trọng kính mời bạn đến chung vui."]
       .filter(Boolean)
       .join(" ");
-    const image = photoOf(data) ?? `${url.origin}/thumbs/${card.template_id}.jpg`;
+    const image = photoOf(data) ?? `${url.origin}/thumbs/${row.template_id}.jpg`;
     head = `<title>${esc(title)}</title>
     <meta name="description" content="${esc(text)}" />
     <meta property="og:type" content="website" />
@@ -82,12 +81,14 @@ export async function GET(request) {
   }
   const html = head ? shell.replace(/<!--head-->[\s\S]*?<!--\/head-->/, () => head) : shell;
   return new Response(html, {
-    status: card === null ? 404 : 200,
+    status: row === null ? 404 : 200,
     headers: {
       "Content-Type": "text/html; charset=utf-8",
       // short: a card that is edited or deleted must not linger
-      "Cache-Control": card && !locked ? "public, max-age=0, s-maxage=60" : "no-store",
+      "Cache-Control": row && !locked ? "public, max-age=0, s-maxage=60" : "no-store",
       "X-Robots-Tag": "noindex, nofollow, noimageindex",
     },
   });
-}
+};
+
+export const GET = (request) => card(request, process.env);

@@ -17,6 +17,7 @@ import HomePage from "./Home";
 import ManagePage from "./Manage";
 import QuickPage from "./Quick";
 import TemplatePage from "./TemplatePage";
+import { takeOver } from "./store";
 import { pageAt } from "./templates";
 import { visit } from "../track";
 import { Header, onRoute } from "./ui";
@@ -48,7 +49,7 @@ const Site = () => {
   const known = (key: string) => TEMPLATES.find((t) => t.id === searchParams.get(key))?.id;
   const [quick, whole] = [known("thu"), known("mau")];
   // Making cards is for people. A browser driven by a program (Selenium, Playwright, many AI agents) stops here; the
-  // ones that name themselves are turned away by vercel.json, and by the database (free_is_robot).
+  // ones that name themselves are turned away by the host (functions/, vercel.json), and by the database (free_is_robot).
   if ((quick || whole) && navigator.webdriver) return <Robot />;
   if (quick) return <QuickPage key={`thu-${quick}`} templateId={quick} />;
   if (whole) return <CreatePage key={`mau-${whole}`} templateId={whole} />;
@@ -57,4 +58,5 @@ const Site = () => {
   return <HomePage />;
 };
 
+takeOver();
 createRoot(document.getElementById("app")!).render(<Site />);

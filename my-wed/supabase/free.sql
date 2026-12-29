@@ -82,10 +82,25 @@ create table if not exists public.free_files (
 );
 create index if not exists free_files_code_idx on public.free_files (code);
 
+-- How many visits a day (web/api/hit.js): totals only, nothing about any one visitor.
+create table if not exists public.free_visits (
+  day     date not null default (now() at time zone 'Asia/Ho_Chi_Minh')::date,
+  page    text not null check (page ~ '^/[a-z0-9/-]{0,60}$'),
+  country text not null check (country ~ '^([A-Z]{2}|\?\?)$'),
+  device  text not null check (char_length(device) <= 20),
+  os      text not null check (char_length(os) <= 20),
+  browser text not null check (char_length(browser) <= 20),
+  source  text not null check (source ~ '^[a-z0-9.:-]{0,80}$'),
+  views   int not null default 0,
+  visits  int not null default 0,  -- tabs opened, however many pages each looked at
+  primary key (day, page, country, device, os, browser, source)
+);
+
 alter table public.free_invitations enable row level security;
 alter table public.free_rsvps       enable row level security;
 alter table public.free_files       enable row level security;
 alter table public.free_plan        enable row level security;
+alter table public.free_visits      enable row level security;
 alter table public.free_payments    enable row level security;
 
 drop policy if exists free_invitations_admin on public.free_invitations;
@@ -389,6 +404,42 @@ begin
 end;
 $$;
 
+-- One more look at a page. Anyone can call it, so a day holds at most 5000 different lines.
+create or replace function public.free_hit(
+  p_page text, p_country text, p_device text, p_os text, p_browser text, p_source text, p_new boolean
+) returns void
+language plpgsql security definer set search_path = public as $$
+declare
+  today date := (now() at time zone 'Asia/Ho_Chi_Minh')::date;
+begin
+  if (select count(*) from free_visits where day = today) >= 5000 then return; end if;
+  insert into free_visits as v (day, page, country, device, os, browser, source, views, visits)
+  values (today, lower(p_page), p_country, p_device, p_os, p_browser, lower(p_source), 1, coalesce(p_new, false)::int)
+  on conflict (day, page, country, device, os, browser, source)
+  do update set views = v.views + 1, visits = v.visits + excluded.visits;
+end;
+$$;
+
+-- For the admin web: the last p_days days, today included, each question with its answers, most first.
+create or replace function public.free_visits_report(p_days int) returns jsonb
+language plpgsql stable security definer set search_path = public as $$
+begin
+  if not is_admin() then raise exception 'not_found'; end if;
+  return (
+    with v as (
+      select * from free_visits where day > (now() at time zone 'Asia/Ho_Chi_Minh')::date - least(greatest(p_days, 1), 366)
+    ), t as (
+      select k, name, sum(views) views, sum(visits) visits
+      from v, lateral (values ('day', day::text), ('page', page), ('country', country), ('device', device), ('os', os),
+        ('browser', browser), ('source', case when visits > 0 then source end)) x (k, name)
+      where name is not null group by k, name
+    )
+    select coalesce(jsonb_object_agg(k, rows), '{}'::jsonb) from (
+      select k, jsonb_agg(jsonb_build_object('name', name, 'views', views, 'visits', visits)
+        order by case when k = 'day' then name end desc, views desc) rows from t group by k) g);
+end;
+$$;
+
 -- For the shop's admin web: every card and how it is doing.
 create or replace function public.free_list() returns jsonb
 language plpgsql stable security definer set search_path = public as $$
@@ -476,6 +527,7 @@ begin
     'free_save(text, text, text, jsonb)', 'free_get(text)', 'free_manage(text, text)',
     'free_delete(text, text)', 'free_rsvp(text, text, boolean, int, text, text, boolean)',
     'free_pay_state(text, text)', 'free_paid(text, text, int, text)',
+    'free_hit(text, text, text, text, text, text, boolean)', 'free_visits_report(int)',
     'free_open(text, boolean)', 'free_clean()', 'free_list()',
     'free_can_upload(text)', 'free_can_delete(text)'
   ] loop

@@ -7,12 +7,13 @@ import GeminiPage from "./pages/Gemini";
 import GuestsPage from "./pages/Guests";
 import ListPage from "./pages/List";
 import RsvpsPage from "./pages/Rsvps";
+import VisitsPage from "./pages/Visits";
 import { supabase } from "./supabase";
 
 // the slideshow page brings its own fonts and video encoder: loaded only when opened
 const SlidePage = lazy(() => import("./pages/Slide"));
 
-// Simple hash routes: #/ list, #/new, #/edit/<code>, #/guests/<code>, #/rsvps/<code>, #/slide/<code>, #/free, #/gemini
+// Simple hash routes: #/ list, #/new, #/edit/<code>, #/guests/<code>, #/rsvps/<code>, #/slide/<code>, #/free, #/visits, #/gemini
 const useRoute = () => {
   const [hash, setHash] = useState(location.hash);
   useEffect(() => {
@@ -107,6 +108,9 @@ const App = () => {
         <a href="#/free" className="small">
           Khách tự làm
         </a>
+        <a href="#/visits" className="small">
+          Lượt truy cập
+        </a>
         <a href="#/gemini" className="small">
           Vẽ hình Gemini
         </a>
@@ -126,8 +130,9 @@ const App = () => {
           </Suspense>
         )}
         {route.page === "free" && <FreePage />}
+        {route.page === "visits" && <VisitsPage />}
         {route.page === "gemini" && <GeminiPage />}
-        {!["new", "edit", "guests", "rsvps", "slide", "free", "gemini"].includes(route.page) && (
+        {!["new", "edit", "guests", "rsvps", "slide", "free", "visits", "gemini"].includes(route.page) && (
           <ListPage />
         )}
       </main>

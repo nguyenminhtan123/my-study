@@ -4,11 +4,11 @@
 //   /slide/<code or template>    the wedding slideshow made from the same card ; /card.html?slide=<template>&live=1 is the site's preview
 //   ?xem=<template>               a template with sample data (&live=1: the editor's preview)
 //   anything else                 the site: gallery, editor, card management
-import { startTracking } from "./track";
+import { visit } from "./track";
 
 const query = new URLSearchParams(location.search);
 
-startTracking();
+visit();
 if (location.pathname.startsWith("/slide/") || query.has("slide")) import("./slide/main");
 else if (location.pathname.startsWith("/t/") || query.has("thiep") || query.has("xem")) {
   // the templates are drawn for a phone: on a wide screen the card keeps that size and lies open like a

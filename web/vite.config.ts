@@ -38,7 +38,14 @@ export default defineConfig({
       plugins: [tailwindcss({ content: [`${MINI_APP}/**/*.{ts,tsx}`] }), autoprefixer()],
     },
   },
-  build: { assetsInlineLimit: 0, manifest: true },
+  build: {
+    assetsInlineLimit: 0,
+    manifest: true,
+    rollupOptions: {
+      // the songs apart from the rest: on Cloudflare they need the help of functions/
+      output: { assetFileNames: (a) => (/\.mp3$/.test(a.names?.[0] ?? a.name ?? "") ? "nhac/[name]-[hash][extname]" : "assets/[name]-[hash][extname]") },
+    },
+  },
   // the build also runs the site's pages once on the build machine, see prerender.mjs
   ssr: { noExternal: true },
   // the templates and thumbnails are read from the folders next door

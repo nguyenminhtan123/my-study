@@ -652,3 +652,39 @@ details summary {
   border-radius: 8px;
   text-decoration: none;
 }
+
+/* ---------- visits ---------- */
+.visits-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+  gap: 14px;
+  align-items: start;
+}
+.visits h3 {
+  margin: 0 0 10px;
+}
+.visits ul {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.visits li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 7px 10px;
+  border-radius: 8px;
+  background: linear-gradient(#ffd9b5, #ffd9b5) no-repeat;
+}
+.visits li span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.visits li b {
+  white-space: nowrap;
+}
+.visits li small {
+  font-weight: 400;
+}

@@ -19,9 +19,9 @@ khách mời. Không cần đăng nhập.
   Slide chiếu nền suốt tiệc: tên hai bạn hiện một lần lúc đầu, sau đó ảnh chạy vòng liên tục, mỗi vòng xếp cạnh ảnh khác. Trang
   "Cảm ơn" chỉ có trong video. Nút **Thêm ảnh, nhạc** nhận đến 200 ảnh và 50 bài nhạc (phát lần lượt, video cũng ghép đủ), chỉ lưu trên máy đang mở (`src/slide/mine.ts`, IndexedDB),
   không lên máy chủ; mở slide trên máy khác thì chỉ có ảnh của thiệp.
-- Đếm lượt truy cập: Vercel → project → **Analytics** (trang, quốc gia, thiết bị, hệ điều hành, trình duyệt, nguồn).
-  `src/track.ts` chỉ gửi loại trang (`/thiep`, `/slide`, `/tao/t33`, `/tao-xong/t33`, `/quan-ly`...), không gửi mã thiệp, khóa hay
-  tên khách. `/tao-xong/...` là số thiệp đã tạo.
+- Đếm lượt truy cập: trang admin → **Lượt truy cập** (trang, quốc gia, thiết bị, hệ điều hành, trình duyệt, nguồn). Web tự đếm:
+  `src/track.ts` chỉ gửi loại trang (`/thiep`, `/slide`, `/tao/t33`, `/tao-xong/t33`, `/quan-ly`...), `api/hit.js` cộng dồn theo ngày vào bảng
+  `free_visits`. Không cookie, không gửi mã thiệp, khóa hay tên khách. `/tao-xong/...` là số thiệp đã tạo.
 - `/t/<mã>` do `api/card.js` trả về (`/slide/<mã>` cũng vậy): ghi sẵn tên hai bạn, ngày cưới và ảnh để Zalo, Facebook hiện khung xem trước.
   Thiệp của shop (tạo trong admin) cũng mở bằng link này.
 - `/mau/<tên mẫu>`: trang riêng từng mẫu cho Google, dựng sẵn thành HTML lúc build (`prerender.mjs`), cùng `sitemap.xml`
@@ -45,11 +45,34 @@ khách mời. Không cần đăng nhập.
   - Đã điền đủ: hủy khi 90 ngày không ai mở, **không xóa**. Mở link quản lý là dùng lại được.
   - Có khách trả lời thì không tự hủy. Tạo dở dang (chưa có link) xóa sau 1 ngày.
 - Xem thiệp nào đang dùng, hủy hoặc mở lại bằng tay: trang admin → **Khách tự làm**.
-- Chặn máy và AI vào trang tạo thiệp: `robots.txt`; `vercel.json` đẩy các bot tự xưng tên (GPTBot, ClaudeBot, curl...) khỏi `/?thu=`, `/?mau=`;
+- Chặn máy và AI vào trang tạo thiệp: `robots.txt`; `vercel.json` và `functions/` đẩy các bot tự xưng tên (GPTBot, ClaudeBot, curl...) khỏi `/?thu=`, `/?mau=`;
   trang báo dừng khi trình duyệt do chương trình điều khiển (`navigator.webdriver`); máy chủ từ chối tạo thiệp (`free_is_robot`). Trang chủ và
   trang mẫu vẫn mở cho Google. Bot cố giả làm người thật vẫn qua được, khi đó chỉ còn các giới hạn ở trên; cần chắc hơn thì gắn Cloudflare Turnstile.
 - Thiệp tự đóng sau ngày cưới 30 ngày. Dữ liệu và ảnh của thiệp đã điền đủ vẫn còn trong Supabase.
 - Gỡ một thiệp xấu: Supabase → Table Editor → `free_invitations` → đặt `hidden` = true, hoặc bấm **Hủy link** trong trang admin.
+
+## Chuyển sang Cloudflare Pages (đã thử xong, **chưa chuyển**)
+
+Gói miễn phí của Vercel cấm kinh doanh, nên trước khi thu tiền thì chuyển web sang Cloudflare. Mã nguồn chạy được trên cả hai:
+Vercel đọc `vercel.json` và `api/`; Cloudflare đọc `functions/` (gọi lại chính các file trong `api/`), `public/_routes.json`, `public/_headers`.
+Sửa quy tắc địa chỉ ở một bên thì sửa cả bên kia.
+
+- Chạy thử trên máy: `CF_PAGES=1 npm run build && npx wrangler pages dev dist --compatibility-date 2026-12-01 -b VITE_SUPABASE_URL=... -b VITE_SUPABASE_ANON_KEY=...`
+- Gói miễn phí: 100.000 lượt gọi `functions/` mỗi ngày (mở thiệp, slide, trang chủ, đếm lượt, nhạc); file tĩnh không giới hạn.
+- Cloudflare Pages không có lịch chạy: thiệp bỏ hoang được dọn ở lượt truy cập đầu tiên trong ngày.
+- Nhạc nằm ở `/nhac/` và đi qua `functions/` để trả từng phần (iPhone cần).
+
+Các bước:
+
+1. Chạy lại `free.sql` (thêm bảng đếm lượt).
+2. Cloudflare → Workers & Pages → Pages, nối GitHub repo này: tên `thiepcuoinhatee`, thư mục gốc `web`, lệnh build `npm run build`, thư mục ra `dist`,
+   biến `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, `NODE_VERSION=22`. Phần Functions chọn "Fail open".
+3. Thử hết trên địa chỉ mới bằng điện thoại thật (thiệp, slide, nhạc, tạo thiệp, khung xem trước trên Zalo) **trước khi** đụng tới địa chỉ cũ.
+4. Đổi Root Directory của project Vercel sang `moved`: địa chỉ cũ tự chuyển mọi link sang địa chỉ mới, mang theo danh sách "Thiệp của bạn".
+   Có trục trặc thì đổi lại `web` là về như cũ.
+5. Đổi `SITE` trong `admin/src/catalog.ts`, khai báo địa chỉ mới trong Google Search Console, chuyển cả trang admin.
+
+Không mang theo được: bản nháp và ảnh, nhạc khách thêm riêng vào slide, vì chúng nằm trong trình duyệt theo địa chỉ cũ.
 
 ## Thu phí (đã làm xong, **chưa bật**)
 
@@ -65,9 +88,9 @@ chưa tải được video. Hết 7 ngày khách không mở được, dữ li�
 
 Bật, theo đúng thứ tự:
 
-1. Chuyển Vercel sang gói được phép kinh doanh (gói Hobby cấm).
+1. Chuyển sang Cloudflare xong (mục trên).
 2. Chạy lại `free.sql`, rồi điền dòng duy nhất của bảng `free_plan`: `bank`, `bin`, `account`, `holder`, `hook_hash` (`free_hash` của khóa SePay).
-3. SePay → Webhooks: địa chỉ `https://thiepcuoinhatee.vercel.app/api/pay`, xác thực kiểu API Key.
+3. SePay → Webhooks: địa chỉ `https://thiepcuoinhatee.pages.dev/api/pay`, xác thực kiểu API Key.
 4. Đổi `PAID` thành `true` trong `src/plan.ts` rồi deploy, để trang ghi rõ giá.
 5. `update free_plan set starts_at = now();` rồi trả thử một thiệp bằng tiền thật.
 

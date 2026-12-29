@@ -1,19 +1,17 @@
 // Called by SePay each time money reaches the shop's bank account (my.sepay.vn → Webhooks: this address, "API Key").
 // The database checks the key and opens the card the transfer names (free_paid in my-wed/supabase/free.sql);
 // transfers about anything else are not kept. SePay sends again whatever is not answered {"success": true}.
-const SUPABASE = process.env.VITE_SUPABASE_URL;
-const KEY = process.env.VITE_SUPABASE_ANON_KEY;
-
 const say = (status, body) => Response.json(body, { status });
 
-export async function POST(request) {
+export const pay = async (request, env) => {
+  const KEY = env.VITE_SUPABASE_ANON_KEY;
   const secret = /^Apikey\s+(\S+)$/i.exec(request.headers.get("authorization") ?? "")?.[1];
   if (!secret) return say(401, { success: false });
   const t = await request.json().catch(() => null);
   if (!t || t.id === undefined) return say(400, { success: false });
   if (t.transferType !== "in") return say(200, { success: true });
   try {
-    const res = await fetch(`${SUPABASE}/rest/v1/rpc/free_paid`, {
+    const res = await fetch(`${env.VITE_SUPABASE_URL}/rest/v1/rpc/free_paid`, {
       method: "POST",
       headers: { apikey: KEY, Authorization: `Bearer ${KEY}`, "Content-Type": "application/json" },
       body: JSON.stringify({
@@ -35,4 +33,6 @@ export async function POST(request) {
     console.error("pay", t.id, e.message);
     return say(500, { success: false });
   }
-}
+};
+
+export const POST = (request) => pay(request, process.env);

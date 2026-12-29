@@ -4,8 +4,8 @@ import { copyFileSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "no
 
 import { pages, thumbs } from "./dist-ssr/prerender.js";
 
-// the address search engines should list; the project's older address (thiep-cuoi-mien-phi) still opens the site
-const SITE = "https://thiepcuoinhatee.vercel.app";
+// the address search engines should list. Cloudflare sets CF_PAGES while it builds
+const SITE = process.env.CF_PAGES ? "https://thiepcuoinhatee.pages.dev" : "https://thiepcuoinhatee.vercel.app";
 const esc = (s) => s.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
 
 const shell = readFileSync("dist/index.html", "utf8");
@@ -45,7 +45,32 @@ for (const p of pages) {
   const dir = `dist${p.path === "/" ? "" : p.path}`;
   mkdirSync(dir, { recursive: true });
   writeFileSync(`${dir}/index.html`, html);
+  // Cloudflare answers "/mau/x" with this one; with the folder alone it would send people on to "/mau/x/"
+  if (p.path !== "/") writeFileSync(`${dir}.html`, html);
 }
+
+// Cloudflare shows it for an address that does not exist (without it, the home page)
+writeFileSync(
+  "dist/404.html",
+  `<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>Không tìm thấy trang · Thiệp Cưới Nhà Tee</title>
+    ${css}
+  </head>
+  <body>
+    <main class="manage">
+      <h1>Không tìm thấy trang</h1>
+      <p class="lead">Đường link không đúng hoặc trang đã được gỡ.</p>
+      <p style="margin-top: 20px"><a class="btn main" href="/">Về trang chủ</a></p>
+    </main>
+  </body>
+</html>
+`,
+);
 
 writeFileSync(
   "dist/sitemap.xml",
