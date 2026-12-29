@@ -505,7 +505,7 @@ const openPage = (pg: Page, s: Slide) => {
     photo(pg, p, [cut, 0, W - cut, H], "left", 0.1);
     const x = W * 0.06;
     const max = p ? cut - W * 0.105 : W * 0.6;
-    // everything in the upper part: at the party, flowers stand in front of the lower corners of the screen
+    // everything in the upper part: at a party, flowers or guests often stand in front of the lower corners of the screen
     say(pg, text.opening.toUpperCase(), x, H * 0.15, 0.4, small(pg, 36, theme.panelInk, max));
     if (text.date) rule(pg, x, H * 0.23 - 10 * u, W * 0.04, 0.55, theme.panelAccent);
     say(pg, text.date, x + W * 0.052, H * 0.23, 0.55, small(pg, 42, theme.panelInk, max - W * 0.052));

@@ -4,11 +4,11 @@ import tall from "./hall-tall.webp";
 import wide from "./hall-wide.webp";
 
 // A wedding banquet with a big screen on its stage: one photograph, with the screen cut out of it. The slideshow is
-// drawn behind the picture, so the flowers in front of the screen stay in front (docs/CREDITS.md).
+// drawn behind the picture, inside the screen's own frame (docs/CREDITS.md).
 // `screen`: the hole, left, top, right and bottom in pixels of the picture; `tables`: where the stage ends.
 // `most`: how much of the window's width the screen may take when it is brought closer.
 const HALLS = {
-  wide: { src: wide, w: 1920, h: 1088, screen: [447, 174, 1469, 683], tables: 900, most: 0.68 },
+  wide: { src: wide, w: 1920, h: 1088, screen: [444, 172, 1473, 679], tables: 900, most: 0.68 },
   tall: { src: tall, w: 848, h: 1728, screen: [135, 515, 739, 905], tables: 1130, most: 0.92 },
 };
 

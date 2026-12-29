@@ -214,4 +214,4 @@ Tranh (`my-wed/src/static/t36/`, bản gốc ở `my-wed/design/t36/art/`): tờ
 
 ## Ảnh sảnh tiệc cưới quanh slide (`web/src/slide/hall-wide.webp`, `hall-tall.webp`)
 
-Ảnh do AI vẽ (model FLUX.2 [klein] 4B của Black Forest Labs, giấy phép **Apache 2.0**, chạy trên Cloudflare Workers AI của chủ repo, `my-wed/scripts/design/ai_art.py --paper none`), không phải ảnh chụp một nơi có thật. Phần màn hình trắng được khoét thành trong suốt để slide nằm phía sau lớp hoa. Dùng thương mại được, không bắt buộc ghi nguồn.
+Ảnh do AI vẽ (model FLUX.2 [klein] 4B của Black Forest Labs, giấy phép **Apache 2.0**, chạy trên Cloudflare Workers AI của chủ repo, `my-wed/scripts/design/ai_art.py --paper none`), không phải ảnh chụp một nơi có thật. Hàng hoa trong ảnh gốc đã xoá bằng code. Phần màn hình trắng được khoét thành trong suốt để slide nằm trong khung màn hình. Dùng thương mại được, không bắt buộc ghi nguồn.
