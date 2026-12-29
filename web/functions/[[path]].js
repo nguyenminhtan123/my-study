@@ -18,7 +18,8 @@ const song = async (request, whole) => {
   const m = /^bytes=(\d*)-(\d*)$/.exec(request.headers.get("range") ?? "");
   const headers = new Headers(whole.headers);
   headers.set("Accept-Ranges", "bytes");
-  headers.set("Cache-Control", "public, max-age=31536000, immutable");
+  // while a new version is spreading a file can be missing for a moment: that must not be remembered
+  headers.set("Cache-Control", whole.ok ? "public, max-age=31536000, immutable" : "no-store");
   if (whole.status !== 200 || !m || (!m[1] && !m[2])) return new Response(whole.body, { status: whole.status, headers });
   const all = await whole.arrayBuffer();
   const size = all.byteLength;
