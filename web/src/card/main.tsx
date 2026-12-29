@@ -13,6 +13,7 @@ import Preloader, { LoadingScreen } from "@/components/preloader";
 import { WeddingData } from "@/core/types";
 
 import { mergeInvitationData } from "./invitations";
+import { nearDone, useNearFirst } from "./near";
 import { code, fetchCard, locked, manageLink, samples } from "./row";
 import "./trial.css";
 
@@ -104,6 +105,8 @@ const Card = () => {
     return () => window.clearTimeout(t);
   }, [loaded, shape]);
 
+  useNearFirst(loaded);
+
   if (state === "loading") return <LoadingScreen />;
   if (state === "missing" && locked) {
     const manage = manageLink();
@@ -148,7 +151,7 @@ const Card = () => {
   const { Component } = state;
   return (
     <>
-      {(!live || quick) && <MusicPlayer song={data.music} corner />}
+      {(!live || quick) && <MusicPlayer song={data.music} corner after={nearDone} />}
       <Component key={shape} data={data} />
       {!live && <Preloader names={[data.groom, data.bride]} beforeOpen={inBook ? bookOpen : undefined} afterFade />}
       {state.trial && <p className="trial">Bản dùng thử</p>}

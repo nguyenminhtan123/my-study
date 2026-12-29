@@ -268,8 +268,10 @@ const Preloader = ({
       const images = new Set<string>();
       page
         .querySelectorAll("img")
-        .forEach((img) => img.currentSrc && images.add(img.currentSrc));
+        .forEach((img) => img.currentSrc && !img.hasAttribute("data-far") && images.add(img.currentSrc));
       page.querySelectorAll("*").forEach((el) => {
+        // the website fetches what lies further down later (web/src/card/near.ts)
+        if (el.hasAttribute("data-far")) return;
         for (const pseudo of [null, "::before", "::after"]) {
           const bg = getComputedStyle(el, pseudo).backgroundImage;
           if (bg && bg !== "none") urlsIn(bg).forEach((u) => images.add(u));

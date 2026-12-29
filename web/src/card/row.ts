@@ -4,6 +4,13 @@ import { rpc } from "../api";
 import { myCards } from "../site/store";
 import { readParam } from "./params";
 
+/** The function that served this page has just looked the card up: no need to ask again (api/card.js). */
+declare global {
+  interface Window {
+    __card?: { code: string; row: NonNullable<Row> & { locked?: boolean }; shop: boolean };
+  }
+}
+
 type Row = { template_id: string; data: Partial<WeddingData>; trial?: boolean } | null;
 
 export const code = readParam("thiep").toLowerCase();
@@ -19,7 +26,9 @@ export let locked = false;
 
 /** The couple's card, made on this site or by the shop in the admin web; null when there is none. */
 export const fetchCard = async (): Promise<Row> => {
-  const free = await rpc<Row & { locked?: boolean }>("free_get", { p_code: code });
+  const told = window.__card?.code === code ? window.__card : undefined;
+  if (told?.shop) return told.row;
+  const free = told ? told.row : await rpc<Row & { locked?: boolean }>("free_get", { p_code: code });
   if (free?.locked) {
     locked = true;
     return null;

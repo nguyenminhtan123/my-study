@@ -22,6 +22,11 @@ khách mời. Không cần đăng nhập.
 - Đếm lượt truy cập: trang admin → **Lượt truy cập** (trang, quốc gia, thiết bị, hệ điều hành, trình duyệt, nguồn). Web tự đếm:
   `src/track.ts` chỉ gửi loại trang (`/thiep`, `/slide`, `/tao/t33`, `/tao-xong/t33`, `/quan-ly`...), `api/hit.js` cộng dồn theo ngày vào bảng
   `free_visits`. Không cookie, không gửi mã thiệp, khóa hay tên khách. `/tao-xong/...` là số thiệp đã tạo.
+- Tốc độ (mạng yếu, máy chủ xa):
+  - `src/card/near.ts`: thiệp chỉ đợi ảnh của màn hình đầu rồi mở; ảnh phía dưới, nhạc, video tải sau.
+  - `prerender.mjs` ghi sẵn vào `card.html` danh sách file từng mẫu cần để tải cùng lúc, và trái tim chờ hiện ngay khi chưa có script.
+  - Trên Cloudflare, `/t/<mã>` gửi kèm luôn dữ liệu thiệp (`window.__card`), khách khỏi phải hỏi lại Supabase (đặt ở Sydney).
+  - `src/site/thumbs/*.webp`: ảnh mẫu cho thư viện, tạo bằng `python3 thumbs.py`. **Thêm mẫu mới thì chạy lại.**
 - `/t/<mã>` do `api/card.js` trả về (`/slide/<mã>` cũng vậy): ghi sẵn tên hai bạn, ngày cưới và ảnh để Zalo, Facebook hiện khung xem trước.
   Thiệp của shop (tạo trong admin) cũng mở bằng link này.
 - `/mau/<tên mẫu>`: trang riêng từng mẫu cho Google, dựng sẵn thành HTML lúc build (`prerender.mjs`), cùng `sitemap.xml`

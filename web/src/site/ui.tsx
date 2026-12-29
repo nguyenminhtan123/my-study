@@ -1,11 +1,12 @@
 import { AnchorHTMLAttributes, MouseEvent, useEffect, useRef, useState } from "react";
 
-const thumbs = import.meta.glob<string>("../../../my-wed/src/static/thumbs/*.jpg", {
+// my-wed/src/static/thumbs as WebP, less than half the size: `python3 thumbs.py` after a template is added
+const thumbs = import.meta.glob<string>("./thumbs/*.webp", {
   eager: true,
   query: "?url",
   import: "default",
 });
-export const thumbOf = (id: string) => Object.entries(thumbs).find(([p]) => p.endsWith(`/${id}.jpg`))?.[1];
+export const thumbOf = (id: string) => Object.entries(thumbs).find(([p]) => p.endsWith(`/${id}.webp`))?.[1];
 
 /** Moves within the site without reloading it. */
 export const go = (to: string, replace = false) => {

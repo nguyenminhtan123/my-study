@@ -28,10 +28,13 @@ const Note = () => (
 const MusicPlayer = ({
   song,
   corner = false,
+  after,
 }: {
   song?: string;
   /** no preview bar on the page: sit in the bottom corner */
   corner?: boolean;
+  /** fetch the song only then (the website: once the first pictures are in); a tap before that still plays it */
+  after?: Promise<void>;
 }) => {
   const url = musicUrl(song);
   const audio = useRef<HTMLAudioElement | null>(null);
@@ -40,9 +43,11 @@ const MusicPlayer = ({
 
   useEffect(() => {
     if (!url) return;
-    const el = new Audio(url);
+    const el = new Audio();
     el.loop = true;
-    el.preload = "auto";
+    el.preload = after ? "none" : "auto";
+    el.src = url;
+    after?.then(() => (el.preload = "auto"));
     audio.current = el;
     const onPlay = () => setPlaying(true);
     const onPause = () => setPlaying(false);
@@ -99,7 +104,7 @@ const MusicPlayer = ({
       el.load();
       audio.current = null;
     };
-  }, [url]);
+  }, [url, after]);
 
   if (!url) return null;
 

@@ -49,7 +49,8 @@ const answer = async ({ request, env }) => {
     const q = url.searchParams;
     if ((q.has("thu") || q.has("mau")) && ROBOT.test(request.headers.get("user-agent") ?? ""))
       return Response.redirect(new URL("/robots.txt", url), 307);
-    return file("/" + url.search);
+    // without the gallery, whose pictures would be fetched ahead of the card (prerender.mjs)
+    return file((q.has("thiep") || q.has("xem") ? "/card" : q.has("thu") || q.has("mau") || q.has("sua") ? "/app" : "/") + url.search);
   }
   return file("/404");
 };

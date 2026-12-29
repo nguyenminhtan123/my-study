@@ -45,12 +45,19 @@ export const card = async (request, env) => {
 
   // undefined: could not ask, the page itself will try again; null: no such card
   let row;
+  let shop = false;
   const [shell] = await Promise.all([
     (env.ASSETS ? env.ASSETS.fetch(new URL("/card", url.origin)) : fetch(new URL("/card.html", url.origin))).then((r) => (r.ok ? r.text() : "")).catch(() => ""),
     (async () => {
       if (slide && /^t\d\d$/.test(code)) return; // the sample: nothing to look up
       if (!/^[a-z0-9-]{6,64}$/.test(code)) row = null;
-      else row = (await rpc(env, "free_get", code)) ?? (await rpc(env, "get_invitation", code));
+      else {
+        row = await rpc(env, "free_get", code);
+        if (!row) {
+          row = await rpc(env, "get_invitation", code);
+          shop = !!row;
+        }
+      }
     })().catch((e) => console.error(e.message)),
   ]);
   if (!shell) {
@@ -79,6 +86,9 @@ export const card = async (request, env) => {
     <meta property="og:image" content="${esc(image)}" />
     <meta name="twitter:card" content="summary_large_image" />`;
   }
+  // The page gets the card along with it, instead of asking the database again (src/card/row.ts). Not on Vercel: the
+  // page is kept there for a minute, and the couple must see their changes at once.
+  if (row && env.ASSETS) head += `\n    <script>window.__card=${JSON.stringify({ code, row, shop }).replace(/</g, "\\u003c")}</script>`;
   const html = head ? shell.replace(/<!--head-->[\s\S]*?<!--\/head-->/, () => head) : shell;
   return new Response(html, {
     status: row === null ? 404 : 200,
