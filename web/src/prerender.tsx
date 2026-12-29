@@ -4,13 +4,14 @@ import { renderToStaticMarkup } from "react-dom/server";
 
 import HomePage from "./site/Home";
 import TemplatePage, { titleOf } from "./site/TemplatePage";
+import { PAID, TERMS } from "./plan";
 import { PAGES } from "./site/templates";
 
 export const pages = [
   {
     path: "/",
-    title: "Tự làm thiệp cưới online miễn phí · Thiệp Cưới Nhà Tee",
-    about: `Làm thiệp cưới online miễn phí với ${PAGES.length} mẫu: chọn mẫu, điền thông tin, thêm ảnh cưới rồi gửi đường link cho khách mời. Không cần đăng nhập.`,
+    title: `Tự làm thiệp cưới online${PAID ? ", dùng thử" : ""} miễn phí · Thiệp Cưới Nhà Tee`,
+    about: `Tự làm thiệp cưới online${PAID ? "" : " miễn phí"} với ${PAGES.length} mẫu: chọn mẫu, điền thông tin, thêm ảnh cưới rồi gửi đường link cho khách mời. ${TERMS || "Không cần đăng nhập."}`,
     image: "/thumbs/t26.jpg",
     html: renderToStaticMarkup(<HomePage />),
   },

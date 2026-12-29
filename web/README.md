@@ -44,12 +44,34 @@ khách mời. Không cần đăng nhập.
   - Còn tên hoặc ngày cưới mẫu, hoặc tên gõ bừa: hủy sau 7 ngày cô dâu chú rể không sửa và không mở link quản lý, xóa hẳn cả ảnh sau 30 ngày nữa.
   - Đã điền đủ: hủy khi 90 ngày không ai mở, **không xóa**. Mở link quản lý là dùng lại được.
   - Có khách trả lời thì không tự hủy. Tạo dở dang (chưa có link) xóa sau 1 ngày.
-- Xem thiệp nào đang dùng, hủy hoặc mở lại bằng tay: trang admin → **Thiệp miễn phí**.
+- Xem thiệp nào đang dùng, hủy hoặc mở lại bằng tay: trang admin → **Khách tự làm**.
 - Chặn máy và AI vào trang tạo thiệp: `robots.txt`; `vercel.json` đẩy các bot tự xưng tên (GPTBot, ClaudeBot, curl...) khỏi `/?thu=`, `/?mau=`;
   trang báo dừng khi trình duyệt do chương trình điều khiển (`navigator.webdriver`); máy chủ từ chối tạo thiệp (`free_is_robot`). Trang chủ và
   trang mẫu vẫn mở cho Google. Bot cố giả làm người thật vẫn qua được, khi đó chỉ còn các giới hạn ở trên; cần chắc hơn thì gắn Cloudflare Turnstile.
 - Thiệp tự đóng sau ngày cưới 30 ngày. Dữ liệu và ảnh của thiệp đã điền đủ vẫn còn trong Supabase.
 - Gỡ một thiệp xấu: Supabase → Table Editor → `free_invitations` → đặt `hidden` = true, hoặc bấm **Hủy link** trong trang admin.
+
+## Thu phí (đã làm xong, **chưa bật**)
+
+Dùng thử miễn phí 7 ngày kể từ lúc tạo, sau đó 50.000đ một lần cho cả thiệp và slide. Trong lúc thử, thiệp và slide có dòng "Bản dùng thử",
+chưa tải được video. Hết 7 ngày khách không mở được, dữ liệu vẫn giữ; trả tiền là mở lại ngay, đến 30 ngày sau ngày cưới.
+**Thiệp tạo trước lúc bật được miễn phí luôn.**
+
+- Trả tiền: trang quản lý hiện mã VietQR (`src/site/Pay.tsx`, `vietqr.ts`) có sẵn số tiền và mã thiệp `TC` + 8 số. Tiền vào tài khoản ngân hàng,
+  SePay gọi `POST /api/pay`, hàm `free_paid` khớp mã và đủ tiền thì mở thiệp. Trả thiếu thì cộng dồn. Chỉ lưu mã thiệp và số tiền,
+  chuyển khoản không có mã thì bỏ qua.
+- Khách ghi sai nội dung hoặc trả tiền mặt: trang admin → **Khách tự làm** → **Đã trả tiền**.
+- MoMo: không có cách chính thức để đọc ví cá nhân, nên không nối ví. Khách quét mã VietQR bằng app MoMo.
+
+Bật, theo đúng thứ tự:
+
+1. Chuyển Vercel sang gói được phép kinh doanh (gói Hobby cấm).
+2. Chạy lại `free.sql`, rồi điền dòng duy nhất của bảng `free_plan`: `bank`, `bin`, `account`, `holder`, `hook_hash` (`free_hash` của khóa SePay).
+3. SePay → Webhooks: địa chỉ `https://thiepcuoinhatee.vercel.app/api/pay`, xác thực kiểu API Key.
+4. Đổi `PAID` thành `true` trong `src/plan.ts` rồi deploy, để trang ghi rõ giá.
+5. `update free_plan set starts_at = now();` rồi trả thử một thiệp bằng tiền thật.
+
+Tắt: `starts_at = null` là mọi thiệp mở lại ngay, và đổi `PAID` về `false`. Đổi giá thì sửa cả `free_plan` lẫn `src/plan.ts`.
 
 ## Chạy trên máy
 

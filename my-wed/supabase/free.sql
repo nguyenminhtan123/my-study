@@ -27,7 +27,38 @@ alter table public.free_invitations
   add column if not exists views     int not null default 0,              -- opened by guests
   add column if not exists seen_at   timestamptz,                         -- last opened, by anyone
   add column if not exists active_at timestamptz not null default now(),  -- last saved, or its edit link opened
-  add column if not exists closed_at timestamptz;                         -- closed by itself, see free_due
+  add column if not exists closed_at timestamptz,                         -- closed by itself, see free_due
+  -- what the couple writes in the transfer, so the money finds its card
+  add column if not exists pay_code  text not null default 'TC' || lpad(floor(random() * 1e8)::int::text, 8, '0'),
+  add column if not exists paid_at   timestamptz;
+create unique index if not exists free_invitations_pay_code_idx on public.free_invitations (pay_code);
+
+-- What the site charges: one row. While starts_at is empty everything is free, and a card made before it stays free
+-- for good. The bank's push service (SePay) proves itself with a key; only its hash is kept.
+create table if not exists public.free_plan (
+  one        boolean primary key default true check (one),
+  starts_at  timestamptz,
+  price      int not null default 50000 check (price > 0),
+  trial_days int not null default 7 check (trial_days > 0),
+  bank       text,           -- name people read
+  bin        text check (bin ~ '^[0-9]{6}$'),
+  account    text check (account ~ '^[0-9A-Za-z]{4,19}$'),
+  holder     text,
+  hook_hash  text,
+  check (starts_at is null or (bank is not null and bin is not null and account is not null
+                               and holder is not null and hook_hash is not null))
+);
+insert into public.free_plan default values on conflict do nothing;
+
+-- Transfers that carry a card's code. Never the sender's name or what else they wrote.
+create table if not exists public.free_payments (
+  id       text primary key,  -- the push service's own number: the same transfer told twice counts once
+  code     text references public.free_invitations (code) on delete set null,
+  pay_code text not null,
+  amount   int not null check (amount > 0),
+  at       timestamptz not null default now()
+);
+create index if not exists free_payments_code_idx on public.free_payments (code);
 
 create table if not exists public.free_rsvps (
   id          bigint generated always as identity primary key,
@@ -54,6 +85,8 @@ create index if not exists free_files_code_idx on public.free_files (code);
 alter table public.free_invitations enable row level security;
 alter table public.free_rsvps       enable row level security;
 alter table public.free_files       enable row level security;
+alter table public.free_plan        enable row level security;
+alter table public.free_payments    enable row level security;
 
 drop policy if exists free_invitations_admin on public.free_invitations;
 create policy free_invitations_admin on public.free_invitations for all to authenticated
@@ -64,6 +97,12 @@ create policy free_rsvps_admin on public.free_rsvps for all to authenticated
 drop policy if exists free_files_admin on public.free_files;
 create policy free_files_admin on public.free_files for all to authenticated
   using (public.is_admin()) with check (public.is_admin());
+
+drop policy if exists free_plan_admin on public.free_plan;
+create policy free_plan_admin on public.free_plan for all to authenticated
+  using (public.is_admin()) with check (public.is_admin());
+drop policy if exists free_payments_admin on public.free_payments;
+create policy free_payments_admin on public.free_payments for select to authenticated using (public.is_admin());
 
 -- ---------- internal helpers (not callable from the web) ----------
 create or replace function public.free_hash(p text) returns text
@@ -140,12 +179,19 @@ language sql immutable set search_path = pg_catalog as $$
         where lower(trim(n)) ~ '^([a-xz]|(test|demo|asd|qwe|abc|zxc).*|(.)\3{2,}|[^[:alpha:]]+)$');
 $$;
 
+-- When the free days of a card end. Null: nothing to pay, or paid.
+create or replace function public.free_trial(i public.free_invitations) returns timestamptz
+language sql stable set search_path = public as $$
+  select i.created_at + make_interval(days => p.trial_days) from free_plan p
+  where i.paid_at is null and i.created_at >= p.starts_at;
+$$;
+
 -- When a card closes by itself: 7 days after the couple last touched an unfinished one, 90 days after anyone last
--- opened a finished one. Null: it stays until free_expiry, since guests have answered or it is closed already.
+-- opened a finished one. Null: it stays until free_expiry, since it is paid, guests have answered or it is closed already.
 create or replace function public.free_due(i public.free_invitations) returns timestamptz
 language sql stable set search_path = public as $$
   select case
-    when i.closed_at is not null or exists (select 1 from free_rsvps r where r.code = i.code) then null
+    when i.paid_at is not null or i.closed_at is not null or exists (select 1 from free_rsvps r where r.code = i.code) then null
     when free_unfinished(i.data) then i.active_at + interval '7 days'
     else greatest(i.active_at, i.seen_at) + interval '90 days'
   end;
@@ -227,11 +273,16 @@ begin
 end;
 $$;
 
--- What a guest sees; null when unknown, not published, expired, closed or taken down.
+-- What a guest sees; null when unknown, not published, expired, closed or taken down. "trial": not paid for yet;
+-- "locked" and nothing else once the free days are over.
 create or replace function public.free_get(p_code text) returns jsonb
 language sql stable security definer set search_path = public as $$
-  select jsonb_build_object('template_id', template_id, 'data', data)
-  from free_invitations
+  select case
+    when free_trial(i) < now() then '{"locked": true}'::jsonb
+    else jsonb_build_object('template_id', template_id, 'data', data)
+         || case when free_trial(i) is null then '{}' else '{"trial": true}' end::jsonb
+  end
+  from free_invitations i
   where code = lower(p_code) and published and not hidden and closed_at is null and expires_at > now();
 $$;
 
@@ -253,12 +304,55 @@ begin
     select jsonb_build_object(
       'template_id', i.template_id, 'data', i.data, 'expires_at', i.expires_at,
       'views', i.views, 'due', case when free_unfinished(i.data) then free_due(i) end,
+      'pay', (
+        select jsonb_build_object(
+          'paid_at', i.paid_at, 'trial_ends', free_trial(i), 'locked', coalesce(free_trial(i) < now(), false),
+          'price', p.price, 'bank', p.bank, 'bin', p.bin, 'account', p.account, 'holder', p.holder,
+          'code', i.pay_code, 'got', (select coalesce(sum(amount), 0) from free_payments m where m.code = i.code))
+        from free_plan p where i.created_at >= p.starts_at),
       'rsvps', coalesce((
         select jsonb_agg(jsonb_build_object(
           'name', r.guest_name, 'attending', r.attending, 'party', r.party_size,
           'side', r.side, 'message', r.message, 'at', r.created_at) order by r.created_at desc)
         from free_rsvps r where r.code = i.code), '[]'::jsonb))
     from free_invitations i where i.code = p_code);
+end;
+$$;
+
+-- Asked every few seconds while the couple is paying.
+create or replace function public.free_pay_state(p_code text, p_key text) returns jsonb
+language plpgsql stable security definer set search_path = public as $$
+begin
+  perform free_check_key(p_code, p_key);
+  return (
+    select jsonb_build_object('paid', i.paid_at is not null,
+      'got', (select coalesce(sum(amount), 0) from free_payments m where m.code = i.code))
+    from free_invitations i where i.code = p_code);
+end;
+$$;
+
+-- Money has come in (web/api/pay.js). Opens the card once the whole price is there, in one transfer or several.
+-- Tells what it did: "paid", "part", "again" (told before), "unknown" (no such card), "other" (not about a card).
+create or replace function public.free_paid(p_secret text, p_id text, p_amount int, p_text text) returns text
+language plpgsql security definer set search_path = public as $$
+declare
+  -- banks put their own words around it, and some drop or add spaces
+  v_pay  text := substring(upper(regexp_replace(coalesce(p_text, ''), '\s', '', 'g')) from 'TC[0-9]{8}');
+  v_code text;
+begin
+  if not exists (select 1 from free_plan where hook_hash = free_hash(p_secret)) then
+    raise exception 'not_found';
+  end if;
+  if v_pay is null or coalesce(p_amount, 0) <= 0 then return 'other'; end if;
+  select code into v_code from free_invitations where pay_code = v_pay for update;
+  insert into free_payments (id, code, pay_code, amount) values (p_id, v_code, v_pay, p_amount) on conflict do nothing;
+  if not found then return 'again'; end if;
+  if v_code is null then return 'unknown'; end if;
+  update free_invitations
+  set paid_at = coalesce(paid_at, now()), active_at = now(), closed_at = null
+  where code = v_code
+    and (select sum(amount) from free_payments where code = v_code) >= (select price from free_plan);
+  return case when found then 'paid' else 'part' end;
 end;
 $$;
 
@@ -282,7 +376,7 @@ begin
   -- never published, or unfinished and closed for 30 days. A finished card is only closed, never erased here.
   with gone as (
     delete from free_invitations i
-    where not hidden and (
+    where not hidden and paid_at is null and (
       (not published and created_at < now() - interval '1 day')
       or (closed_at < now() - interval '30 days' and free_unfinished(data)
           and not exists (select 1 from free_rsvps r where r.code = i.code)))
@@ -305,6 +399,8 @@ begin
       'code', i.code, 'template_id', i.template_id, 'groom', i.data ->> 'groom', 'bride', i.data ->> 'bride',
       'wedding', i.data ->> 'weddingISO', 'created_at', i.created_at, 'expires_at', i.expires_at,
       'views', i.views, 'seen_at', i.seen_at, 'due', free_due(i), 'closed_at', i.closed_at,
+      'paid_at', i.paid_at, 'pay_code', i.pay_code, 'trial_ends', free_trial(i),
+      'got', (select coalesce(sum(amount), 0) from free_payments m where m.code = i.code),
       'published', i.published, 'hidden', i.hidden, 'unfinished', free_unfinished(i.data),
       'rsvps', (select count(*) from free_rsvps r where r.code = i.code),
       'same_ip', (select count(*) from free_invitations o where o.ip_hash = i.ip_hash)
@@ -320,7 +416,7 @@ create or replace function public.free_rsvp(
 ) returns boolean
 language plpgsql security definer set search_path = public as $$
 begin
-  if free_get(p_code) is null
+  if free_get(p_code) -> 'data' is null
      or (select count(*) from free_rsvps where code = lower(p_code)) >= 1000 then
     return false;
   end if;
@@ -370,7 +466,8 @@ declare f text;
 begin
   foreach f in array array[
     'free_hash(text)', 'free_check_key(text, text)', 'free_expiry(jsonb)', 'free_check_data(text, jsonb)',
-    'free_unfinished(jsonb)', 'free_due(public.free_invitations)', 'free_is_robot(text)'
+    'free_unfinished(jsonb)', 'free_due(public.free_invitations)', 'free_is_robot(text)',
+    'free_trial(public.free_invitations)'
   ] loop
     execute format('revoke all on function public.%s from public, anon, authenticated', f);
   end loop;
@@ -378,6 +475,7 @@ begin
     'free_create(text, text, text, jsonb)', 'free_upload(text, text, int)',
     'free_save(text, text, text, jsonb)', 'free_get(text)', 'free_manage(text, text)',
     'free_delete(text, text)', 'free_rsvp(text, text, boolean, int, text, text, boolean)',
+    'free_pay_state(text, text)', 'free_paid(text, text, int, text)',
     'free_open(text, boolean)', 'free_clean()', 'free_list()',
     'free_can_upload(text)', 'free_can_delete(text)'
   ] loop

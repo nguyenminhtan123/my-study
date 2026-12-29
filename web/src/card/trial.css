@@ -1,0 +1,36 @@
+/* on a card or slideshow that is not paid for yet: small, out of the way, above everything but the waiting screen */
+.trial {
+  position: fixed;
+  left: 10px;
+  bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+  z-index: 900;
+  margin: 0;
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: rgba(255, 246, 230, 0.9);
+  color: #8a2a1c;
+  font: 600 12px/1.4 "Be Vietnam Pro", system-ui, sans-serif;
+  pointer-events: none;
+}
+
+/* the page that says a card is closed */
+.iv-page.iv-page {
+  background: linear-gradient(#ffe6c6, #ffc9a4);
+  color: #7a1f1a;
+}
+.iv-page .iv-box h1 {
+  color: #7a1f1a;
+  font-size: 24px;
+}
+.iv-page .iv-box p {
+  color: #6b2c20;
+  font-size: 16px;
+}
+.iv-page .iv-btn {
+  border-color: #cf2a34;
+  background: #cf2a34;
+  color: #fffaf2;
+  font-size: 16px;
+  font-weight: 600;
+  text-decoration: none;
+}

@@ -105,7 +105,7 @@ const App = () => {
           Thiệp cưới · Quản lý
         </a>
         <a href="#/free" className="small">
-          Thiệp miễn phí
+          Khách tự làm
         </a>
         <a href="#/gemini" className="small">
           Vẽ hình Gemini

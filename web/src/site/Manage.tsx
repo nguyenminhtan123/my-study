@@ -4,6 +4,7 @@ import { explain, removeFiles, rpc } from "../api";
 import Editor from "./Editor";
 import { Form, blanksOf, filled, formFromCard } from "./form";
 import { forgetMine } from "../slide/mine";
+import Pay, { PayInfo } from "./Pay";
 import { CardKey, forgetCard, rememberCard } from "./store";
 import { CopyButton, Header, Link, go } from "./ui";
 
@@ -49,11 +50,12 @@ const ManagePage = ({ card }: { card: CardKey }) => {
   const [closes, setCloses] = useState("");
   const [due, setDue] = useState("");
   const [views, setViews] = useState(0);
+  const [pay, setPay] = useState<PayInfo | null>(null);
   const [error, setError] = useState("");
   const [guests, setGuests] = useState("");
 
   const load = () =>
-    rpc<{ template_id: string; data: Parameters<typeof formFromCard>[1]; expires_at: string; due?: string | null; views?: number; rsvps: Rsvp[] }>(
+    rpc<{ template_id: string; data: Parameters<typeof formFromCard>[1]; expires_at: string; due?: string | null; views?: number; pay?: PayInfo | null; rsvps: Rsvp[] }>(
       "free_manage",
       { p_code: card.code, p_key: card.key },
     ).then(
@@ -64,6 +66,7 @@ const ManagePage = ({ card }: { card: CardKey }) => {
         setCloses(day(row.expires_at));
         setDue(row.due ? day(row.due) : "");
         setViews(row.views ?? 0);
+        setPay(row.pay ?? null);
         // opened from the edit link on another phone: keep it there too
         rememberCard({ ...card, names: namesOf(f) });
       },
@@ -124,7 +127,8 @@ const ManagePage = ({ card }: { card: CardKey }) => {
   const people = coming.reduce((n, r) => n + r.party, 0);
 
   const remove = async () => {
-    if (!window.confirm("Xóa hẳn thiệp này cùng ảnh và lời chúc? Khách mời sẽ không mở được link nữa.")) return;
+    const paid = pay?.paid_at ? " Thiệp đã thanh toán, xóa rồi không khôi phục được." : "";
+    if (!window.confirm(`Xóa hẳn thiệp này cùng ảnh và lời chúc? Khách mời sẽ không mở được link nữa.${paid}`)) return;
     try {
       const files = await rpc<string[]>("free_delete", { p_code: card.code, p_key: card.key });
       await removeFiles(files);
@@ -149,7 +153,11 @@ const ManagePage = ({ card }: { card: CardKey }) => {
       <Header />
       <main className="manage">
         <h1>Thiệp của {namesOf(form)}</h1>
-        <p className="lead">Thiệp và slide đã sẵn sàng{views > 0 && `, khách đã mở ${views} lần`}. Thiệp tự đóng vào ngày {closes}.</p>
+        <p className="lead">
+          {pay?.locked ? "Thiệp và slide đang tạm khóa" : "Thiệp và slide đã sẵn sàng"}
+          {views > 0 && `, khách đã mở ${views} lần`}.{!pay?.trial_ends && ` Thiệp tự đóng vào ngày ${closes}.`}
+        </p>
+        {pay && <Pay card={card} pay={pay} closes={closes} onPaid={load} />}
         {blanks.length > 0 && (
           <div className="sample">
             <p>

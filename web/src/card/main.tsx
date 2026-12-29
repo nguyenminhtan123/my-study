@@ -13,7 +13,8 @@ import Preloader, { LoadingScreen } from "@/components/preloader";
 import { WeddingData } from "@/core/types";
 
 import { mergeInvitationData } from "./invitations";
-import { code, fetchCard, samples } from "./row";
+import { code, fetchCard, locked, manageLink, samples } from "./row";
+import "./trial.css";
 
 type Template = ComponentType<{ data: WeddingData }>;
 const components = import.meta.glob<{ default: Template }>("@/templates/t*/index.tsx");
@@ -46,20 +47,22 @@ const bookOpen = () =>
   });
 const inBook = query.get("book") === "1" && window.parent !== window;
 
-type Loaded = { Component: Template; sample: WeddingData; own: Partial<WeddingData> };
+type Loaded = { Component: Template; sample: WeddingData; own: Partial<WeddingData>; trial?: boolean };
 type State = Loaded | "loading" | "missing" | "error";
 
 const load = async (): Promise<State> => {
   let id = query.get("xem") ?? "";
   let own: Partial<WeddingData> = {};
+  let trial = false;
   if (code) {
     const row = await fetchCard();
     if (!row) return "missing";
     id = row.template_id;
     own = row.data;
+    trial = !!row.trial;
   }
   const template = await loadTemplate(id);
-  return template ? { ...template, own } : "missing";
+  return template ? { ...template, own, trial } : "missing";
 };
 
 // Templates set up their scroll effects once, when they open: a change in how many blocks there are
@@ -102,6 +105,26 @@ const Card = () => {
   }, [loaded, shape]);
 
   if (state === "loading") return <LoadingScreen />;
+  if (state === "missing" && locked) {
+    const manage = manageLink();
+    return (
+      <div className="iv-page">
+        <div className="iv-box">
+          <h1>{manage ? "Thiệp đã hết thời gian dùng thử" : "Thiệp đang tạm khóa"}</h1>
+          <p>
+            {manage
+              ? "Khách mời tạm thời không mở được thiệp. Thông tin và ảnh vẫn còn đủ."
+              : "Vui lòng liên hệ cô dâu chú rể để biết ngày giờ và địa điểm."}
+          </p>
+          {manage && (
+            <a className="iv-btn" href={manage} target="_top">
+              Mở lại thiệp
+            </a>
+          )}
+        </div>
+      </div>
+    );
+  }
   if (typeof state === "string" || !data) {
     return (
       <div className="iv-page">
@@ -128,6 +151,7 @@ const Card = () => {
       {(!live || quick) && <MusicPlayer song={data.music} corner />}
       <Component key={shape} data={data} />
       {!live && <Preloader names={[data.groom, data.bride]} beforeOpen={inBook ? bookOpen : undefined} afterFade />}
+      {state.trial && <p className="trial">Bản dùng thử</p>}
     </>
   );
 };

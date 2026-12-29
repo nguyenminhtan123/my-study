@@ -667,6 +667,11 @@ summary::-webkit-details-marker {
   overflow: hidden;
   clip-path: inset(50%);
 }
+.terms {
+  margin-top: 12px;
+  color: var(--soft);
+  font-size: 15px;
+}
 .quick {
   display: grid;
   grid-template: "top" auto "look" minmax(0, 1fr) "strip" auto "bar" auto / minmax(0, 1fr);
@@ -839,6 +844,77 @@ summary::-webkit-details-marker {
 }
 .sample p {
   flex: 1 1 260px;
+}
+.sample.locked {
+  background: #ffd2b8;
+}
+
+/* paying: the QR first, the same to copy by hand under it */
+.sheet:has(.pay) {
+  width: min(440px, 100vw);
+  height: fit-content;
+  max-height: 100dvh;
+  margin: auto;
+  overflow: auto;
+}
+.pay {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  padding: 24px 20px;
+  background: var(--paper);
+  color: var(--ink);
+  text-align: center;
+}
+.pay .lead {
+  margin: 0;
+}
+.pay-qr {
+  width: min(260px, 72vw);
+  aspect-ratio: 720 / 866;
+}
+.pay-qr img {
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+}
+.pay dl {
+  width: 100%;
+  margin: 0;
+  text-align: left;
+}
+.pay dl > div {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 0 12px;
+  padding: 10px 0;
+  border-top: 1px solid var(--line);
+}
+.pay dt {
+  grid-column: 1;
+  color: var(--soft);
+  font-size: 14px;
+}
+.pay dd {
+  grid-column: 1;
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.pay dd small {
+  display: block;
+  font-weight: 400;
+}
+.pay dl .btn {
+  grid-area: 1 / 2 / 3;
+}
+.pay-wait {
+  width: 100%;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: var(--butter);
 }
 .manage .field {
   margin-top: 14px;

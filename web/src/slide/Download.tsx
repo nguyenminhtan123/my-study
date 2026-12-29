@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 
 import { canExport, exportMp4 } from "../../../admin/src/slide/export";
+import { manageLink } from "../card/row";
 import { visit } from "../track";
 import { Show, prepare } from "./show";
 
@@ -73,7 +74,11 @@ const Download = ({ show, onClose }: { show: Show; onClose: () => void }) => {
   return (
     <dialog ref={box} className="s-save" aria-label="Tải video slide cưới" onClose={onClose}>
       <h2>Tải video</h2>
-      {canExport() ? (
+      {show.trial ? (
+        <p>
+          Bản dùng thử chiếu slide thẳng từ trang này. Tải video có sau khi cô dâu chú rể thanh toán ở trang quản lý thiệp.
+        </p>
+      ) : canExport() ? (
         <>
           <fieldset disabled={progress !== null}>
             {(Object.keys(FORMATS) as Format[]).map((f) => (
@@ -115,7 +120,13 @@ const Download = ({ show, onClose }: { show: Show; onClose: () => void }) => {
         <button type="button" onClick={() => box.current?.close()}>
           {progress !== null ? "Hủy" : "Đóng"}
         </button>
-        {file ? (
+        {show.trial ? (
+          manageLink() && (
+            <a className="s-main" href={manageLink()}>
+              Đến trang quản lý
+            </a>
+          )
+        ) : file ? (
           <a className="s-main" href={file.url} download={file.name}>
             Lưu file MP4
           </a>

@@ -62,7 +62,9 @@ export async function GET(request) {
   }
 
   let head = "";
-  if (card) {
+  const locked = !!card?.locked; // its free days are over: the page says so
+  if (locked) head = `<title>Thiệp mời cưới</title>`;
+  else if (card) {
     const { data } = card;
     const day = dayOf(data.weddingISO);
     const title = `${slide ? "Slide" : "Thiệp"} cưới ${data.groom} & ${data.bride}`;
@@ -84,7 +86,7 @@ export async function GET(request) {
     headers: {
       "Content-Type": "text/html; charset=utf-8",
       // short: a card that is edited or deleted must not linger
-      "Cache-Control": card ? "public, max-age=0, s-maxage=60" : "no-store",
+      "Cache-Control": card && !locked ? "public, max-age=0, s-maxage=60" : "no-store",
       "X-Robots-Tag": "noindex, nofollow, noimageindex",
     },
   });

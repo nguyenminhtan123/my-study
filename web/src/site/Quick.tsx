@@ -4,6 +4,7 @@ import { useDraft, usePublish } from "./draft";
 import { Form, MAX_ALBUM, SAMPLE, blanksOf, readPics, templateName } from "./form";
 import Preview, { Phone, View } from "./Preview";
 import { Strip } from "./Strip";
+import { TERMS_SHORT } from "../plan";
 import { CardKey } from "./store";
 import { Header, Link, go, useWide } from "./ui";
 
@@ -90,7 +91,7 @@ const Look = ({ form, card, onChange, onDone }: {
       </main>
       <footer>
         <p role="status" className={error ? "error" : "note"}>
-          {error || busy || (wide && blanksOf(form).length ? "Mục chưa điền đang dùng dữ liệu mẫu, sửa lúc nào cũng được." : "")}
+          {error || busy || TERMS_SHORT || (wide && blanksOf(form).length ? "Mục chưa điền đang dùng dữ liệu mẫu, sửa lúc nào cũng được." : "")}
         </p>
         {wide ? (
           document.fullscreenEnabled && (

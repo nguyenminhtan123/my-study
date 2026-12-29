@@ -4,13 +4,26 @@ import { rpc } from "../api";
 import { myCards } from "../site/store";
 import { readParam } from "./params";
 
-type Row = { template_id: string; data: Partial<WeddingData> } | null;
+type Row = { template_id: string; data: Partial<WeddingData>; trial?: boolean } | null;
 
 export const code = readParam("thiep").toLowerCase();
 
+/** The couple's own page of this card, when it was made on this device. */
+export const manageLink = () => {
+  const mine = myCards().find((c) => c.code === code);
+  return mine && `/?sua=${mine.code}#${mine.key}`;
+};
+
+/** The free days of this card are over: it is there, but not shown until it is paid for. */
+export let locked = false;
+
 /** The couple's card, made on this site or by the shop in the admin web; null when there is none. */
 export const fetchCard = async (): Promise<Row> => {
-  const free = await rpc<Row>("free_get", { p_code: code });
+  const free = await rpc<Row & { locked?: boolean }>("free_get", { p_code: code });
+  if (free?.locked) {
+    locked = true;
+    return null;
+  }
   // a card nobody opens closes after a while (free_due); within the book on a computer, the book has told already
   if (free && window.top === window)
     rpc("free_open", { p_code: code, p_guest: !myCards().some((c) => c.code === code) }).catch(() => undefined);

@@ -20,6 +20,8 @@ export interface Show {
   sample: boolean;
   /** played one after another, then from the first again */
   songs: string[];
+  /** not paid for yet */
+  trial?: boolean;
 }
 
 export const showOf = async (template: string, own: Partial<WeddingData>): Promise<Show> => {
@@ -46,7 +48,7 @@ export const showOf = async (template: string, own: Partial<WeddingData>): Promi
 export const load = async (): Promise<Show | null> => {
   if (!isSample) {
     const row = await fetchCard();
-    return row && showOf(row.template_id, row.data);
+    return row && { ...(await showOf(row.template_id, row.data)), trial: row.trial };
   }
   const sample = Object.entries(samples).find(([path]) => path.includes(`/${code}/`))?.[1];
   return sample ? showOf(code, (await sample()).demoData) : null;

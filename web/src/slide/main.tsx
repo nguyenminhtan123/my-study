@@ -1,11 +1,12 @@
 import "./slide.css";
+import "../card/trial.css";
 
 import { CSSProperties, useCallback, useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 
 import { Scene, drawFrame, lap, want } from "../../../admin/src/slide/render";
 import { themeOf } from "../../../admin/src/slide/themes";
-import { code } from "../card/row";
+import { code, locked, manageLink } from "../card/row";
 import Download from "./Download";
 import { Expand, Images, Pause, Play, Save, Skip, Sound, SoundOff } from "./icons";
 import Photos from "./Photos";
@@ -314,6 +315,7 @@ const Player = ({ show: card }: { show: Show }) => {
           )}
         </div>
       )}
+      {show.trial && <p className="trial">Bản dùng thử</p>}
       {box === "save" && <Download show={show} onClose={() => setBox(null)} />}
       {box === "photos" && (
         <Photos
@@ -331,10 +333,11 @@ const Player = ({ show: card }: { show: Show }) => {
   );
 };
 
-const Notice = ({ title, text }: { title: string; text: string }) => (
+const Notice = ({ title, text, link }: { title: string; text: string; link?: string }) => (
   <div className="s-notice">
     <h1>{title}</h1>
     <p>{text}</p>
+    {link && <a href={link}>Mở lại thiệp</a>}
   </div>
 );
 
@@ -361,6 +364,14 @@ const Page = () => {
   }, [show]);
 
   if (!show) return <p className="s-wait">Đang tải…</p>;
+  if (show === "missing" && locked)
+    return (
+      <Notice
+        title="Slide đang tạm khóa"
+        text={manageLink() ? "Thiệp đã hết thời gian dùng thử. Thông tin và ảnh vẫn còn đủ." : "Vui lòng liên hệ cô dâu chú rể."}
+        link={manageLink()}
+      />
+    );
   if (show === "missing") return <Notice title="Không tìm thấy slide" text="Đường link không đúng, hoặc thiệp đã hết hạn." />;
   if (show === "error") return <Notice title="Chưa mở được slide" text="Vui lòng kiểm tra kết nối mạng và tải lại trang." />;
   return <Player show={show} />;

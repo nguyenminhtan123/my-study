@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { TEMPLATES } from "../../../admin/src/catalog";
 import { templateName } from "./form";
 import { Draft, loadDraft, myCards } from "./store";
+import { PAID, TERMS } from "../plan";
 import { QuickStart } from "./Quick";
 import { pageOf } from "./templates";
 import { Header, Link, thumbOf } from "./ui";
@@ -23,11 +24,12 @@ const HomePage = () => {
       <main className="home">
         <section className="hero">
           <div>
-            <h1>Tự làm thiệp cưới online, miễn phí</h1>
+            <h1>{PAID ? "Tự làm thiệp cưới online, dùng thử miễn phí" : "Tự làm thiệp cưới online, miễn phí"}</h1>
             <p>
               Nhập tên, chọn vài ảnh là xem được ngay thiệp mời và slide chiếu tiệc của hai bạn. Không cần đăng nhập.
             </p>
             <QuickStart />
+            {TERMS && <p className="terms">{TERMS}</p>}
           </div>
           <div className="fan" aria-hidden="true">
             {HERO.map((id) => (
@@ -90,6 +92,7 @@ const HomePage = () => {
           Ai có đường link thiệp đều xem được thiệp. Lời chúc và xác nhận tham dự chỉ hai bạn đọc được, qua link quản lý.
           Trang có đếm lượt truy cập (quốc gia, loại máy, trình duyệt), không ghi tên hay nội dung thiệp. Thiệp tự đóng sau
           ngày cưới 30 ngày, và hai bạn có thể xóa thiệp cùng toàn bộ ảnh bất cứ lúc nào.
+          {PAID && " Khi thanh toán, trang chỉ lưu mã thiệp và số tiền."}
         </p>
       </footer>
 
