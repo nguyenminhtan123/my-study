@@ -10,7 +10,7 @@ import { code, locked, manageLink } from "../card/row";
 import Download from "./Download";
 import { Expand, Images, Pause, Play, Save, Skip, Sound, SoundOff } from "./icons";
 import Photos from "./Photos";
-import Stage from "./Stage";
+import Stage, { hallFor } from "./Stage";
 import { Music } from "./Songs";
 import { Mine, cardSongOff, loadMine, loadSongs } from "./mine";
 import { Show, load, prepare, settled, showOf, withMine } from "./show";
@@ -38,11 +38,10 @@ if (live)
 const screenSize = () => {
   const [W, H] = [innerWidth, innerHeight];
   const whole = W >= screen.width - 1 && H >= screen.height * 0.95 && W > H;
-  const stage = live ? !whole : W < H;
-  const css = stage ? Math.round(Math.min(W * 0.92, H * 0.6 * (16 / 9))) : W;
-  const high = stage ? (css * 9) / 16 : H;
-  const k = Math.min(devicePixelRatio || 1, 1920 / Math.max(css, high));
-  return { stage, css, w: Math.round(css * k), h: Math.round(high * k) };
+  const hall = (live ? !whole : W < H) ? hallFor(W, H) : null;
+  const { width, height } = hall?.screen ?? { width: W, height: H };
+  const k = Math.min(devicePixelRatio || 1, 1920 / Math.max(width, height));
+  return { hall, css: width, w: Math.round(width * k), h: Math.round(height * k) };
 };
 const useScreen = () => {
   const [size, setSize] = useState(screenSize);
@@ -93,7 +92,7 @@ const Player = ({ show: card }: { show: Show }) => {
   const { songs } = show;
   const canvas = useRef<HTMLCanvasElement>(null);
   const audio = useRef<HTMLAudioElement>(null);
-  const { stage, css, w, h } = useScreen();
+  const { hall, css, w, h } = useScreen();
   const [scene, setScene] = useState<Scene | null>(null);
   const [failed, setFailed] = useState(false);
   const [started, setStarted] = useState(live);
@@ -160,7 +159,7 @@ const Player = ({ show: card }: { show: Show }) => {
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
     // turned from upright to wide, the canvas is another one
-  }, [scene, playing, stage]);
+  }, [scene, playing, hall]);
 
   useAwake(playing && !live);
 
@@ -246,10 +245,10 @@ const Player = ({ show: card }: { show: Show }) => {
   );
   return (
     <div
-      className={["show", idle && "idle", stage && "on-stage", live && "live"].filter(Boolean).join(" ")}
-      style={{ background: themeOf(show.template).bg, "--u": `${css / 100}px` } as CSSProperties}
+      className={["show", idle && "idle", hall && "on-stage", live && "live"].filter(Boolean).join(" ")}
+      style={{ background: themeOf(show.template).bg, "--u": `${css / 100}px`, "--tables": `${hall?.tables ?? 0}px` } as CSSProperties}
     >
-      {stage ? <Stage>{picture}</Stage> : picture}
+      {hall ? <Stage hall={hall}>{picture}</Stage> : picture}
       {!scene && <p className="s-wait">Đang tải ảnh…</p>}
       {!live && (
         <audio
@@ -276,7 +275,7 @@ const Player = ({ show: card }: { show: Show }) => {
           <button type="button" onClick={() => open("save")}>
             <Save /> Tải video
           </button>
-          {stage && <p>Xoay ngang máy để xem toàn màn hình</p>}
+          {hall && <p>Xoay ngang máy để xem toàn màn hình</p>}
         </div>
       )}
       {scene && started && !live && (

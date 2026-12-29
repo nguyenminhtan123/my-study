@@ -211,3 +211,7 @@ Tranh (`my-wed/src/static/t35/`, bản gốc ở `my-wed/design/t35/art/`): trá
 ## Mẫu 24 · Bảng ký tên (t36)
 
 Tranh (`my-wed/src/static/t36/`, bản gốc ở `my-wed/design/t36/art/`): tờ lời chúc và chữ ký viết tay, tờ hình vẽ mực (nốt nhạc, trái tim, gấu bông, ngôi sao, đôi nhẫn, phong thư), trái tim mực đỏ và cành cúc giấy do chủ repo tạo bằng Gemini; việc tách nền và cắt rời từng lời chúc, từng hình làm bằng code. Các tia mực bay ra khi bấm tim (`burst-01..04.webp`) cắt từ mấy nét lấp lánh cạnh đôi nhẫn trong tờ hình vẽ mực. Nền bảng trắng (`board.jpg`) làm từ nền giấy cotton của Mẫu 22, tẩy trắng bằng code. Ảnh của thiệp mẫu dùng lại bộ ảnh của Mẫu 13 (t33). Tên người ký trong các lời chúc là chữ AI vẽ ra, không phải người thật.
+
+## Ảnh sảnh tiệc cưới quanh slide (`web/src/slide/hall-wide.webp`, `hall-tall.webp`)
+
+Ảnh do AI vẽ (model FLUX.2 [klein] 4B của Black Forest Labs, giấy phép **Apache 2.0**, chạy trên Cloudflare Workers AI của chủ repo, `my-wed/scripts/design/ai_art.py --paper none`), không phải ảnh chụp một nơi có thật. Phần màn hình trắng được khoét thành trong suốt để slide nằm phía sau lớp hoa. Dùng thương mại được, không bắt buộc ghi nguồn.

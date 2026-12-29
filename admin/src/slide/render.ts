@@ -505,10 +505,11 @@ const openPage = (pg: Page, s: Slide) => {
     photo(pg, p, [cut, 0, W - cut, H], "left", 0.1);
     const x = W * 0.06;
     const max = p ? cut - W * 0.105 : W * 0.6;
-    say(pg, text.opening.toUpperCase(), x, H * 0.18, 0.4, small(pg, 36, theme.panelInk, max));
-    names(pg, x, H * 0.49, 210 * u, max, W * 0.085);
-    if (text.date) rule(pg, x, H * 0.835 - 10 * u, W * 0.06, 1.1, theme.panelAccent);
-    say(pg, text.date, x + W * 0.075, H * 0.835, 1.1, small(pg, 46, theme.panelInk, max - W * 0.075));
+    // everything in the upper part: at the party, flowers stand in front of the lower corners of the screen
+    say(pg, text.opening.toUpperCase(), x, H * 0.15, 0.4, small(pg, 36, theme.panelInk, max));
+    if (text.date) rule(pg, x, H * 0.23 - 10 * u, W * 0.04, 0.55, theme.panelAccent);
+    say(pg, text.date, x + W * 0.052, H * 0.23, 0.55, small(pg, 42, theme.panelInk, max - W * 0.052));
+    names(pg, x, H * 0.5, 210 * u, max, W * 0.085);
     return;
   }
   const cut = p ? H * 0.64 : H * 0.3;
