@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 
 import { TEMPLATES } from "../../../admin/src/catalog";
 import { templateName } from "./form";
-import { Draft, loadDraft, myCards } from "./store";
+import { Draft, loadDraft, myCards, recallCards } from "./store";
 import { PAID, PRICE, TERMS, TRIAL_DAYS, money } from "../plan";
 import day from "./art/day.webp";
 import phoneBouquet from "./art/phone-t17.webp";
@@ -46,20 +46,27 @@ const FAQ = [
         { q: "Hết thời gian dùng thử, thiệp có bị xóa không?", a: "Không. Thiệp tạm khóa với khách mời, toàn bộ thông tin và ảnh được giữ nguyên. Sau khi thanh toán, thiệp hoạt động trở lại trên đường link cũ." },
       ]
     : []),
+  {
+    q: "Làm sao mở lại thiệp trên điện thoại khác?",
+    a: PAID
+      ? "Khi thanh toán, hai bạn đặt số điện thoại và mật khẩu. Sau đó chọn Đăng nhập trên bất kỳ thiết bị nào để mở lại thiệp. Trong thời gian dùng thử, thiệp được lưu trên trình duyệt đã tạo; để mở ở thiết bị khác, hai bạn dùng link quản lý."
+      : "Thiệp được lưu trên trình duyệt đã tạo. Để mở ở thiết bị khác, hai bạn dùng link quản lý.",
+  },
   { q: "Trình chiếu slide tại tiệc như thế nào?", a: "Mở đường link slide trên máy tính kết nối với màn hình của nhà hàng và nhấn phát. Slide hỗ trợ tối đa 200 ảnh và nhiều bài nhạc. Hai bạn nên tải sẵn video MP4 vào USB để dự phòng khi mạng yếu." },
   { q: "Thiệp hoạt động đến khi nào?", a: "Đến 30 ngày sau ngày cưới. Hai bạn có thể xóa thiệp cùng toàn bộ ảnh bất cứ lúc nào tại trang quản lý." },
   {
     q: "Thông tin của chúng tôi được bảo mật ra sao?",
-    a: `Người có đường link thiệp có thể xem thiệp. Lời chúc và xác nhận tham dự chỉ hiển thị cho hai bạn qua link quản lý. Trang thống kê lượt truy cập (quốc gia, thiết bị, trình duyệt), không ghi nhận tên hay nội dung thiệp.${PAID ? " Khi thanh toán, hệ thống chỉ lưu mã thiệp và số tiền." : ""}`,
+    a: `Người có đường link thiệp có thể xem thiệp. Lời chúc và xác nhận tham dự chỉ hiển thị cho hai bạn qua link quản lý. Trang thống kê lượt truy cập (quốc gia, thiết bị, trình duyệt), không ghi nhận tên hay nội dung thiệp.${PAID ? " Khi thanh toán, hệ thống lưu số điện thoại đăng nhập, mã thiệp và số tiền. Số điện thoại không hiển thị trên thiệp." : ""}`,
   },
 ];
 
 const HomePage = () => {
   const [draft, setDraft] = useState<Draft | null>(null);
-  const [cards] = useState(myCards);
+  const [cards, setCards] = useState(myCards);
   const [all, setAll] = useState(false);
   useEffect(() => {
     loadDraft().then(setDraft);
+    recallCards().then(setCards);
     // from another page straight to "/#gia": the ready-made page was already there, and has just been drawn again
     if (location.hash) document.querySelector(`[id="${location.hash.slice(1)}"]`)?.scrollIntoView({ behavior: "instant" });
   }, []);
@@ -84,7 +91,7 @@ const HomePage = () => {
         </section>
 
         {(draft || cards.length > 0) && (
-          <section className="band mine">
+          <section id="thiep-cua-ban" className="band mine">
             <h2>Thiệp của bạn</h2>
             <ul>
               {draft && (

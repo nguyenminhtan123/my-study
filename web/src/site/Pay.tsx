@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { rpc } from "../api";
 import { money } from "../plan";
 import { visit } from "../track";
+import { AccountForm, join, spaced } from "./Account";
 import { CardKey } from "./store";
 import { CopyButton, Sheet, useWide } from "./ui";
 import type { Transfer } from "./vietqr";
@@ -28,7 +29,40 @@ const left = (iso: string) => {
   return hours > 24 ? `${Math.ceil(hours / 24)} ngày` : `${hours} giờ`;
 };
 
-const PaySheet = ({ card, pay, onPaid, onClose }: { card: CardKey; pay: PayInfo; onPaid: () => void; onClose: () => void }) => {
+/** First step of paying: a way back to the card from any device. */
+const AccountSheet = ({ card, pay, phone, onDone, onClose }: { card: CardKey; pay: PayInfo; phone: string; onDone: (phone: string) => void; onClose: () => void }) => (
+  <Sheet label="Tạo tài khoản" onClose={onClose}>
+    <div className="pay">
+      <h2>Lưu thiệp vào tài khoản</h2>
+      <p className="lead">Hai bạn dùng số điện thoại và mật khẩu này để mở lại thiệp trên mọi thiết bị.</p>
+      <AccountForm
+        action={`Tiếp tục thanh toán ${money(Math.max(1000, pay.price - pay.got))}`}
+        fresh
+        phone={phone}
+        send={async (number, pass) => {
+          const wrong = await join(card, number, pass);
+          if (wrong) return wrong;
+          onDone(number);
+        }}
+      >
+        <button type="button" className="btn" onClick={onClose}>
+          Để sau
+        </button>
+      </AccountForm>
+      <p className="note">Đã có tài khoản thì nhập đúng mật khẩu đã đặt. Số điện thoại chỉ dùng để đăng nhập và hỗ trợ, không hiển thị trên thiệp.</p>
+    </div>
+  </Sheet>
+);
+
+const PaySheet = ({ card, pay, phone, onPhone, onPaid, onClose }: {
+  card: CardKey;
+  pay: PayInfo;
+  phone: string;
+  /** the number was wrong */
+  onPhone: () => void;
+  onPaid: () => void;
+  onClose: () => void;
+}) => {
   const [got, setGot] = useState(pay.got);
   const [qr, setQr] = useState("");
   const wide = useWide();
@@ -72,6 +106,12 @@ const PaySheet = ({ card, pay, onPaid, onClose }: { card: CardKey; pay: PayInfo;
       <div className="pay">
         <h2>Thanh toán {money(amount)}</h2>
         <p className="lead">{wide ? "Quét mã bằng ứng dụng ngân hàng hoặc MoMo." : "Lưu ảnh QR và chọn ảnh trong ứng dụng ngân hàng hoặc MoMo, hoặc quét bằng thiết bị khác."}</p>
+        <p className="who">
+          Đăng nhập: <b>{spaced(phone)}</b>
+          <button type="button" onClick={onPhone}>
+            Sửa số
+          </button>
+        </p>
         {got > 0 && <p className="lead">Đã nhận {money(got)}, còn thiếu {money(amount)}.</p>}
         <div className="pay-qr">{qr && <img src={qr} alt={`Mã QR chuyển ${money(amount)} tới ${bank}, số tài khoản ${account}, nội dung ${code}`} />}</div>
         {qr && (
@@ -111,8 +151,17 @@ const PaySheet = ({ card, pay, onPaid, onClose }: { card: CardKey; pay: PayInfo;
 };
 
 /** On the couple's page: how long the free days last, and the way to keep the card. */
-const Pay = ({ card, pay, closes, onPaid }: { card: CardKey; pay: PayInfo; closes: string; onPaid: () => void }) => {
+const Pay = ({ card, pay, phone, closes, onPhone, onPaid }: {
+  card: CardKey;
+  pay: PayInfo;
+  /** the account the card is in, "" when none */
+  phone: string;
+  closes: string;
+  onPhone: (phone: string) => void;
+  onPaid: () => void;
+}) => {
   const [open, setOpen] = useState(false);
+  const [editing, setEditing] = useState(false);
   const [thanks, setThanks] = useState(false);
   if (pay.paid_at || !pay.trial_ends) {
     return thanks ? (
@@ -141,10 +190,27 @@ const Pay = ({ card, pay, closes, onPaid }: { card: CardKey; pay: PayInfo; close
       >
         Thanh toán {money(pay.price)}
       </button>
-      {open && (
+      {open && (!phone || editing) && (
+        <AccountSheet
+          card={card}
+          pay={pay}
+          phone={phone}
+          onDone={(number) => {
+            onPhone(number);
+            setEditing(false);
+          }}
+          onClose={() => {
+            setOpen(false);
+            setEditing(false);
+          }}
+        />
+      )}
+      {open && phone && !editing && (
         <PaySheet
           card={card}
           pay={pay}
+          phone={phone}
+          onPhone={() => setEditing(true)}
           onClose={() => setOpen(false)}
           onPaid={() => {
             visit("/thanh-toan-xong");

@@ -59,8 +59,27 @@ const keep = (cards: MyCard[]) => {
   } catch {
     // storage is off: the edit link is still on screen
   }
+  // told at once, or the list just emptied would be asked back before the answer below arrives
+  if (!cards.length) document.cookie = "co-thiep=; Path=/; Max-Age=0; Secure; SameSite=Lax";
+  // and in a cookie, which Safari does not erase (api/mine.js)
+  fetch("/api/mine", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ cards }), keepalive: true }).catch(() => undefined);
 };
-export const rememberCard = (card: MyCard) => keep([card, ...myCards().filter((c) => c.code !== card.code)]);
+/** Cards handed over by logging in: first in the list, with their new keys. */
+export const keepAll = (cards: MyCard[]) => keep([...cards, ...myCards().filter((c) => !cards.some((n) => n.code === c.code))]);
+/** The list, from the cookie when the browser has erased its own copy. */
+export const recallCards = async (): Promise<MyCard[]> => {
+  const here = myCards();
+  if (here.length || !/(^|;\s*)co-thiep=1/.test(document.cookie)) return here;
+  const kept = await fetch("/api/mine").then((r) => r.json() as Promise<MyCard[]>).catch(() => []);
+  if (kept.length) keep(kept);
+  return kept;
+};
+export const rememberCard = (card: MyCard) => {
+  const [first, ...rest] = myCards();
+  // opened again: nothing new to keep
+  if (first?.code === card.code && first.key === card.key && first.names === card.names && /(^|;\s*)co-thiep=1/.test(document.cookie)) return;
+  keep([card, ...[first, ...rest].filter((c) => c && c.code !== card.code)]);
+};
 export const forgetCard = (code: string) => keep(myCards().filter((c) => c.code !== code));
 
 /**

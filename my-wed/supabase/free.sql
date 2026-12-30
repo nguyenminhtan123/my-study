@@ -7,6 +7,7 @@
 -- Access model (all through the functions below; the tables themselves are closed to the anon key)
 --   * anyone:              make a card, open ONE published card by its code, send an RSVP
 --   * who has the edit key: change or delete the card, add photos, read its RSVPs. Only a hash of the key is stored.
+--   * who has the account (phone number and password, made when paying): gets a new edit key on any device.
 --   * shop admin:          everything. To take a card down: set hidden = true on its row.
 
 -- ---------- tables ----------
@@ -60,6 +61,35 @@ create table if not exists public.free_payments (
   at       timestamptz not null default now()
 );
 create index if not exists free_payments_code_idx on public.free_payments (code);
+
+-- Made when a couple pays, to find their card again on another phone. The number is not checked by SMS (it costs
+-- money): it is a name to log in with. Gone together with the last card.
+create table if not exists public.free_accounts (
+  phone        text primary key check (phone ~ '^0[0-9]{9}$'),
+  pass_hash    text not null,  -- bcrypt
+  fails        int not null default 0,
+  locked_until timestamptz,
+  created_at   timestamptz not null default now()
+);
+alter table public.free_invitations
+  add column if not exists phone text references public.free_accounts (phone) on delete set null;
+create index if not exists free_invitations_phone_idx on public.free_invitations (phone);
+-- edit keys handed out by logging in, next to the one the card was made with
+create table if not exists public.free_keys (
+  key_hash text primary key,
+  code     text not null references public.free_invitations (code) on delete cascade,
+  at       timestamptz not null default now()
+);
+create index if not exists free_keys_code_idx on public.free_keys (code, at);
+-- wrong passwords by address (its hash), to stop one that tries many numbers; kept a day
+create table if not exists public.free_tries (
+  who text not null,
+  at  timestamptz not null default now()
+);
+create index if not exists free_tries_idx on public.free_tries (who, at);
+alter table public.free_accounts enable row level security;
+alter table public.free_keys enable row level security;
+alter table public.free_tries enable row level security;
 
 create table if not exists public.free_rsvps (
   id          bigint generated always as identity primary key,
@@ -132,10 +162,45 @@ language plpgsql stable security definer set search_path = public as $$
 begin
   if not exists (
     select 1 from free_invitations
-    where code = p_code and key_hash = free_hash(p_key) and not hidden
+    where code = p_code and not hidden
+      and (key_hash = free_hash(p_key)
+           or exists (select 1 from free_keys k where k.key_hash = free_hash(p_key) and k.code = p_code))
   ) then
     raise exception 'not_found';
   end if;
+end;
+$$;
+
+-- "+84 901 234 567", "0901.234.567" → "0901234567"; null when it is not a Vietnamese mobile number.
+create or replace function public.free_phone(p text) returns text
+language sql immutable set search_path = pg_catalog as $$
+  select case when n ~ '^0[35789][0-9]{8}$' then n end
+  from (select regexp_replace(regexp_replace(coalesce(p, ''), '[^0-9]', '', 'g'), '^(0084|84)', '0') n) t;
+$$;
+
+-- Is this the password of the number? "ok", "wrong", "wait" (too many wrong ones) or "none" (no such account).
+-- Told as a word, not raised: raising would undo the count of wrong ones.
+create or replace function public.free_enter(p_phone text, p_pass text) returns text
+language plpgsql security definer set search_path = public, extensions as $$
+declare
+  h   json := nullif(current_setting('request.headers', true), '')::json;
+  v_who text := free_hash(coalesce(h ->> 'cf-connecting-ip', split_part(h ->> 'x-forwarded-for', ',', 1), '') || current_date::text);
+  a   free_accounts;
+begin
+  if (select count(*) from free_tries where who = v_who and at > now() - interval '15 minutes') >= 20 then return 'wait'; end if;
+  select * into a from free_accounts where phone = p_phone for update;
+  if a.phone is null then return 'none'; end if;
+  if a.locked_until > now() then return 'wait'; end if;
+  if a.pass_hash = crypt(p_pass, a.pass_hash) then
+    update free_accounts set fails = 0, locked_until = null where phone = p_phone;
+    return 'ok';
+  end if;
+  insert into free_tries (who) values (v_who);
+  update free_accounts
+  set fails = case when fails >= 4 then 0 else fails + 1 end,
+      locked_until = case when fails >= 4 then now() + interval '15 minutes' end
+  where phone = p_phone;
+  return 'wrong';
 end;
 $$;
 
@@ -353,7 +418,7 @@ begin
   return (
     select jsonb_build_object(
       'template_id', i.template_id, 'data', i.data, 'expires_at', i.expires_at,
-      'views', i.views, 'due', case when free_unfinished(i.data) then free_due(i) end,
+      'phone', i.phone, 'views', i.views, 'due', case when free_unfinished(i.data) then free_due(i) end,
       'pay', (
         select jsonb_build_object(
           'paid_at', i.paid_at, 'trial_ends', free_trial(i), 'locked', coalesce(free_trial(i) < now(), false),
@@ -366,6 +431,87 @@ begin
           'side', r.side, 'message', r.message, 'at', r.created_at) order by r.created_at desc)
         from free_rsvps r where r.code = i.code), '[]'::jsonb))
     from free_invitations i where i.code = p_code);
+end;
+$$;
+
+-- Puts the card in an account, making the account if the number is new. "ok", "wrong" (the number has an account with
+-- another password) or "wait". Until the card is paid for the number can still be put right.
+create or replace function public.free_account(p_code text, p_key text, p_phone text, p_pass text) returns text
+language plpgsql security definer set search_path = public, extensions as $$
+declare
+  v_phone text := free_phone(p_phone);
+  i free_invitations;
+  said text;
+begin
+  perform free_check_key(p_code, p_key);
+  if v_phone is null then raise exception 'bad_phone'; end if;
+  if coalesce(char_length(p_pass), 0) < 6 or octet_length(p_pass) > 72 then raise exception 'bad_pass'; end if;
+  select * into i from free_invitations where code = p_code for update;
+  if i.paid_at is not null and i.phone is not null then raise exception 'bad_data'; end if;
+  said := free_enter(v_phone, p_pass);
+  if said = 'none' then
+    insert into free_accounts (phone, pass_hash) values (v_phone, crypt(p_pass, gen_salt('bf', 8))) on conflict do nothing;
+    said := case when found then 'ok' else 'wrong' end;
+  end if;
+  if said = 'ok' then
+    update free_invitations set phone = v_phone, active_at = now() where code = p_code;
+    if i.phone is distinct from v_phone then
+      delete from free_accounts a where a.phone = i.phone and not exists (select 1 from free_invitations o where o.phone = a.phone);
+    end if;
+  end if;
+  return said;
+end;
+$$;
+
+-- Logging in: every card of the account with a new edit key each. An unknown number reads like a wrong password.
+create or replace function public.free_login(p_phone text, p_pass text) returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare
+  v_phone text := free_phone(p_phone);
+  said text;
+  out jsonb := '[]';
+  c record;
+  k text;
+begin
+  if v_phone is null then raise exception 'bad_phone'; end if;
+  said := free_enter(v_phone, coalesce(p_pass, ''));
+  if said <> 'ok' then return jsonb_build_object('said', case said when 'wait' then 'wait' else 'wrong' end); end if;
+  for c in select code, data from free_invitations where phone = v_phone and not hidden order by created_at desc limit 20 loop
+    k := replace(gen_random_uuid()::text || gen_random_uuid()::text, '-', '');
+    insert into free_keys (key_hash, code) values (free_hash(k), c.code);
+    -- the 20 newest stay good
+    delete from free_keys where code = c.code and key_hash in (
+      select key_hash from free_keys where code = c.code order by at desc offset 20);
+    out := out || jsonb_build_object('code', c.code, 'key', k, 'names', (c.data ->> 'groom') || ' & ' || (c.data ->> 'bride'));
+  end loop;
+  return jsonb_build_object('said', 'ok', 'cards', out);
+end;
+$$;
+
+-- For the shop, when a couple asks for help. A new edit key: the old link and every device logged in stop working.
+create or replace function public.free_new_link(p_code text) returns text
+language plpgsql security definer set search_path = public as $$
+declare
+  k text := replace(gen_random_uuid()::text || gen_random_uuid()::text, '-', '');
+begin
+  if not is_admin() then raise exception 'not_found'; end if;
+  update free_invitations set key_hash = free_hash(k) where code = p_code;
+  if not found then raise exception 'not_found'; end if;
+  delete from free_keys where code = p_code;
+  return k;
+end;
+$$;
+
+-- For the shop: a new password for an account, eight digits to read out.
+create or replace function public.free_new_pass(p_phone text) returns text
+language plpgsql security definer set search_path = public, extensions as $$
+declare
+  p text := lpad((('x' || encode(gen_random_bytes(4), 'hex'))::bit(32)::bigint % 100000000)::text, 8, '0');
+begin
+  if not is_admin() then raise exception 'not_found'; end if;
+  update free_accounts set pass_hash = crypt(p, gen_salt('bf', 8)), fails = 0, locked_until = null where phone = p_phone;
+  if not found then raise exception 'not_found'; end if;
+  return p;
 end;
 $$;
 
@@ -412,6 +558,7 @@ language plpgsql security definer set search_path = public as $$
 begin
   perform free_check_key(p_code, p_key);
   delete from free_invitations where code = p_code;
+  delete from free_accounts a where not exists (select 1 from free_invitations i where i.phone = a.phone);
   update free_files set doomed = true where code = p_code;
   return query select path from free_files where code = p_code;
 end;
@@ -432,6 +579,8 @@ begin
           and not exists (select 1 from free_rsvps r where r.code = i.code)))
     returning code)
   update free_files f set doomed = true from gone where f.code = gone.code;
+  delete from free_accounts a where not exists (select 1 from free_invitations i where i.phone = a.phone);
+  delete from free_tries where at < now() - interval '1 day';
   delete from free_files f
   where doomed and created_at < now() - interval '1 hour'
     and not exists (select 1 from storage.objects o where o.bucket_id = 'free' and o.name = f.path);
@@ -485,7 +634,7 @@ begin
       'code', i.code, 'template_id', i.template_id, 'groom', i.data ->> 'groom', 'bride', i.data ->> 'bride',
       'wedding', i.data ->> 'weddingISO', 'created_at', i.created_at, 'expires_at', i.expires_at,
       'views', i.views, 'seen_at', i.seen_at, 'due', free_due(i), 'closed_at', i.closed_at,
-      'paid_at', i.paid_at, 'pay_code', i.pay_code, 'trial_ends', free_trial(i),
+      'paid_at', i.paid_at, 'pay_code', i.pay_code, 'trial_ends', free_trial(i), 'phone', i.phone,
       'got', (select coalesce(sum(amount), 0) from free_payments m where m.code = i.code),
       'published', i.published, 'hidden', i.hidden, 'unfinished', free_unfinished(i.data),
       'rsvps', (select count(*) from free_rsvps r where r.code = i.code),
@@ -553,7 +702,8 @@ begin
   foreach f in array array[
     'free_hash(text)', 'free_check_key(text, text)', 'free_expiry(jsonb)', 'free_check_data(text, jsonb)',
     'free_unfinished(jsonb)', 'free_due(public.free_invitations)', 'free_is_robot(text)',
-    'free_trial(public.free_invitations)', 'free_words(text)', 'free_same_name(text, text)'
+    'free_trial(public.free_invitations)', 'free_words(text)', 'free_same_name(text, text)',
+    'free_phone(text)', 'free_enter(text, text)'
   ] loop
     execute format('revoke all on function public.%s from public, anon, authenticated', f);
   end loop;
@@ -562,6 +712,7 @@ begin
     'free_save(text, text, text, jsonb)', 'free_get(text)', 'free_manage(text, text)',
     'free_delete(text, text)', 'free_rsvp(text, text, boolean, int, text, text, boolean)',
     'free_pay_state(text, text)', 'free_paid(text, text, int, text)',
+    'free_account(text, text, text, text)', 'free_login(text, text)', 'free_new_link(text)', 'free_new_pass(text)',
     'free_hit(text, text, text, text, text, text, boolean)', 'free_visits_report(int)',
     'free_open(text, boolean)', 'free_clean()', 'free_list()',
     'free_can_upload(text)', 'free_can_delete(text)'

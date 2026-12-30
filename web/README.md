@@ -10,8 +10,8 @@ khách mời. Không cần đăng nhập.
   thì thêm vào). "Điền thêm" sang biểu mẫu đủ mục `/?mau=t33`. Ba nơi dùng chung một bản nháp (`src/site/draft.ts`).
 - Bản nháp (cả ảnh) nằm trên máy của khách cho tới khi bấm "Tạo link thiệp".
 - Mỗi thiệp có hai link: `/t/<mã>` cho khách mời (thêm `?khach=<tên>` để ghi tên; dạng cũ `/?thiep=<mã>` vẫn mở được) và `/?sua=<mã>#<khóa>` để cô
-  dâu chú rể sửa, đọc lời chúc, tải danh sách, xóa thiệp. Mất link quản lý thì không lấy lại được: máy chủ chỉ lưu
-  mã băm của khóa.
+  dâu chú rể sửa, đọc lời chúc, tải danh sách, xóa thiệp. Mở lại từ thiết bị khác: xem
+  "Tài khoản" bên dưới.
 - Không có mục nào bắt buộc: ô để trống dùng dữ liệu mẫu (`SAMPLE` trong `src/site/form.ts`, ảnh mẫu của mẫu thiệp), trang quản
   lý nhắc mục nào còn là mẫu. Riêng tài khoản mừng cưới không bao giờ có mẫu, để khách không chuyển nhầm tiền.
 - `/slide/<mã>`: slide cưới làm từ chính thiệp đó (`src/slide/`), phát toàn màn hình có nhạc hoặc tải về MP4. Slide luôn ngang: màn hình ngang thì tràn hết, điện thoại cầm dọc và bản xem trước thì chiếu trên sân khấu tiệc cưới (`Stage.tsx`). Phần vẽ và màu
@@ -96,6 +96,13 @@ chưa tải được video. Hết 7 ngày khách không mở được, dữ li�
 - Khách ghi sai nội dung hoặc trả tiền mặt: trang admin → **Khách tự làm** → **Đã trả tiền**.
 - Thiệp đã trả tiền chỉ sửa được lỗi tên, không đổi cả hai tên sang cặp khác (`couple`, `free_save`). Slide mẫu không tải được video; phóng to
   slide ở trang xem thử có dòng "Bản xem thử".
+- **Tài khoản** (`site/Account.tsx`, `free_account`, `free_login`): chỉ hỏi ở bước thanh toán, bằng số điện thoại và mật khẩu, không gửi OTP
+  (tốn phí). Trang Đăng nhập (`/?vao=1`) cấp một khóa quản lý mới cho thiết bị đó. Sai 5 lần thì khóa 15 phút. Mật khẩu lưu dạng bcrypt;
+  tài khoản tự xóa cùng thiệp cuối cùng.
+- Trong thời gian dùng thử, danh sách thiệp nằm trong trình duyệt và trong cookie do máy chủ đặt (`api/mine.js`), vì Safari xóa dữ liệu
+  trang tự lưu sau 7 ngày không ghé.
+- Khách quên mật khẩu hoặc mất link: trang admin → Thiệp khách tự làm → **Đặt lại mật khẩu** hoặc **Cấp link quản lý**. Số điện thoại không
+  được xác minh, nên cần chắc người hỏi đúng là chủ thiệp (nhắn từ chính số đó, hoặc có ảnh chuyển khoản).
 - Tài khoản nhận tiền và khóa SePay: trang admin → **Thanh toán**.
 - MoMo: không có cách chính thức để đọc ví cá nhân, nên không nối ví. Khách quét mã VietQR bằng app MoMo.
 

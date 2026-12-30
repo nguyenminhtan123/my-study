@@ -9,6 +9,7 @@ import { createRoot } from "react-dom/client";
 
 import { TEMPLATES } from "../../../admin/src/catalog";
 import CreatePage from "./Create";
+import LoginPage from "./Account";
 import HomePage from "./Home";
 import ManagePage from "./Manage";
 import QuickPage from "./Quick";
@@ -28,7 +29,7 @@ const Robot = () => (
   </>
 );
 
-// "/": gallery · "/mau/<name>": one template · "?thu=t33": quick look at the card and slideshow · "?mau=t33": the whole form · "?sua=<code>#<key>": manage a card
+// "/": gallery · "/mau/<name>": one template · "?thu=t33": quick look at the card and slideshow · "?mau=t33": the whole form · "?sua=<code>#<key>": manage a card · "?vao=1": log in
 const Site = () => {
   const [url, setUrl] = useState(location.href);
   useEffect(() => onRoute(() => setUrl(location.href)), []);
@@ -42,6 +43,7 @@ const Site = () => {
 
   const code = searchParams.get("sua");
   if (code) return <ManagePage key={code} card={{ code, key: hash.slice(1) }} />;
+  if (searchParams.has("vao")) return <LoginPage />;
   const known = (key: string) => TEMPLATES.find((t) => t.id === searchParams.get(key))?.id;
   const [quick, whole] = [known("thu"), known("mau")];
   // Making cards is for people. A browser driven by a program (Selenium, Playwright, many AI agents) stops here; the

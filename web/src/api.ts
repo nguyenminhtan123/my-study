@@ -68,6 +68,8 @@ export const explain = (e: unknown) => {
     too_many_blank: "Hôm nay đã có 5 thiệp chưa điền tên hoặc ngày cưới. Vui lòng điền đủ tên và ngày cưới rồi tạo link.",
     robot: "Trình duyệt này đang chạy tự động nên không tạo được thiệp. Vui lòng mở trang bằng Chrome, Safari hoặc Zalo.",
     too_many_files: "Thiệp này đã tải lên quá nhiều ảnh, không thêm ảnh mới được nữa.",
+    bad_phone: "Số điện thoại chưa đúng. Vui lòng nhập số di động Việt Nam gồm 10 số.",
+    bad_pass: "Mật khẩu cần từ 6 đến 64 ký tự.",
     paid_couple: "Thiệp đã thanh toán chỉ dùng cho cặp đôi ban đầu. Cặp đôi khác vui lòng tạo thiệp mới.",
     not_found: "Không tìm thấy thiệp, hoặc link sửa không đúng.",
   };

@@ -25,6 +25,8 @@ interface Card {
   /** what the couple writes in the transfer, and what has come in with it */
   pay_code: string;
   got: number;
+  /** what the couple logs in with, set when paying */
+  phone: string | null;
   rsvps: number;
   /** cards made from the same address on the same day, this one included */
   same_ip: number;
@@ -85,6 +87,20 @@ const FreePage = () => {
     if (error) setError(error.message);
     else load();
   };
+
+  // The couple cannot get in any more and asks for help.
+  const newLink = async (c: Card) => {
+    if (!window.confirm(`Cấp link quản lý mới cho ${c.groom} & ${c.bride}? Link quản lý cũ hết hiệu lực. Chỉ gửi cho đúng cô dâu chú rể.`)) return;
+    const { data, error } = await supabase.rpc("free_new_link", { p_code: c.code });
+    if (error) setError(error.message);
+    else window.prompt("Link quản lý mới, sao chép và gửi cho khách:", `${SITE}/?sua=${c.code}#${data}`);
+  };
+  const newPass = async (c: Card) => {
+    if (!window.confirm(`Đặt lại mật khẩu cho số ${c.phone}? Chỉ làm khi chính số này nhắn cho bạn.`)) return;
+    const { data, error } = await supabase.rpc("free_new_pass", { p_phone: c.phone });
+    if (error) setError(error.message);
+    else window.prompt(`Mật khẩu mới của số ${c.phone}, sao chép và gửi cho khách:`, data as string);
+  };
   const paid = cards?.filter((c) => c.paid_at) ?? [];
 
   const shown = cards?.filter((c) => !only || stateOf(c) === only) ?? [];
@@ -129,6 +145,7 @@ const FreePage = () => {
                   {TEMPLATES.find((t) => t.id === c.template_id)?.name ?? c.template_id}
                 </p>
                 <p className="small">{reason(c)}</p>
+                {c.phone && <p className="small">Đăng nhập bằng số {c.phone}</p>}
                 {c.paid_at ? (
                   <p className="small">
                     <b>Đã trả tiền</b> ngày {day(c.paid_at)}
@@ -152,6 +169,8 @@ const FreePage = () => {
                 )}
                 {!c.paid_at && c.trial_ends && <button onClick={() => settle(c, true)}>Đã trả tiền</button>}
                 {c.paid_at && !c.got && <button onClick={() => settle(c, false)}>Bỏ đánh dấu</button>}
+                {c.phone && <button onClick={() => newPass(c)}>Đặt lại mật khẩu</button>}
+                {!c.hidden && c.published && <button onClick={() => newLink(c)}>Cấp link quản lý</button>}
                 {c.hidden || c.closed_at ? (
                   <button onClick={() => turn(c, false)}>Mở lại</button>
                 ) : (

@@ -167,6 +167,9 @@ small {
   font-size: 15px;
   text-decoration: none;
 }
+.top nav a.in {
+  display: inline-flex;
+}
 .top nav a:not(.btn):hover {
   color: var(--red-deep);
 }
@@ -1005,6 +1008,54 @@ summary::-webkit-details-marker {
   justify-content: space-between;
   margin-top: 28px;
 }
+/* phone number and password */
+.account {
+  display: grid;
+  gap: 14px;
+  width: 100%;
+  text-align: left;
+}
+.login > * {
+  max-width: 420px;
+}
+.login .account {
+  max-width: 420px;
+  margin: 26px 0 28px;
+}
+.manage .pay .btn:not(.main) {
+  background: #f9e5d3;
+}
+.see {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  margin: -6px 0;
+  font-size: 15px;
+}
+.see input:not([type="file"]) {
+  width: 20px;
+  min-height: 20px;
+  margin: 0;
+  padding: 0;
+  accent-color: var(--red);
+}
+.who {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0 6px;
+}
+.who button {
+  min-height: 44px;
+  padding: 0 8px;
+  border: 0;
+  background: none;
+  color: var(--red-deep);
+  text-decoration: underline;
+  cursor: pointer;
+}
 /* the couple's own page: a box for each thing to do */
 .manage .part {
   margin-top: 16px;
@@ -1337,6 +1388,15 @@ summary::-webkit-details-marker {
 @keyframes rise {
   from {
     transform: translateY(70px);
+  }
+}
+@media (max-width: 479px) {
+  /* the form is right there: room for the way back in */
+  .top nav .btn {
+    display: none;
+  }
+  .top nav a.in {
+    font-weight: 600;
   }
 }
 @media (max-width: 359px) {

@@ -76,7 +76,7 @@ for (const p of pages) {
   const clear =
     p.path === "/"
       ? `<script>(function (q) {
-  if (/[?&](thiep|xem|thu|mau|sua)=/.test(q)) document.getElementById("app").textContent = "";
+  if (/[?&](thiep|xem|thu|mau|sua|vao)=/.test(q)) document.getElementById("app").textContent = "";
   if (/[?&](thiep|xem)=/.test(q)) document.querySelectorAll("link[rel=stylesheet]").forEach(function (l) { l.remove(); });
 })(location.search);</script>`
       : "";
@@ -123,6 +123,6 @@ writeFileSync(
 );
 // cards are not blocked here: a crawler has to open one to see its "noindex". The pages
 // that make cards are for people
-writeFileSync("dist/robots.txt", `User-agent: *\nAllow: /\nDisallow: /*?thu=\nDisallow: /*?mau=\nDisallow: /*?sua=\n\nSitemap: ${SITE}/sitemap.xml\n`);
+writeFileSync("dist/robots.txt", `User-agent: *\nAllow: /\nDisallow: /*?thu=\nDisallow: /*?mau=\nDisallow: /*?sua=\nDisallow: /*?vao=\n\nSitemap: ${SITE}/sitemap.xml\n`);
 rmSync("dist/.vite", { recursive: true });
 console.log(`${pages.length} trang tĩnh, ${SITE}`);

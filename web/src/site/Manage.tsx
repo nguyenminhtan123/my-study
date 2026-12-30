@@ -5,6 +5,7 @@ import Editor from "./Editor";
 import { Form, blanksOf, filled, formFromCard } from "./form";
 import { forgetMine } from "../slide/mine";
 import Pay, { PayInfo } from "./Pay";
+import { spaced } from "./Account";
 import { CardKey, forgetCard, rememberCard } from "./store";
 import { CopyButton, Header, Link, go } from "./ui";
 
@@ -51,11 +52,12 @@ const ManagePage = ({ card }: { card: CardKey }) => {
   const [due, setDue] = useState("");
   const [views, setViews] = useState(0);
   const [pay, setPay] = useState<PayInfo | null>(null);
+  const [phone, setPhone] = useState("");
   const [error, setError] = useState("");
   const [guests, setGuests] = useState("");
 
   const load = () =>
-    rpc<{ template_id: string; data: Parameters<typeof formFromCard>[1]; expires_at: string; due?: string | null; views?: number; pay?: PayInfo | null; rsvps: Rsvp[] }>(
+    rpc<{ template_id: string; data: Parameters<typeof formFromCard>[1]; expires_at: string; due?: string | null; views?: number; phone?: string | null; pay?: PayInfo | null; rsvps: Rsvp[] }>(
       "free_manage",
       { p_code: card.code, p_key: card.key },
     ).then(
@@ -67,6 +69,7 @@ const ManagePage = ({ card }: { card: CardKey }) => {
         setDue(row.due ? day(row.due) : "");
         setViews(row.views ?? 0);
         setPay(row.pay ?? null);
+        setPhone(row.phone ?? "");
         // opened from the edit link on another phone: keep it there too
         rememberCard({ ...card, names: namesOf(f) });
       },
@@ -91,6 +94,16 @@ const ManagePage = ({ card }: { card: CardKey }) => {
         <Header />
         <main className="manage">
           <p className={error ? "error" : "note"}>{error || "Đang mở thiệp…"}</p>
+          {error && (
+            <p className="row">
+              <Link className="btn main" href="/?vao=1">
+                Đăng nhập
+              </Link>
+              <Link className="btn" href="/">
+                Về trang chủ
+              </Link>
+            </p>
+          )}
         </main>
       </>
     );
@@ -157,7 +170,7 @@ const ManagePage = ({ card }: { card: CardKey }) => {
           {pay?.locked ? "Thiệp và slide đang tạm khóa" : "Thiệp và slide đã sẵn sàng"}
           {views > 0 && `, khách đã mở ${views} lần`}.{!pay?.trial_ends && ` Thiệp tự đóng vào ngày ${closes}.`}
         </p>
-        {pay && <Pay card={card} pay={pay} closes={closes} onPaid={load} />}
+        {pay && <Pay card={card} pay={pay} phone={phone} closes={closes} onPhone={setPhone} onPaid={load} />}
         {blanks.length > 0 && (
           <div className="sample">
             <p>
@@ -203,11 +216,18 @@ const ManagePage = ({ card }: { card: CardKey }) => {
         </section>
 
         <section className="part keep">
-          <h2>Giữ lại link quản lý</h2>
-          <p>
-            Đây là cách duy nhất để sửa thiệp và đọc lời chúc trên thiết bị khác. Hai bạn nên lưu lại trong Zalo của mình. Không
-            gửi cho khách: ai có link này đều sửa được thiệp.
-          </p>
+          <h2>{phone ? "Mở lại trên thiết bị khác" : "Giữ lại link quản lý"}</h2>
+          {phone ? (
+            <p>
+              Chọn Đăng nhập ở trang chủ, nhập số <b>{spaced(phone)}</b> và mật khẩu đã đặt. Hai bạn cũng có thể dùng link quản lý. Không
+              gửi link này cho khách: ai có link đều sửa được thiệp.
+            </p>
+          ) : (
+            <p>
+              Thiệp được lưu trên trình duyệt này. Để mở ở thiết bị khác, hai bạn cần link quản lý, nên lưu lại trong Zalo của mình. Không
+              gửi cho khách: ai có link này đều sửa được thiệp.
+            </p>
+          )}
           <CopyButton text={editLink} label="Sao chép link quản lý" />
         </section>
 
@@ -266,6 +286,18 @@ const ManagePage = ({ card }: { card: CardKey }) => {
         {error && <p className="error">{error}</p>}
         <div className="row end">
           <Link href="/">Về trang mẫu thiệp</Link>
+          {phone && (
+            <button
+              type="button"
+              className="btn"
+              onClick={() => {
+                forgetCard(card.code);
+                go("/", true);
+              }}
+            >
+              Đăng xuất khỏi thiết bị này
+            </button>
+          )}
           <button type="button" className="btn danger" onClick={remove}>
             Xóa thiệp
           </button>

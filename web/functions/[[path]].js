@@ -3,6 +3,7 @@
 import { card } from "../api/card.js";
 import { clean } from "../api/clean.js";
 import { hit } from "../api/hit.js";
+import { mine } from "../api/mine.js";
 import { pay } from "../api/pay.js";
 
 // programs that name themselves are kept off the pages that make cards (the same list as in vercel.json)
@@ -41,6 +42,7 @@ const answer = async ({ request, env }) => {
 
   if (path === "/api/pay") return request.method === "POST" ? pay(request, env) : no();
   if (path === "/api/hit") return request.method === "POST" ? hit(request, env) : no();
+  if (path === "/api/mine") return request.method === "POST" || is("GET") ? mine(request) : no();
   if (path === "/api/clean") return is("GET") ? clean(env) : no();
   if (!is("GET")) return no();
   if (/^\/(t|slide)\/[^/]+$/.test(path)) return card(request, env);
@@ -51,7 +53,7 @@ const answer = async ({ request, env }) => {
     if ((q.has("thu") || q.has("mau")) && ROBOT.test(request.headers.get("user-agent") ?? ""))
       return Response.redirect(new URL("/robots.txt", url), 307);
     // without the gallery, whose pictures would be fetched ahead of the card (prerender.mjs)
-    return file((q.has("thiep") || q.has("xem") ? "/card" : q.has("thu") || q.has("mau") || q.has("sua") ? "/app" : "/") + url.search);
+    return file((q.has("thiep") || q.has("xem") ? "/card" : q.has("thu") || q.has("mau") || q.has("sua") || q.has("vao") ? "/app" : "/") + url.search);
   }
   return file("/404");
 };
