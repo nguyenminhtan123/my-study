@@ -1089,6 +1089,19 @@ summary::-webkit-details-marker {
   .quick .q-slide:fullscreen iframe {
     border-radius: 0;
   }
+  /* on a whole screen the preview would do for the wedding itself */
+  .quick .q-slide[data-mark]:fullscreen::after {
+    content: "Bản xem thử";
+    position: fixed;
+    left: 1.4vw;
+    bottom: 1.4vw;
+    padding: 0.5vw 1.1vw;
+    border-radius: 999px;
+    background: rgba(255, 246, 230, 0.9);
+    color: #8a2a1c;
+    font: 600 max(14px, 1.2vw) / 1.4 "Be Vietnam Pro", system-ui, sans-serif;
+    pointer-events: none;
+  }
   .quick footer {
     padding: 14px 0 20px;
   }

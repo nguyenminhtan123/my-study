@@ -4,7 +4,7 @@ import { useDraft, usePublish } from "./draft";
 import { Form, MAX_ALBUM, SAMPLE, blanksOf, readPics, templateName } from "./form";
 import Preview, { Phone, View } from "./Preview";
 import { Strip } from "./Strip";
-import { TERMS_SHORT } from "../plan";
+import { PAID, TERMS_SHORT } from "../plan";
 import { CardKey } from "./store";
 import { Header, Link, go, useWide } from "./ui";
 
@@ -85,7 +85,7 @@ const Look = ({ form, card, onChange, onDone }: {
         <div className="q-card" data-off={(!wide && view !== "card") || undefined}>
           <Phone form={form} view="card" quick />
         </div>
-        <div className="q-slide" data-off={!slide || undefined} aria-hidden={!slide} ref={screen}>
+        <div className="q-slide" data-off={!slide || undefined} aria-hidden={!slide} data-mark={PAID || undefined} ref={screen}>
           {(slide || ready) && <Preview form={form} view="slide" on={slide} />}
         </div>
       </main>

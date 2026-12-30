@@ -8,6 +8,7 @@ import { Scene, SlidePhoto, SlideText, buildScene, loadShape, want } from "../..
 import { themeOf } from "../../../admin/src/slide/themes";
 import { ownPhotos, withPhotos } from "../card/photos";
 import { code, fetchCard, samples } from "../card/row";
+import { PAID } from "../plan";
 
 /** "/slide/t33": the template's sample instead of a couple's card */
 const isSample = /^t\d\d$/.test(code);
@@ -22,6 +23,8 @@ export interface Show {
   songs: string[];
   /** not paid for yet */
   trial?: boolean;
+  /** a template's own sample: to look at, not to save */
+  demo?: boolean;
 }
 
 export const showOf = async (template: string, own: Partial<WeddingData>): Promise<Show> => {
@@ -51,7 +54,7 @@ export const load = async (): Promise<Show | null> => {
     return row && { ...(await showOf(row.template_id, row.data)), trial: row.trial };
   }
   const sample = Object.entries(samples).find(([path]) => path.includes(`/${code}/`))?.[1];
-  return sample ? showOf(code, (await sample()).demoData) : null;
+  return sample ? { ...(await showOf(code, (await sample()).demoData)), demo: PAID } : null;
 };
 
 /** With the photos and songs the couple added on this device. Their photos take the place of a sample's. */

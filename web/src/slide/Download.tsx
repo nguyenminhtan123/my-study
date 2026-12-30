@@ -78,6 +78,8 @@ const Download = ({ show, onClose }: { show: Show; onClose: () => void }) => {
         <p>
           Bản dùng thử chiếu slide thẳng từ trang này. Tải video có sau khi cô dâu chú rể thanh toán ở trang quản lý thiệp.
         </p>
+      ) : show.demo ? (
+        <p>Đây là slide mẫu. Tạo thiệp để có slide với tên và ảnh của hai bạn.</p>
       ) : canExport() ? (
         <>
           <fieldset disabled={progress !== null}>
@@ -126,6 +128,10 @@ const Download = ({ show, onClose }: { show: Show; onClose: () => void }) => {
               Đến trang quản lý
             </a>
           )
+        ) : show.demo ? (
+          <a className="s-main" href={`/?thu=${show.template}`}>
+            Làm slide của hai bạn
+          </a>
         ) : file ? (
           <a className="s-main" href={file.url} download={file.name}>
             Lưu file MP4

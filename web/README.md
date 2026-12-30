@@ -84,9 +84,9 @@ Các bước:
 
 Không mang theo được: bản nháp và ảnh, nhạc khách thêm riêng vào slide, vì chúng nằm trong trình duyệt theo địa chỉ cũ.
 
-## Thu phí (đã làm xong, **chưa bật**)
+## Thu phí (bật từ 30/12/2026)
 
-Dùng thử miễn phí 7 ngày kể từ lúc tạo, sau đó 50.000đ một lần cho cả thiệp và slide. Trong lúc thử, thiệp và slide có dòng "Bản dùng thử",
+Dùng thử miễn phí 7 ngày kể từ lúc tạo (cưới sớm hơn thì đến trước ngày cưới 1 ngày, ít nhất 2 giờ), sau đó 29.000đ một lần cho cả thiệp và slide. Trong lúc thử, thiệp và slide có dòng "Bản dùng thử",
 chưa tải được video. Hết 7 ngày khách không mở được, dữ liệu vẫn giữ; trả tiền là mở lại ngay, đến 30 ngày sau ngày cưới.
 **Thiệp tạo trước lúc bật được miễn phí luôn.**
 
@@ -94,6 +94,9 @@ chưa tải được video. Hết 7 ngày khách không mở được, dữ li�
   SePay gọi `POST /api/pay`, hàm `free_paid` khớp mã và đủ tiền thì mở thiệp. Trả thiếu thì cộng dồn. Chỉ lưu mã thiệp và số tiền,
   chuyển khoản không có mã thì bỏ qua.
 - Khách ghi sai nội dung hoặc trả tiền mặt: trang admin → **Khách tự làm** → **Đã trả tiền**.
+- Thiệp đã trả tiền chỉ sửa được lỗi tên, không đổi cả hai tên sang cặp khác (`couple`, `free_save`). Slide mẫu không tải được video; phóng to
+  slide ở trang xem thử có dòng "Bản xem thử".
+- Tài khoản nhận tiền và khóa SePay: trang admin → **Thanh toán**.
 - MoMo: không có cách chính thức để đọc ví cá nhân, nên không nối ví. Khách quét mã VietQR bằng app MoMo.
 
 Bật, theo đúng thứ tự:

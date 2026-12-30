@@ -314,7 +314,7 @@ const Player = ({ show: card }: { show: Show }) => {
           )}
         </div>
       )}
-      {show.trial && <p className="trial">Bản dùng thử</p>}
+      {(show.trial || (show.demo && !live)) && <p className="trial">{show.demo ? "Slide mẫu" : "Bản dùng thử"}</p>}
       {box === "save" && <Download show={show} onClose={() => setBox(null)} />}
       {box === "photos" && (
         <Photos

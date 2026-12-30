@@ -30,7 +30,8 @@ alter table public.free_invitations
   add column if not exists closed_at timestamptz,                         -- closed by itself, see free_due
   -- what the couple writes in the transfer, so the money finds its card
   add column if not exists pay_code  text not null default 'TC' || lpad(floor(random() * 1e8)::int::text, 8, '0'),
-  add column if not exists paid_at   timestamptz;
+  add column if not exists paid_at   timestamptz,
+  add column if not exists couple    text[];                              -- the names it was paid for, see free_save
 create unique index if not exists free_invitations_pay_code_idx on public.free_invitations (pay_code);
 
 -- What the site charges: one row. While starts_at is empty everything is free, and a card made before it stays free
@@ -38,7 +39,7 @@ create unique index if not exists free_invitations_pay_code_idx on public.free_i
 create table if not exists public.free_plan (
   one        boolean primary key default true check (one),
   starts_at  timestamptz,
-  price      int not null default 50000 check (price > 0),
+  price      int not null default 29000 check (price > 0),
   trial_days int not null default 7 check (trial_days > 0),
   bank       text,           -- name people read
   bin        text check (bin ~ '^[0-9]{6}$'),
@@ -194,10 +195,30 @@ language sql immutable set search_path = pg_catalog as $$
         where lower(trim(n)) ~ '^([a-xz]|(test|demo|asd|qwe|abc|zxc).*|(.)\3{2,}|[^[:alpha:]]+)$');
 $$;
 
--- When the free days of a card end. Null: nothing to pay, or paid.
+-- The words of a name, small letters without accents: "Trần Đình Nam" is {tran,dinh,nam}.
+create or replace function public.free_words(p_name text) returns text[]
+language sql immutable set search_path = pg_catalog as $$
+  select array_remove(regexp_split_to_array(
+    replace(regexp_replace(lower(normalize(coalesce(p_name, ''), NFD)), '[\u0300-\u036f]', '', 'g'), 'đ', 'd'), '[^a-z0-9]+'), '');
+$$;
+
+-- One person: the given name, written last, of one is in the other ("Nam" and "Trần Đình Nam").
+create or replace function public.free_same_name(a text, b text) returns boolean
+language sql immutable set search_path = public as $$
+  select coalesce(x[cardinality(x)] = any(y) or y[cardinality(y)] = any(x), false)
+  from (select free_words(a) x, free_words(b) y) n;
+$$;
+
+-- When the free days of a card end: sooner when the wedding is, a day before it, though never within two hours of
+-- making the card. Null: nothing to pay, or paid.
 create or replace function public.free_trial(i public.free_invitations) returns timestamptz
 language sql stable set search_path = public as $$
-  select i.created_at + make_interval(days => p.trial_days) from free_plan p
+  select least(
+    i.created_at + make_interval(days => p.trial_days),
+    case when not coalesce(i.data #> '{web,sample}' ? 'date', false) then greatest(
+      i.created_at + interval '2 hours',
+      (date_trunc('day', (i.data ->> 'weddingISO')::timestamptz at time zone 'Asia/Ho_Chi_Minh') - interval '1 day') at time zone 'Asia/Ho_Chi_Minh')
+    end) from free_plan p
   where i.paid_at is null and i.created_at >= p.starts_at;
 $$;
 
@@ -275,12 +296,26 @@ $$;
 create or replace function public.free_save(p_code text, p_key text, p_template text, p_data jsonb)
 returns setof text
 language plpgsql security definer set search_path = public as $$
+declare
+  old free_invitations;
 begin
   perform free_check_key(p_code, p_key);
   perform free_check_data(p_code, p_data);
+  -- What is paid for stays with its couple: names may be put right, not both given to other people.
+  select * into old from free_invitations where code = p_code for update;
+  if old.paid_at is not null then
+    if old.couple is null and not coalesce(old.data #> '{web,sample}' ?| array['groom', 'bride'], false) then
+      old.couple := array[old.data ->> 'groom', old.data ->> 'bride'];
+    end if;
+    if old.couple is not null
+       and not free_same_name(old.couple[1], p_data ->> 'groom') and not free_same_name(old.couple[2], p_data ->> 'bride')
+       and not free_same_name(old.couple[1], p_data ->> 'bride') and not free_same_name(old.couple[2], p_data ->> 'groom') then
+      raise exception 'paid_couple';
+    end if;
+  end if;
   update free_invitations
   set template_id = p_template, data = p_data, expires_at = free_expiry(p_data),
-      published = true, updated_at = now(), active_at = now(), closed_at = null
+      published = true, updated_at = now(), active_at = now(), closed_at = null, couple = old.couple
   where code = p_code;
   update free_files set doomed = true
   where code = p_code and position(path in p_data::text) = 0;
@@ -518,7 +553,7 @@ begin
   foreach f in array array[
     'free_hash(text)', 'free_check_key(text, text)', 'free_expiry(jsonb)', 'free_check_data(text, jsonb)',
     'free_unfinished(jsonb)', 'free_due(public.free_invitations)', 'free_is_robot(text)',
-    'free_trial(public.free_invitations)'
+    'free_trial(public.free_invitations)', 'free_words(text)', 'free_same_name(text, text)'
   ] loop
     execute format('revoke all on function public.%s from public, anon, authenticated', f);
   end loop;
