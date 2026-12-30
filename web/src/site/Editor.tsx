@@ -16,7 +16,7 @@ import {
   templateName,
   timelineOf,
 } from "./form";
-import { TERMS_SHORT } from "../plan";
+import { termsFor } from "../plan";
 import Preview, { View } from "./Preview";
 import { Strip } from "./Strip";
 import { usePublish } from "./draft";
@@ -320,7 +320,7 @@ const Editor = ({
 
       <div className="actions">
         <p role="status" className={error ? "error" : "note"}>
-          {error || busy || (!onCancel && TERMS_SHORT) || (blanksOf(form).length ? "Có thể tạo ngay: mục để trống dùng dữ liệu mẫu." : "")}
+          {error || busy || (!onCancel && termsFor(form.date)) || (blanksOf(form).length ? "Có thể tạo ngay: mục để trống dùng dữ liệu mẫu." : "")}
         </p>
         {onCancel && (
           <button type="button" className="btn" onClick={onCancel} disabled={!!busy}>

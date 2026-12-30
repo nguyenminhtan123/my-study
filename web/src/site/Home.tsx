@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { TEMPLATES } from "../../../admin/src/catalog";
 import { templateName } from "./form";
 import { Draft, loadDraft, myCards } from "./store";
-import { PAID, PRICE, TERMS_SHORT, TRIAL_DAYS, money } from "../plan";
+import { PAID, PRICE, TERMS, TRIAL_DAYS, money } from "../plan";
 import day from "./art/day.webp";
 import phoneOpen from "./art/phone-t34.webp";
 import phoneField from "./art/phone-t33.webp";
@@ -37,7 +37,7 @@ const FAQ = [
     ? [
         {
           q: "Dùng thử thế nào?",
-          a: `Tạo thiệp xong là gửi được ngay và dùng miễn phí ${TRIAL_DAYS} ngày. Nếu cưới sớm hơn thì thời gian thử kết thúc trước ngày cưới 1 ngày. Trong lúc thử, thiệp và slide có dòng "Bản dùng thử" và chưa tải được video.`,
+          a: `Tạo thiệp xong là gửi được ngay và dùng miễn phí ${TRIAL_DAYS} ngày. Hai bạn cưới ngay trong tuần thì thời gian thử kết thúc trước ngày cưới 1 ngày. Trong lúc thử, thiệp và slide có dòng "Bản dùng thử" và chưa tải được video.`,
         },
         {
           q: "Thanh toán bằng cách nào?",
@@ -75,7 +75,7 @@ const HomePage = () => {
           </h1>
           <p>Nhập tên, thêm ảnh là xem được ngay thiệp của hai bạn. Không cần đăng nhập.</p>
           <QuickStart />
-          <p className="terms">{TERMS_SHORT || "Miễn phí."}</p>
+          <p className="terms">{TERMS || "Miễn phí."}</p>
           <div className="phones" aria-hidden="true">
             {PHONES.map((src) => (
               <img key={src} src={src} alt="" width="520" height="1117" />
@@ -175,7 +175,7 @@ const HomePage = () => {
                   Chọn mẫu
                 </a>
                 <p className="terms">
-                  Dùng thử miễn phí {TRIAL_DAYS} ngày, hoặc đến trước ngày cưới 1 ngày nếu cưới sớm hơn.
+                  Dùng thử miễn phí {TRIAL_DAYS} ngày trước khi trả tiền.
                 </p>
               </div>
               <ul className="has">
