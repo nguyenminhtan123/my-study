@@ -152,6 +152,7 @@ button:disabled {
 }
 .top {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 12px;
   padding: 14px 0;
@@ -687,4 +688,35 @@ details summary {
 }
 .visits li small {
   font-weight: 400;
+}
+
+.pay {
+  display: grid;
+  gap: 14px;
+  max-width: 560px;
+}
+.pay h2,
+.pay h3,
+.pay p {
+  margin: 0;
+}
+.pay .card {
+  display: grid;
+  gap: 12px;
+}
+.pay label {
+  display: grid;
+  gap: 4px;
+  font-size: 14px;
+}
+/* smaller, and iPhones zoom in on the field */
+.pay input,
+.pay select {
+  font-size: 16px;
+}
+.pay ul {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding-left: 18px;
 }
