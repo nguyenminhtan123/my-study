@@ -152,6 +152,7 @@ button:disabled {
 }
 .top {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 12px;
   padding: 14px 0;
@@ -651,4 +652,71 @@ details summary {
   padding: 10px 18px;
   border-radius: 8px;
   text-decoration: none;
+}
+
+/* ---------- visits ---------- */
+.visits-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+  gap: 14px;
+  align-items: start;
+}
+.visits h3 {
+  margin: 0 0 10px;
+}
+.visits ul {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.visits li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 7px 10px;
+  border-radius: 8px;
+  background: linear-gradient(#ffd9b5, #ffd9b5) no-repeat;
+}
+.visits li span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.visits li b {
+  white-space: nowrap;
+}
+.visits li small {
+  font-weight: 400;
+}
+
+.pay {
+  display: grid;
+  gap: 14px;
+  max-width: 560px;
+}
+.pay h2,
+.pay h3,
+.pay p {
+  margin: 0;
+}
+.pay .card {
+  display: grid;
+  gap: 12px;
+}
+.pay label {
+  display: grid;
+  gap: 4px;
+  font-size: 14px;
+}
+/* smaller, and iPhones zoom in on the field */
+.pay input,
+.pay select {
+  font-size: 16px;
+}
+.pay ul {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding-left: 18px;
 }

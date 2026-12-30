@@ -19,11 +19,18 @@ interface Card {
   published: boolean;
   hidden: boolean;
   unfinished: boolean;
+  /** paid for; and until then, when its free days end (null: free for good) */
+  paid_at: string | null;
+  trial_ends: string | null;
+  /** what the couple writes in the transfer, and what has come in with it */
+  pay_code: string;
+  got: number;
   rsvps: number;
   /** cards made from the same address on the same day, this one included */
   same_ip: number;
 }
 
+const money = (n: number) => `${n.toLocaleString("vi-VN")}đ`;
 const day = (iso: string) => new Date(iso).toLocaleDateString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh" });
 
 type State = "used" | "quiet" | "blank" | "off";
@@ -70,10 +77,25 @@ const FreePage = () => {
     else load();
   };
 
+  // money that came without the right words in the transfer, or in cash
+  const settle = async (c: Card, paid: boolean) => {
+    if (!window.confirm(paid ? `Xác nhận ${c.groom} & ${c.bride} đã trả tiền? Thiệp mở ngay.` : `Bỏ đánh dấu đã trả tiền của ${c.groom} & ${c.bride}?`)) return;
+    const change = paid ? { paid_at: new Date().toISOString(), closed_at: null, active_at: new Date().toISOString() } : { paid_at: null };
+    const { error } = await supabase.from("free_invitations").update(change).eq("code", c.code);
+    if (error) setError(error.message);
+    else load();
+  };
+  const paid = cards?.filter((c) => c.paid_at) ?? [];
+
   const shown = cards?.filter((c) => !only || stateOf(c) === only) ?? [];
   return (
     <section>
-      <h2>Thiệp miễn phí ({cards?.length ?? "…"})</h2>
+      <h2>Thiệp khách tự làm ({cards?.length ?? "…"})</h2>
+      {cards && (
+        <p>
+          <b>Đã trả tiền: {paid.length} thiệp</b>, tiền vào tài khoản {money(cards.reduce((n, c) => n + (c.got ?? 0), 0))}
+        </p>
+      )}
       <p className="muted small">
         Thiệp còn tên hoặc ngày cưới mẫu tự hủy sau 7 ngày, xóa hẳn sau 30 ngày nữa. Thiệp điền đủ mà 90 ngày không ai mở
         cũng tự hủy, nhưng không bị xóa: cô dâu chú rể mở link quản lý là dùng lại được.
@@ -107,6 +129,19 @@ const FreePage = () => {
                   {TEMPLATES.find((t) => t.id === c.template_id)?.name ?? c.template_id}
                 </p>
                 <p className="small">{reason(c)}</p>
+                {c.paid_at ? (
+                  <p className="small">
+                    <b>Đã trả tiền</b> ngày {day(c.paid_at)}
+                    {c.got ? `, ${money(c.got)}` : ", shop tự đánh dấu"}
+                  </p>
+                ) : (
+                  c.trial_ends && (
+                    <p className="small">
+                      {new Date(c.trial_ends) < new Date() ? "Hết dùng thử" : "Dùng thử đến"} {day(c.trial_ends)} · Mã {c.pay_code}
+                      {c.got > 0 && ` · Mới nhận ${money(c.got)}`}
+                    </p>
+                  )
+                )}
                 {c.same_ip > 2 && <p className="small warn">Cùng mạng tạo {c.same_ip} thiệp trong ngày đó</p>}
               </div>
               <div className="actions">
@@ -115,6 +150,8 @@ const FreePage = () => {
                     Mở thiệp
                   </a>
                 )}
+                {!c.paid_at && c.trial_ends && <button onClick={() => settle(c, true)}>Đã trả tiền</button>}
+                {c.paid_at && !c.got && <button onClick={() => settle(c, false)}>Bỏ đánh dấu</button>}
                 {c.hidden || c.closed_at ? (
                   <button onClick={() => turn(c, false)}>Mở lại</button>
                 ) : (
