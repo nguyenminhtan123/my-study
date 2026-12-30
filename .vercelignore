@@ -1,7 +1,9 @@
-# Vercel deploys two sites from this repo: the admin web (Root Directory: admin) and the free card site
-# (Root Directory: web). Both read files of the mini app: admin its thumbnails and art, web its templates.
+# Vercel deploys two sites from this repo: the admin web (Root Directory: admin) and the card site's older address, which
+# only sends people on to the new one (Root Directory: moved; web to have the whole site there again). admin and web read
+# files of the mini app: admin its thumbnails and art, web its templates.
 /*
 !/admin
+!/moved
 !/web
 !/my-wed
 /my-wed/*
