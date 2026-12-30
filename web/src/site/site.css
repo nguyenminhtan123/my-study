@@ -1025,6 +1025,53 @@ summary::-webkit-details-marker {
 .manage .pay .btn:not(.main) {
   background: #f9e5d3;
 }
+.social {
+  text-align: center;
+}
+.social > div {
+  display: flex;
+  justify-content: center;
+  gap: 14px;
+}
+.social .or {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 2px 0 12px;
+  font-size: 15px;
+  color: var(--soft);
+}
+.or::before,
+.or::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--line);
+}
+.social button {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  padding: 0;
+  border: 1px solid #e0bf9f;
+  border-radius: 50%;
+  background: #fff;
+  cursor: pointer;
+}
+.social button:disabled {
+  opacity: 0.5;
+}
+.social svg {
+  width: 24px;
+  height: 24px;
+}
+.social .zalo {
+  border-color: #0068ff;
+  background: #0068ff;
+  color: #fff;
+  font-size: 15px;
+}
 .see {
   display: flex;
   align-items: center;

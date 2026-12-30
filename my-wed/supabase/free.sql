@@ -7,7 +7,7 @@
 -- Access model (all through the functions below; the tables themselves are closed to the anon key)
 --   * anyone:              make a card, open ONE published card by its code, send an RSVP
 --   * who has the edit key: change or delete the card, add photos, read its RSVPs. Only a hash of the key is stored.
---   * who has the account (phone number and password, made when paying): gets a new edit key on any device.
+--   * who has the account (phone number and password, or Google/Zalo, set when paying): gets a new edit key on any device.
 --   * shop admin:          everything. To take a card down: set hidden = true on its row.
 
 -- ---------- tables ----------
@@ -74,6 +74,11 @@ create table if not exists public.free_accounts (
 alter table public.free_invitations
   add column if not exists phone text references public.free_accounts (phone) on delete set null;
 create index if not exists free_invitations_phone_idx on public.free_invitations (phone);
+-- or logged in with Google or Zalo: "google:<hash of their number for the person>". No name, no address. The site's own
+-- server asks them who it is (web/api/social.js) and proves itself with a key; only its hash is kept.
+alter table public.free_invitations add column if not exists social text;
+create index if not exists free_invitations_social_idx on public.free_invitations (social);
+alter table public.free_plan add column if not exists social_hash text;
 -- edit keys handed out by logging in, next to the one the card was made with
 create table if not exists public.free_keys (
   key_hash text primary key,
@@ -178,7 +183,8 @@ language sql immutable set search_path = pg_catalog as $$
   from (select regexp_replace(regexp_replace(coalesce(p, ''), '[^0-9]', '', 'g'), '^(0084|84)', '0') n) t;
 $$;
 
--- Is this the password of the number? "ok", "wrong", "wait" (too many wrong ones) or "none" (no such account).
+-- Is this the password of the number? The transfer code of one of its paid cards does as well: that is what a couple
+-- who forgot the password still has, in the history of their bank. "ok", "wrong", "wait" (too many wrong ones) or "none" (no such account).
 -- Told as a word, not raised: raising would undo the count of wrong ones.
 create or replace function public.free_enter(p_phone text, p_pass text) returns text
 language plpgsql security definer set search_path = public, extensions as $$
@@ -191,7 +197,9 @@ begin
   select * into a from free_accounts where phone = p_phone for update;
   if a.phone is null then return 'none'; end if;
   if a.locked_until > now() then return 'wait'; end if;
-  if a.pass_hash = crypt(p_pass, a.pass_hash) then
+  if a.pass_hash = crypt(p_pass, a.pass_hash)
+     or exists (select 1 from free_invitations i where i.phone = p_phone and i.paid_at is not null
+                  and i.pay_code = upper(regexp_replace(p_pass, '\s', '', 'g'))) then
     update free_accounts set fails = 0, locked_until = null where phone = p_phone;
     return 'ok';
   end if;
@@ -418,7 +426,7 @@ begin
   return (
     select jsonb_build_object(
       'template_id', i.template_id, 'data', i.data, 'expires_at', i.expires_at,
-      'phone', i.phone, 'views', i.views, 'due', case when free_unfinished(i.data) then free_due(i) end,
+      'phone', i.phone, 'social', split_part(i.social, ':', 1), 'views', i.views, 'due', case when free_unfinished(i.data) then free_due(i) end,
       'pay', (
         select jsonb_build_object(
           'paid_at', i.paid_at, 'trial_ends', free_trial(i), 'locked', coalesce(free_trial(i) < now(), false),
@@ -463,6 +471,20 @@ begin
 end;
 $$;
 
+-- A new edit key for a card, with what the list on the device shows.
+create or replace function public.free_hand(i public.free_invitations) returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare
+  k text := replace(gen_random_uuid()::text || gen_random_uuid()::text, '-', '');
+begin
+  insert into free_keys (key_hash, code) values (free_hash(k), i.code);
+  -- the 20 newest stay good
+  delete from free_keys where code = i.code and key_hash in (
+    select key_hash from free_keys where code = i.code order by at desc offset 20);
+  return jsonb_build_object('code', i.code, 'key', k, 'names', (i.data ->> 'groom') || ' & ' || (i.data ->> 'bride'));
+end;
+$$;
+
 -- Logging in: every card of the account with a new edit key each. An unknown number reads like a wrong password.
 create or replace function public.free_login(p_phone text, p_pass text) returns jsonb
 language plpgsql security definer set search_path = public as $$
@@ -470,21 +492,40 @@ declare
   v_phone text := free_phone(p_phone);
   said text;
   out jsonb := '[]';
-  c record;
-  k text;
+  c free_invitations;
 begin
   if v_phone is null then raise exception 'bad_phone'; end if;
   said := free_enter(v_phone, coalesce(p_pass, ''));
   if said <> 'ok' then return jsonb_build_object('said', case said when 'wait' then 'wait' else 'wrong' end); end if;
-  for c in select code, data from free_invitations where phone = v_phone and not hidden order by created_at desc limit 20 loop
-    k := replace(gen_random_uuid()::text || gen_random_uuid()::text, '-', '');
-    insert into free_keys (key_hash, code) values (free_hash(k), c.code);
-    -- the 20 newest stay good
-    delete from free_keys where code = c.code and key_hash in (
-      select key_hash from free_keys where code = c.code order by at desc offset 20);
-    out := out || jsonb_build_object('code', c.code, 'key', k, 'names', (c.data ->> 'groom') || ' & ' || (c.data ->> 'bride'));
+  for c in select * from free_invitations where phone = v_phone and not hidden order by created_at desc limit 20 loop
+    out := out || free_hand(c);
   end loop;
   return jsonb_build_object('said', 'ok', 'cards', out);
+end;
+$$;
+
+-- The same with Google or Zalo, asked only by the site's server. With a card: puts it in the account, returns [].
+-- Without: the cards of the account.
+create or replace function public.free_social(p_secret text, p_who text, p_code text, p_key text) returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare
+  v_who text := split_part(p_who, ':', 1) || ':' || free_hash(p_who);
+  out jsonb := '[]';
+  c free_invitations;
+begin
+  if not exists (select 1 from free_plan where social_hash = free_hash(p_secret)) then raise exception 'not_found'; end if;
+  if p_who is null or p_who !~ '^(google|zalo):[0-9A-Za-z_-]{4,64}$' then raise exception 'bad_data'; end if;
+  if p_code is not null then
+    perform free_check_key(p_code, p_key);
+    update free_invitations set social = v_who, active_at = now()
+    where code = p_code and (paid_at is null or social is null or social = v_who);
+    if not found then raise exception 'bad_data'; end if;
+    return out;
+  end if;
+  for c in select * from free_invitations where social = v_who and not hidden order by created_at desc limit 20 loop
+    out := out || free_hand(c);
+  end loop;
+  return out;
 end;
 $$;
 
@@ -634,7 +675,7 @@ begin
       'code', i.code, 'template_id', i.template_id, 'groom', i.data ->> 'groom', 'bride', i.data ->> 'bride',
       'wedding', i.data ->> 'weddingISO', 'created_at', i.created_at, 'expires_at', i.expires_at,
       'views', i.views, 'seen_at', i.seen_at, 'due', free_due(i), 'closed_at', i.closed_at,
-      'paid_at', i.paid_at, 'pay_code', i.pay_code, 'trial_ends', free_trial(i), 'phone', i.phone,
+      'paid_at', i.paid_at, 'pay_code', i.pay_code, 'trial_ends', free_trial(i), 'phone', i.phone, 'social', split_part(i.social, ':', 1),
       'got', (select coalesce(sum(amount), 0) from free_payments m where m.code = i.code),
       'published', i.published, 'hidden', i.hidden, 'unfinished', free_unfinished(i.data),
       'rsvps', (select count(*) from free_rsvps r where r.code = i.code),
@@ -703,7 +744,8 @@ begin
     'free_hash(text)', 'free_check_key(text, text)', 'free_expiry(jsonb)', 'free_check_data(text, jsonb)',
     'free_unfinished(jsonb)', 'free_due(public.free_invitations)', 'free_is_robot(text)',
     'free_trial(public.free_invitations)', 'free_words(text)', 'free_same_name(text, text)',
-    'free_phone(text)', 'free_enter(text, text)'
+    'free_phone(text)', 'free_enter(text, text)',
+    'free_hand(public.free_invitations)'
   ] loop
     execute format('revoke all on function public.%s from public, anon, authenticated', f);
   end loop;
@@ -712,7 +754,7 @@ begin
     'free_save(text, text, text, jsonb)', 'free_get(text)', 'free_manage(text, text)',
     'free_delete(text, text)', 'free_rsvp(text, text, boolean, int, text, text, boolean)',
     'free_pay_state(text, text)', 'free_paid(text, text, int, text)',
-    'free_account(text, text, text, text)', 'free_login(text, text)', 'free_new_link(text)', 'free_new_pass(text)',
+    'free_account(text, text, text, text)', 'free_login(text, text)', 'free_social(text, text, text, text)', 'free_new_link(text)', 'free_new_pass(text)',
     'free_hit(text, text, text, text, text, text, boolean)', 'free_visits_report(int)',
     'free_open(text, boolean)', 'free_clean()', 'free_list()',
     'free_can_upload(text)', 'free_can_delete(text)'

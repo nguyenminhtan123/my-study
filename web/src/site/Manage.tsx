@@ -5,7 +5,7 @@ import Editor from "./Editor";
 import { Form, blanksOf, filled, formFromCard } from "./form";
 import { forgetMine } from "../slide/mine";
 import Pay, { PayInfo } from "./Pay";
-import { spaced } from "./Account";
+import { SOCIAL_NAME, spaced } from "./Account";
 import { CardKey, forgetCard, rememberCard } from "./store";
 import { CopyButton, Header, Link, go } from "./ui";
 
@@ -44,7 +44,7 @@ const namesOf = (f: Form) => {
   return `${groom} & ${bride}`;
 };
 
-const ManagePage = ({ card }: { card: CardKey }) => {
+const ManagePage = ({ card, back }: { card: CardKey; /** from Google or Zalo: "qr" when the card is in the account, "loi" when it failed */ back: string }) => {
   const [form, setForm] = useState<Form | null>(null);
   const [draft, setDraft] = useState<Form | null>(null);
   const [rsvps, setRsvps] = useState<Rsvp[]>([]);
@@ -53,11 +53,12 @@ const ManagePage = ({ card }: { card: CardKey }) => {
   const [views, setViews] = useState(0);
   const [pay, setPay] = useState<PayInfo | null>(null);
   const [phone, setPhone] = useState("");
+  const [social, setSocial] = useState<"" | keyof typeof SOCIAL_NAME>("");
   const [error, setError] = useState("");
   const [guests, setGuests] = useState("");
 
   const load = () =>
-    rpc<{ template_id: string; data: Parameters<typeof formFromCard>[1]; expires_at: string; due?: string | null; views?: number; phone?: string | null; pay?: PayInfo | null; rsvps: Rsvp[] }>(
+    rpc<{ template_id: string; data: Parameters<typeof formFromCard>[1]; expires_at: string; due?: string | null; views?: number; phone?: string | null; social?: keyof typeof SOCIAL_NAME | "" | null; pay?: PayInfo | null; rsvps: Rsvp[] }>(
       "free_manage",
       { p_code: card.code, p_key: card.key },
     ).then(
@@ -70,6 +71,7 @@ const ManagePage = ({ card }: { card: CardKey }) => {
         setViews(row.views ?? 0);
         setPay(row.pay ?? null);
         setPhone(row.phone ?? "");
+        setSocial(row.social || "");
         // opened from the edit link on another phone: keep it there too
         rememberCard({ ...card, names: namesOf(f) });
       },
@@ -170,7 +172,7 @@ const ManagePage = ({ card }: { card: CardKey }) => {
           {pay?.locked ? "Thiệp và slide đang tạm khóa" : "Thiệp và slide đã sẵn sàng"}
           {views > 0 && `, khách đã mở ${views} lần`}.{!pay?.trial_ends && ` Thiệp tự đóng vào ngày ${closes}.`}
         </p>
-        {pay && <Pay card={card} pay={pay} phone={phone} closes={closes} onPhone={setPhone} onPaid={load} />}
+        {pay && <Pay card={card} pay={pay} phone={phone} social={social} back={back} closes={closes} onPhone={setPhone} onPaid={load} />}
         {blanks.length > 0 && (
           <div className="sample">
             <p>
@@ -216,12 +218,32 @@ const ManagePage = ({ card }: { card: CardKey }) => {
         </section>
 
         <section className="part keep">
-          <h2>{phone ? "Mở lại trên thiết bị khác" : "Giữ lại link quản lý"}</h2>
-          {phone ? (
-            <p>
-              Chọn Đăng nhập ở trang chủ, nhập số <b>{spaced(phone)}</b> và mật khẩu đã đặt. Hai bạn cũng có thể dùng link quản lý. Không
-              gửi link này cho khách: ai có link đều sửa được thiệp.
-            </p>
+          <h2>{phone || social ? "Mở lại trên thiết bị khác" : "Giữ lại link quản lý"}</h2>
+          {phone || social ? (
+            <>
+              <p>
+                Chọn Đăng nhập ở trang chủ, rồi{" "}
+                {phone && (
+                  <>
+                    nhập số <b>{spaced(phone)}</b> và mật khẩu đã đặt
+                  </>
+                )}
+                {phone && social && ", hoặc "}
+                {social && (
+                  <>
+                    chọn <b>{SOCIAL_NAME[social]}</b>
+                  </>
+                )}
+                .
+                {phone && pay?.paid_at && (
+                  <>
+                    {" "}
+                    Nếu quên mật khẩu, nhập mã chuyển khoản <b>{pay.code}</b> thay cho mật khẩu.
+                  </>
+                )}
+              </p>
+              <p>Hai bạn cũng có thể dùng link quản lý. Không gửi link này cho khách: ai có link đều sửa được thiệp.</p>
+            </>
           ) : (
             <p>
               Thiệp được lưu trên trình duyệt này. Để mở ở thiết bị khác, hai bạn cần link quản lý, nên lưu lại trong Zalo của mình. Không
@@ -286,7 +308,7 @@ const ManagePage = ({ card }: { card: CardKey }) => {
         {error && <p className="error">{error}</p>}
         <div className="row end">
           <Link href="/">Về trang mẫu thiệp</Link>
-          {phone && (
+          {(phone || social) && (
             <button
               type="button"
               className="btn"

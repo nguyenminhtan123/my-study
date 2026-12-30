@@ -9,7 +9,7 @@ import { createRoot } from "react-dom/client";
 
 import { TEMPLATES } from "../../../admin/src/catalog";
 import CreatePage from "./Create";
-import LoginPage from "./Account";
+import LoginPage, { arrive } from "./Account";
 import HomePage from "./Home";
 import ManagePage from "./Manage";
 import QuickPage from "./Quick";
@@ -42,8 +42,8 @@ const Site = () => {
   const { searchParams, hash, pathname } = new URL(url);
 
   const code = searchParams.get("sua");
-  if (code) return <ManagePage key={code} card={{ code, key: hash.slice(1) }} />;
-  if (searchParams.has("vao")) return <LoginPage />;
+  if (code) return <ManagePage key={code} back={searchParams.get("tra") ?? ""} card={{ code, key: hash.slice(1) }} />;
+  if (searchParams.has("vao")) return <LoginPage said={searchParams.get("vao") ?? ""} />;
   const known = (key: string) => TEMPLATES.find((t) => t.id === searchParams.get(key))?.id;
   const [quick, whole] = [known("thu"), known("mau")];
   // Making cards is for people. A browser driven by a program (Selenium, Playwright, many AI agents) stops here; the
@@ -57,4 +57,5 @@ const Site = () => {
 };
 
 takeOver();
+arrive();
 createRoot(document.getElementById("app")!).render(<Site />);

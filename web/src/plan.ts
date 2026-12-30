@@ -15,3 +15,6 @@ export const termsFor = (date: string) => {
   const days = (new Date(`${date}T00:00:00+07:00`).getTime() - Date.now()) / 864e5;
   return PAID && days < TRIAL_DAYS + 1 ? `Dùng thử miễn phí đến trước ngày cưới 1 ngày. Sau đó ${money(PRICE)}, thanh toán một lần.` : TERMS;
 };
+
+/** Which round buttons show next to phone and password. Turn one on once its keys are set on the host (api/social.js). */
+export const SOCIAL: ("google" | "zalo")[] = ((import.meta.env.VITE_SOCIAL as string | undefined) ?? "").split(",").filter((s) => s === "google" || s === "zalo");

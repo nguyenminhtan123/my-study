@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { rpc } from "../api";
 import { money } from "../plan";
 import { visit } from "../track";
-import { AccountForm, join, spaced } from "./Account";
+import { AccountForm, SOCIAL_NAME, join, spaced } from "./Account";
 import { CardKey } from "./store";
 import { CopyButton, Sheet, useWide } from "./ui";
 import type { Transfer } from "./vietqr";
@@ -30,14 +30,16 @@ const left = (iso: string) => {
 };
 
 /** First step of paying: a way back to the card from any device. */
-const AccountSheet = ({ card, pay, phone, onDone, onClose }: { card: CardKey; pay: PayInfo; phone: string; onDone: (phone: string) => void; onClose: () => void }) => (
+const AccountSheet = ({ card, pay, phone, failed, onDone, onClose }: { card: CardKey; pay: PayInfo; phone: string; failed: boolean; onDone: (phone: string) => void; onClose: () => void }) => (
   <Sheet label="Tạo tài khoản" onClose={onClose}>
     <div className="pay">
       <h2>Lưu thiệp vào tài khoản</h2>
       <p className="lead">Hai bạn dùng số điện thoại và mật khẩu này để mở lại thiệp trên mọi thiết bị.</p>
+      {failed && <p role="alert" className="error">Chưa kết nối được tài khoản. Vui lòng thử lại, hoặc dùng số điện thoại.</p>}
       <AccountForm
         action={`Tiếp tục thanh toán ${money(Math.max(1000, pay.price - pay.got))}`}
         fresh
+        card={card}
         phone={phone}
         send={async (number, pass) => {
           const wrong = await join(card, number, pass);
@@ -54,10 +56,11 @@ const AccountSheet = ({ card, pay, phone, onDone, onClose }: { card: CardKey; pa
   </Sheet>
 );
 
-const PaySheet = ({ card, pay, phone, onPhone, onPaid, onClose }: {
+const PaySheet = ({ card, pay, name, onPhone, onPaid, onClose }: {
   card: CardKey;
   pay: PayInfo;
-  phone: string;
+  /** what the couple logs in with */
+  name: string;
   /** the number was wrong */
   onPhone: () => void;
   onPaid: () => void;
@@ -107,9 +110,9 @@ const PaySheet = ({ card, pay, phone, onPhone, onPaid, onClose }: {
         <h2>Thanh toán {money(amount)}</h2>
         <p className="lead">{wide ? "Quét mã bằng ứng dụng ngân hàng hoặc MoMo." : "Lưu ảnh QR và chọn ảnh trong ứng dụng ngân hàng hoặc MoMo, hoặc quét bằng thiết bị khác."}</p>
         <p className="who">
-          Đăng nhập: <b>{spaced(phone)}</b>
+          Đăng nhập: <b>{name}</b>
           <button type="button" onClick={onPhone}>
-            Sửa số
+            Đổi
           </button>
         </p>
         {got > 0 && <p className="lead">Đã nhận {money(got)}, còn thiếu {money(amount)}.</p>}
@@ -151,17 +154,24 @@ const PaySheet = ({ card, pay, phone, onPhone, onPaid, onClose }: {
 };
 
 /** On the couple's page: how long the free days last, and the way to keep the card. */
-const Pay = ({ card, pay, phone, closes, onPhone, onPaid }: {
+const Pay = ({ card, pay, phone, social, back, closes, onPhone, onPaid }: {
   card: CardKey;
   pay: PayInfo;
   /** the account the card is in, "" when none */
   phone: string;
+  social: "" | keyof typeof SOCIAL_NAME;
+  back: string;
   closes: string;
   onPhone: (phone: string) => void;
   onPaid: () => void;
 }) => {
-  const [open, setOpen] = useState(false);
-  const [editing, setEditing] = useState(false);
+  const [open, setOpen] = useState(!!back && !pay.paid_at);
+  const name = phone ? spaced(phone) : social && SOCIAL_NAME[social];
+  // the address is for coming back once, not for a reload
+  useEffect(() => {
+    if (back) history.replaceState(null, "", `/?sua=${card.code}#${card.key}`);
+  }, []);
+  const [editing, setEditing] = useState(back === "loi");
   const [thanks, setThanks] = useState(false);
   if (pay.paid_at || !pay.trial_ends) {
     return thanks ? (
@@ -190,11 +200,12 @@ const Pay = ({ card, pay, phone, closes, onPhone, onPaid }: {
       >
         Thanh toán {money(pay.price)}
       </button>
-      {open && (!phone || editing) && (
+      {open && (!name || editing) && (
         <AccountSheet
           card={card}
           pay={pay}
           phone={phone}
+          failed={back === "loi"}
           onDone={(number) => {
             onPhone(number);
             setEditing(false);
@@ -205,11 +216,11 @@ const Pay = ({ card, pay, phone, closes, onPhone, onPaid }: {
           }}
         />
       )}
-      {open && phone && !editing && (
+      {open && name && !editing && (
         <PaySheet
           card={card}
           pay={pay}
-          phone={phone}
+          name={name}
           onPhone={() => setEditing(true)}
           onClose={() => setOpen(false)}
           onPaid={() => {

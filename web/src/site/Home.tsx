@@ -3,7 +3,8 @@ import { useEffect, useState } from "react";
 import { TEMPLATES } from "../../../admin/src/catalog";
 import { templateName } from "./form";
 import { Draft, loadDraft, myCards, recallCards } from "./store";
-import { PAID, PRICE, TERMS, TRIAL_DAYS, money } from "../plan";
+import { PAID, PRICE, SOCIAL, TERMS, TRIAL_DAYS, money } from "../plan";
+import { SOCIAL_NAME } from "./Account";
 import day from "./art/day.webp";
 import phoneBouquet from "./art/phone-t17.webp";
 import phoneSunset from "./art/phone-t01.webp";
@@ -49,14 +50,14 @@ const FAQ = [
   {
     q: "Làm sao mở lại thiệp trên điện thoại khác?",
     a: PAID
-      ? "Khi thanh toán, hai bạn đặt số điện thoại và mật khẩu. Sau đó chọn Đăng nhập trên bất kỳ thiết bị nào để mở lại thiệp. Trong thời gian dùng thử, thiệp được lưu trên trình duyệt đã tạo; để mở ở thiết bị khác, hai bạn dùng link quản lý."
+      ? `${SOCIAL.length ? `Khi thanh toán, hai bạn chọn tài khoản ${SOCIAL.map((s) => SOCIAL_NAME[s]).join(", ")} hoặc đặt số điện thoại và mật khẩu.` : "Khi thanh toán, hai bạn đặt số điện thoại và mật khẩu."} Sau đó chọn Đăng nhập trên bất kỳ thiết bị nào để mở lại thiệp. Trong thời gian dùng thử, thiệp được lưu trên trình duyệt đã tạo; để mở ở thiết bị khác, hai bạn dùng link quản lý.`
       : "Thiệp được lưu trên trình duyệt đã tạo. Để mở ở thiết bị khác, hai bạn dùng link quản lý.",
   },
   { q: "Trình chiếu slide tại tiệc như thế nào?", a: "Mở đường link slide trên máy tính kết nối với màn hình của nhà hàng và nhấn phát. Slide hỗ trợ tối đa 200 ảnh và nhiều bài nhạc. Hai bạn nên tải sẵn video MP4 vào USB để dự phòng khi mạng yếu." },
   { q: "Thiệp hoạt động đến khi nào?", a: "Đến 30 ngày sau ngày cưới. Hai bạn có thể xóa thiệp cùng toàn bộ ảnh bất cứ lúc nào tại trang quản lý." },
   {
     q: "Thông tin của chúng tôi được bảo mật ra sao?",
-    a: `Người có đường link thiệp có thể xem thiệp. Lời chúc và xác nhận tham dự chỉ hiển thị cho hai bạn qua link quản lý. Trang thống kê lượt truy cập (quốc gia, thiết bị, trình duyệt), không ghi nhận tên hay nội dung thiệp.${PAID ? " Khi thanh toán, hệ thống lưu số điện thoại đăng nhập, mã thiệp và số tiền. Số điện thoại không hiển thị trên thiệp." : ""}`,
+    a: `Người có đường link thiệp có thể xem thiệp. Lời chúc và xác nhận tham dự chỉ hiển thị cho hai bạn qua link quản lý. Trang thống kê lượt truy cập (quốc gia, thiết bị, trình duyệt), không ghi nhận tên hay nội dung thiệp.${PAID ? " Khi thanh toán, hệ thống lưu tài khoản đăng nhập, mã thiệp và số tiền. Số điện thoại không hiển thị trên thiệp." : ""}`,
   },
 ];
 

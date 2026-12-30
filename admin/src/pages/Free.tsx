@@ -27,6 +27,7 @@ interface Card {
   got: number;
   /** what the couple logs in with, set when paying */
   phone: string | null;
+  social: string | null;
   rsvps: number;
   /** cards made from the same address on the same day, this one included */
   same_ip: number;
@@ -145,7 +146,9 @@ const FreePage = () => {
                   {TEMPLATES.find((t) => t.id === c.template_id)?.name ?? c.template_id}
                 </p>
                 <p className="small">{reason(c)}</p>
-                {c.phone && <p className="small">Đăng nhập bằng số {c.phone}</p>}
+                {(c.phone || c.social) && (
+                  <p className="small">Đăng nhập bằng {[c.phone && `số ${c.phone}`, c.social && (c.social === "zalo" ? "Zalo" : "Google")].filter(Boolean).join(", ")}</p>
+                )}
                 {c.paid_at ? (
                   <p className="small">
                     <b>Đã trả tiền</b> ngày {day(c.paid_at)}
