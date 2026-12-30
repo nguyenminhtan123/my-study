@@ -136,7 +136,7 @@ const Card = () => {
           <p>
             {state === "missing"
               ? "Đường link không đúng, hoặc thiệp đã hết hạn."
-              : "Mạng đang chập chờn, bạn thử tải lại trang nhé."}
+              : "Kết nối mạng không ổn định. Vui lòng tải lại trang."}
           </p>
           {state === "error" && (
             <button type="button" className="iv-btn" onClick={() => location.reload()}>

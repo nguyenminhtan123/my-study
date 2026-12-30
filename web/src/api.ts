@@ -59,17 +59,17 @@ export const removeFiles = async (paths: string[]) => {
 export const explain = (e: unknown) => {
   const code = e instanceof ApiError ? e.code : "";
   const known: Record<string, string> = {
-    offline: "Không kết nối được mạng. Bạn kiểm tra mạng rồi thử lại nhé.",
+    offline: "Không có kết nối mạng. Vui lòng kiểm tra và thử lại.",
     config: "Trang chưa được nối với máy chủ lưu thiệp.",
     bad_date: "Ngày cưới phải từ hôm nay đến tối đa 2 năm nữa.",
-    bad_data: "Có thông tin chưa hợp lệ hoặc quá dài. Bạn xem lại các mục đã điền nhé.",
-    too_many: "Hôm nay đã có quá nhiều thiệp được tạo. Bạn thử lại vào ngày mai nhé, bản nháp vẫn được giữ.",
-    too_fast: "Bạn vừa tạo nhiều thiệp liên tiếp. Vui lòng đợi 10 phút, bản nháp vẫn được giữ.",
+    bad_data: "Có thông tin chưa hợp lệ hoặc quá dài. Vui lòng kiểm tra lại các mục đã điền.",
+    too_many: "Hệ thống đã đạt giới hạn tạo thiệp trong ngày. Vui lòng thử lại vào ngày mai, bản nháp vẫn được lưu.",
+    too_fast: "Bạn vừa tạo nhiều thiệp liên tiếp. Vui lòng đợi 10 phút, bản nháp vẫn được lưu.",
     too_many_blank: "Hôm nay đã có 5 thiệp chưa điền tên hoặc ngày cưới. Vui lòng điền đủ tên và ngày cưới rồi tạo link.",
     robot: "Trình duyệt này đang chạy tự động nên không tạo được thiệp. Vui lòng mở trang bằng Chrome, Safari hoặc Zalo.",
     too_many_files: "Thiệp này đã tải lên quá nhiều ảnh, không thêm ảnh mới được nữa.",
     paid_couple: "Thiệp đã thanh toán chỉ dùng cho cặp đôi ban đầu. Cặp đôi khác vui lòng tạo thiệp mới.",
     not_found: "Không tìm thấy thiệp, hoặc link sửa không đúng.",
   };
-  return known[code] ?? "Máy chủ đang bận, bạn thử lại sau ít phút nhé.";
+  return known[code] ?? "Máy chủ đang bận, vui lòng thử lại sau ít phút.";
 };

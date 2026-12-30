@@ -101,7 +101,7 @@ const Editor = ({
     e.target.value = "";
     setError("");
     const bad = await readPics(files, place, max);
-    if (bad) setError(`Không đọc được ${bad} ảnh. Bạn thử ảnh JPG hoặc PNG nhé.`);
+    if (bad) setError(`Không đọc được ${bad} ảnh. Vui lòng dùng ảnh JPG hoặc PNG.`);
   };
 
   const setGift = (side: GiftSide, patch: Partial<Gift>) =>
@@ -324,7 +324,7 @@ const Editor = ({
         </p>
         {onCancel && (
           <button type="button" className="btn" onClick={onCancel} disabled={!!busy}>
-            Thôi
+            Hủy
           </button>
         )}
         {wide ? (

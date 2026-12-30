@@ -5,8 +5,8 @@ import { templateName } from "./form";
 import { Draft, loadDraft, myCards } from "./store";
 import { PAID, PRICE, TERMS, TRIAL_DAYS, money } from "../plan";
 import day from "./art/day.webp";
-import phoneOpen from "./art/phone-t34.webp";
-import phoneField from "./art/phone-t33.webp";
+import phoneBouquet from "./art/phone-t17.webp";
+import phoneSunset from "./art/phone-t01.webp";
 import phoneLantern from "./art/phone-t28.webp";
 import phoneRed from "./art/phone-t26.webp";
 import phoneRose from "./art/phone-t32.webp";
@@ -18,39 +18,39 @@ import { pageOf } from "./templates";
 import { Header, Link, thumbOf } from "./ui";
 
 // real cards, the red one in the middle; a phone screen has room for the three in the middle
-const PHONES = [phoneLantern, phoneField, phoneRed, phoneRose, phoneOpen];
+const PHONES = [phoneSunset, phoneLantern, phoneRed, phoneRose, phoneBouquet];
 
 const TILES = [
-  { img: reply, title: "Biết trước bao nhiêu khách đến", text: "Khách xác nhận ngay trên thiệp, hai bạn xem trong một danh sách để đặt bàn cho vừa." },
-  { img: day, title: "Khách nhớ đúng ngày, đến đúng giờ", text: "Có đếm ngược, ngày âm lịch và giờ đón khách, làm lễ, khai tiệc." },
-  { img: place, title: "Không ai phải gọi hỏi đường", text: "Bấm một nút là bản đồ dẫn tới đúng nhà hàng." },
+  { img: reply, title: "Xác nhận tham dự", text: "Khách phản hồi ngay trên thiệp. Hai bạn theo dõi số lượng khách trong một danh sách." },
+  { img: day, title: "Ngày cưới và lịch trình", text: "Đếm ngược đến ngày cưới, kèm ngày âm lịch và thời gian của từng nghi thức." },
+  { img: place, title: "Chỉ đường đến tiệc cưới", text: "Khách mở bản đồ đến địa điểm chỉ với một lần chạm." },
 ];
 
 const MORE = [
-  { title: "Thiệp ghi tên riêng từng khách", text: "Mỗi người mở ra đều thấy tên mình ở phần kính mời." },
-  { title: "Đổi giờ, đổi chỗ, sửa là xong", text: "Link khách đang giữ tự cập nhật, không cần gửi lại." },
-  { title: "Nhận mừng cưới qua mã QR", text: "Khách ở xa vẫn gửi mừng được. Không muốn hiện thì để trống." },
+  { title: "Thiệp riêng cho từng khách mời", text: "Tên khách hiển thị trang trọng tại phần kính mời." },
+  { title: "Chỉnh sửa sau khi gửi", text: "Thông tin mới tự động cập nhật trên đường link đã gửi." },
+  { title: "Mừng cưới qua mã QR", text: "Hiển thị tài khoản của cô dâu, chú rể, hoặc ẩn nếu không cần." },
 ];
 
 const FAQ = [
   ...(PAID
     ? [
         {
-          q: "Dùng thử thế nào?",
-          a: `Tạo thiệp xong là gửi được ngay và dùng miễn phí ${TRIAL_DAYS} ngày. Hai bạn cưới ngay trong tuần thì thời gian thử kết thúc trước ngày cưới 1 ngày. Trong lúc thử, thiệp và slide có dòng "Bản dùng thử" và chưa tải được video.`,
+          q: "Thời gian dùng thử áp dụng như thế nào?",
+          a: `Hai bạn được sử dụng miễn phí ${TRIAL_DAYS} ngày kể từ khi tạo thiệp. Nếu đám cưới diễn ra trong tuần, thời gian dùng thử kết thúc trước ngày cưới 1 ngày. Trong thời gian này, thiệp và slide có dòng chữ "Bản dùng thử" và chưa hỗ trợ tải video.`,
         },
         {
-          q: "Thanh toán bằng cách nào?",
-          a: `Quét mã QR bằng app ngân hàng hoặc MoMo, ${money(PRICE)} một lần cho mỗi thiệp. Nhận được tiền là thiệp tự mở, không cần gửi ảnh chuyển khoản.`,
+          q: "Thanh toán bằng hình thức nào?",
+          a: `Quét mã QR bằng ứng dụng ngân hàng hoặc MoMo, ${money(PRICE)} một lần cho mỗi thiệp. Hệ thống tự động kích hoạt ngay khi nhận được thanh toán, không cần gửi ảnh chuyển khoản.`,
         },
-        { q: "Hết thời gian thử mà chưa thanh toán thì sao?", a: "Khách tạm thời không mở được thiệp. Thông tin và ảnh vẫn còn đủ, thanh toán xong là mở lại ngay với đúng link cũ." },
+        { q: "Hết thời gian dùng thử, thiệp có bị xóa không?", a: "Không. Thiệp tạm khóa với khách mời, toàn bộ thông tin và ảnh được giữ nguyên. Sau khi thanh toán, thiệp hoạt động trở lại trên đường link cũ." },
       ]
     : []),
-  { q: "Chiếu slide ở tiệc ra sao?", a: "Mở link slide trên máy tính nối với màn hình của nhà hàng rồi bấm phát. Slide nhận đến 200 ảnh và nhiều bài nhạc. Muốn chắc hơn thì tải về thành video MP4 để chép vào USB." },
-  { q: "Thiệp mở đến khi nào?", a: "Đến 30 ngày sau ngày cưới. Hai bạn có thể xóa thiệp cùng toàn bộ ảnh bất cứ lúc nào." },
+  { q: "Trình chiếu slide tại tiệc như thế nào?", a: "Mở đường link slide trên máy tính kết nối với màn hình của nhà hàng và nhấn phát. Slide hỗ trợ tối đa 200 ảnh và nhiều bài nhạc. Hai bạn nên tải sẵn video MP4 vào USB để dự phòng khi mạng yếu." },
+  { q: "Thiệp hoạt động đến khi nào?", a: "Đến 30 ngày sau ngày cưới. Hai bạn có thể xóa thiệp cùng toàn bộ ảnh bất cứ lúc nào tại trang quản lý." },
   {
-    q: "Ai xem được thông tin của chúng tôi?",
-    a: `Ai có link thiệp đều xem được thiệp. Lời chúc và xác nhận tham dự chỉ hai bạn đọc được, qua link quản lý. Trang có đếm lượt truy cập (quốc gia, loại máy, trình duyệt), không ghi tên hay nội dung thiệp.${PAID ? " Khi thanh toán, trang chỉ lưu mã thiệp và số tiền." : ""}`,
+    q: "Thông tin của chúng tôi được bảo mật ra sao?",
+    a: `Người có đường link thiệp có thể xem thiệp. Lời chúc và xác nhận tham dự chỉ hiển thị cho hai bạn qua link quản lý. Trang thống kê lượt truy cập (quốc gia, thiết bị, trình duyệt), không ghi nhận tên hay nội dung thiệp.${PAID ? " Khi thanh toán, hệ thống chỉ lưu mã thiệp và số tiền." : ""}`,
   },
 ];
 
@@ -71,9 +71,9 @@ const HomePage = () => {
       <main>
         <section className="hero">
           <h1>
-            Trọn bộ thiệp cưới và slide, <span>{PAID ? `chỉ ${money(PRICE)}` : "miễn phí"}</span>
+            Thiệp cưới online và slide cưới, <span>{PAID ? `trọn gói ${money(PRICE)}` : "miễn phí"}</span>
           </h1>
-          <p>Nhập tên, thêm ảnh là có ngay thiệp mời online và slide chiếu tiệc của riêng hai bạn.</p>
+          <p>Nhập tên và thêm ảnh để xem ngay thiệp mời cùng slide trình chiếu của hai bạn.</p>
           <QuickStart />
           <p className="terms">{TERMS || "Miễn phí."}</p>
           <div className="phones" aria-hidden="true">
@@ -114,8 +114,8 @@ const HomePage = () => {
         )}
 
         <section id="mau" className="band">
-          <h2>{TEMPLATES.length} mẫu thiệp, thích mẫu nào dùng mẫu đó</h2>
-          <p className="lead">Mẫu nào cũng cùng một giá. Chọn rồi vẫn đổi sang mẫu khác được.</p>
+          <h2>{TEMPLATES.length} mẫu thiệp cưới</h2>
+          <p className="lead">Tất cả mẫu cùng một mức giá. Hai bạn có thể đổi mẫu bất cứ lúc nào.</p>
           <div className={all ? "gallery all" : "gallery"}>
             {TEMPLATES.map((t) => (
               <article key={t.id}>
@@ -136,11 +136,11 @@ const HomePage = () => {
         </section>
 
         <section id="slide" className="band bento">
-          <h2>Trả một lần, đủ dùng cho cả đám cưới</h2>
+          <h2>Trọn gói cho ngày cưới</h2>
           <article className="tile stage">
             <div>
-              <h3>Có luôn slide cưới, khỏi thuê dựng</h3>
-              <p>Ảnh của hai bạn chạy theo nhạc suốt buổi tiệc, cùng kiểu với thiệp. Chiếu thẳng từ trình duyệt hoặc tải về thành video.</p>
+              <h3>Slide cưới đồng bộ với thiệp</h3>
+              <p>Ảnh cưới trình chiếu theo nhạc trong suốt buổi tiệc. Phát trực tiếp từ trình duyệt hoặc tải về dưới dạng video MP4.</p>
               <a className="btn" href="/slide/t33" target="_blank" rel="noreferrer">
                 Xem slide mẫu
               </a>
@@ -168,22 +168,22 @@ const HomePage = () => {
           <section id="gia" className="band">
             <div className="price">
               <div>
-                <h2>Bằng một ly cà phê</h2>
+                <h2>Trọn gói thiệp và slide</h2>
                 <p className="sum">{money(PRICE)}</p>
-                <p>Có cả thiệp mời và slide chiếu tiệc. Trả một lần, không phí thêm.</p>
+                <p>Chỉ bằng một ly cà phê. Thanh toán một lần, không phát sinh chi phí.</p>
                 <a className="btn" href="#mau">
-                  Thử miễn phí {TRIAL_DAYS} ngày
+                  Dùng thử miễn phí
                 </a>
                 <p className="terms">
-                  Ưng rồi hẵng trả. Không ưng thì thôi, không mất đồng nào.
+                  Miễn phí {TRIAL_DAYS} ngày đầu, chưa cần thanh toán.
                 </p>
               </div>
               <ul className="has">
-                <li>Đổi qua lại cả {TEMPLATES.length} mẫu thiệp</li>
-                <li>Slide đến 200 ảnh, tải được video MP4</li>
-                <li>Gửi bao nhiêu khách cũng được</li>
-                <li>Khách xác nhận tham dự và gửi lời chúc</li>
-                <li>Mở đến 30 ngày sau ngày cưới</li>
+                <li>Sử dụng toàn bộ {TEMPLATES.length} mẫu thiệp</li>
+                <li>Slide tối đa 200 ảnh, tải về video MP4</li>
+                <li>Không giới hạn số lượt gửi thiệp</li>
+                <li>Nhận xác nhận tham dự và lời chúc của khách</li>
+                <li>Thiệp hoạt động đến 30 ngày sau ngày cưới</li>
               </ul>
             </div>
           </section>

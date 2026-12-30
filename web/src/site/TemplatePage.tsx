@@ -37,19 +37,19 @@ const TemplatePage = ({ template: t }: { template: TemplateInfo }) => {
                 Xem slide cưới
               </a>
             </div>
-            <h2>Trong thiệp có gì</h2>
+            <h2>Nội dung thiệp</h2>
             <ul className="has">
               <li>Tên hai bạn, gia đình hai bên, ngày cưới dương lịch và âm lịch</li>
               <li>Đếm ngược tới ngày cưới và lịch trình buổi tiệc</li>
               <li>Địa điểm cưới có nút chỉ đường</li>
               <li>Album ảnh cưới và nhạc nền</li>
               <li>Khách xác nhận tham dự và gửi lời chúc ngay trên thiệp</li>
-              <li>Số tài khoản và mã QR mừng cưới, nếu hai bạn muốn</li>
-              <li>Slide ảnh cưới cùng kiểu, có nhạc, để chiếu ở tiệc hoặc tải về thành video</li>
+              <li>Số tài khoản và mã QR mừng cưới (tùy chọn)</li>
+              <li>Slide ảnh cưới đồng bộ với thiệp, có nhạc, trình chiếu tại tiệc hoặc tải về video MP4</li>
             </ul>
             <p className="lead">
-              {TERMS || "Miễn phí."} Không cần đăng nhập. Muốn thử thì bấm tạo ngay, chưa cần điền gì. Điền thông tin, thêm ảnh là có đường link gửi khách qua Zalo, Messenger hay
-              tin nhắn. Gửi rồi vẫn sửa được.
+              {TERMS || "Miễn phí."} Không cần đăng nhập. Sau khi điền thông tin và thêm ảnh, hai bạn nhận đường link để gửi khách qua Zalo, Messenger hoặc
+              tin nhắn, và có thể chỉnh sửa sau khi gửi.
             </p>
           </div>
         </section>

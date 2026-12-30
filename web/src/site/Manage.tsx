@@ -161,7 +161,7 @@ const ManagePage = ({ card }: { card: CardKey }) => {
         {blanks.length > 0 && (
           <div className="sample">
             <p>
-              <b>Đang dùng dữ liệu mẫu:</b> {blanks.map((b) => b.label).join(", ")}. Bạn thay bằng thông tin thật trước khi
+              <b>Đang dùng dữ liệu mẫu:</b> {blanks.map((b) => b.label).join(", ")}. Vui lòng thay bằng thông tin thật trước khi
               gửi khách.{due && ` Nếu tên và ngày cưới vẫn chưa điền thật, link tự hủy vào ngày ${due}.`}
             </p>
             <button type="button" className="btn small" onClick={() => setDraft(form)}>
@@ -192,7 +192,7 @@ const ManagePage = ({ card }: { card: CardKey }) => {
           <h2>Slide cưới</h2>
           <p className="lead">
             Ảnh cưới của hai bạn chạy có nhạc suốt buổi tiệc, cùng kiểu với mẫu thiệp. Mở slide để thêm đến 200 ảnh và
-            nhiều bài nhạc, rồi chiếu thẳng từ trang đó hoặc tải về thành video MP4.
+            nhiều bài nhạc, sau đó trình chiếu trực tiếp hoặc tải về video MP4.
           </p>
           <div className="row">
             <a className="btn main" href={slide} target="_blank" rel="noreferrer">
@@ -205,7 +205,7 @@ const ManagePage = ({ card }: { card: CardKey }) => {
         <section className="part keep">
           <h2>Giữ lại link quản lý</h2>
           <p>
-            Đây là cách duy nhất để sửa thiệp và đọc lời chúc trên máy khác. Bạn gửi vào Zalo của mình để khỏi mất. Đừng
+            Đây là cách duy nhất để sửa thiệp và đọc lời chúc trên thiết bị khác. Hai bạn nên lưu lại trong Zalo của mình. Không
             gửi cho khách: ai có link này đều sửa được thiệp.
           </p>
           <CopyButton text={editLink} label="Sao chép link quản lý" />

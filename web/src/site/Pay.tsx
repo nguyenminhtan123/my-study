@@ -71,7 +71,7 @@ const PaySheet = ({ card, pay, onPaid, onClose }: { card: CardKey; pay: PayInfo;
     <Sheet label="Thanh toán" onClose={onClose}>
       <div className="pay">
         <h2>Thanh toán {money(amount)}</h2>
-        <p className="lead">{wide ? "Quét bằng app ngân hàng hoặc MoMo." : "Lưu ảnh QR rồi chọn ảnh đó trong app ngân hàng hoặc MoMo, hoặc dùng máy khác để quét."}</p>
+        <p className="lead">{wide ? "Quét mã bằng ứng dụng ngân hàng hoặc MoMo." : "Lưu ảnh QR và chọn ảnh trong ứng dụng ngân hàng hoặc MoMo, hoặc quét bằng thiết bị khác."}</p>
         {got > 0 && <p className="lead">Đã nhận {money(got)}, còn thiếu {money(amount)}.</p>}
         <div className="pay-qr">{qr && <img src={qr} alt={`Mã QR chuyển ${money(amount)} tới ${bank}, số tài khoản ${account}, nội dung ${code}`} />}</div>
         {qr && (
@@ -94,13 +94,13 @@ const PaySheet = ({ card, pay, onPaid, onClose }: { card: CardKey; pay: PayInfo;
             <dt>Nội dung chuyển khoản</dt>
             <dd>
               {code}
-              <small>Giữ đúng nội dung này để thiệp tự mở</small>
+              <small>Vui lòng giữ nguyên nội dung này</small>
             </dd>
             <CopyButton text={code} />
           </div>
         </dl>
         <p className="pay-wait" role="status">
-          Đang chờ tiền vào. Thiệp tự mở ngay khi nhận được, bạn không cần báo lại.
+          Đang chờ thanh toán. Thiệp được kích hoạt tự động ngay khi hệ thống nhận được tiền.
         </p>
         <button type="button" className="btn" onClick={onClose}>
           Để sau
@@ -128,8 +128,8 @@ const Pay = ({ card, pay, closes, onPaid }: { card: CardKey; pay: PayInfo; close
       <p>
         <b>{pay.locked ? "Thiệp đã hết thời gian dùng thử." : `Dùng thử còn ${left(pay.trial_ends)}.`}</b>{" "}
         {pay.locked
-          ? `Khách mời tạm thời không mở được. Thanh toán ${money(pay.price)} là thiệp mở lại ngay, thông tin và ảnh vẫn còn đủ.`
-          : `Chỉ ${money(pay.price)}, trả một lần: bỏ dòng "Bản dùng thử", tải được video slide và giữ thiệp đến ngày ${closes}.`}
+          ? `Thiệp đang tạm khóa với khách mời, thông tin và ảnh được giữ nguyên. Thiệp hoạt động trở lại ngay sau khi thanh toán ${money(pay.price)}.`
+          : `Thanh toán ${money(pay.price)} một lần để gỡ dòng chữ "Bản dùng thử", tải video slide và duy trì thiệp đến ngày ${closes}.`}
       </p>
       <button
         type="button"

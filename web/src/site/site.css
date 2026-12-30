@@ -4,7 +4,7 @@
   --paper: #fffdfa;
   --tile: #ffeedd;
   --card: #ffffff;
-  --ink: #2e1512;
+  --ink: #3a100e;
   --soft: #7b554b;
   --line: #efdccb;
   --red: #cf2a34;
@@ -189,7 +189,7 @@ small {
 .hero {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  background: linear-gradient(var(--paper) 40%, #ffe3c6);
+  background: linear-gradient(var(--paper) 40%, #ffcf9f);
   justify-items: center;
   overflow: hidden;
   padding: 44px 20px 0;
@@ -229,7 +229,7 @@ small {
   flex: none;
   width: 176px;
   height: auto;
-  border: 5px solid var(--ink);
+  border: 5px solid var(--wine);
   border-radius: 28px;
   background: var(--tile);
 }
@@ -328,7 +328,7 @@ small {
   margin: auto auto 0;
   object-fit: cover;
   object-position: 50% 0;
-  border: 5px solid var(--ink);
+  border: 5px solid var(--wine);
   border-bottom: 0;
   border-radius: 28px 28px 0 0;
 }
@@ -446,7 +446,7 @@ small {
   width: min(100%, 250px);
   margin: 0 auto;
   overflow: hidden;
-  border: 6px solid var(--ink);
+  border: 6px solid var(--wine);
   border-radius: 36px;
 }
 .about .cover img {
@@ -796,7 +796,7 @@ summary::-webkit-details-marker {
   height: min(844px, calc(100vh - 170px));
   padding: 8px;
   border-radius: 38px;
-  background: var(--ink);
+  background: var(--wine);
 }
 
 /* ---------- quick look: names and photos in, card and slideshow out ---------- */
@@ -1397,7 +1397,7 @@ summary::-webkit-details-marker {
     width: min(390px, calc((100vh - 110px) * 0.52));
     margin: 8px 0 20px;
     overflow: hidden;
-    border: 6px solid var(--ink);
+    border: 6px solid var(--wine);
     border-radius: 34px;
   }
   .quick .q-slide {
