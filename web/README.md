@@ -56,10 +56,10 @@ khách mời. Không cần đăng nhập.
 - Thiệp tự đóng sau ngày cưới 30 ngày. Dữ liệu và ảnh của thiệp đã điền đủ vẫn còn trong Supabase.
 - Gỡ một thiệp xấu: Supabase → Table Editor → `free_invitations` → đặt `hidden` = true, hoặc bấm **Hủy link** trong trang admin.
 
-## Chuyển sang Cloudflare Pages (đang chạy song song, **chưa chuyển link cũ**)
+## Chuyển sang Cloudflare Pages (**đã chuyển link cũ 30/12/2026**)
 
-29/12/2026: dự án `thiepcuoinhatee` đã có, https://thiepcuoinhatee.pages.dev, dùng chung dữ liệu với bản Vercel. Tạm lấy mã từ nhánh
-`claude/bold-feynman-r270kf`; khi chuyển thật thì đổi nhánh chính của dự án về `main`. Chưa chạy bước 1 (nên chưa đếm lượt) và chưa làm bước 4, 5.
+29/12/2026: dự án `thiepcuoinhatee` đã có, https://thiepcuoinhatee.pages.dev, dùng chung dữ liệu với bản Vercel. Lấy mã từ nhánh
+`claude/bold-feynman-r270kf`; còn phải đổi nhánh chính của dự án về `main`, khai báo địa chỉ mới trong Google Search Console và chuyển trang admin.
 Dự án `thiep-cuoi-media` trong cùng tài khoản là kho ảnh của Zalo Mini App: **không xoá, không sửa**.
 Trang vừa tạo xong có thể báo lỗi 522 trong vài phút đầu.
 
@@ -78,7 +78,7 @@ Các bước:
 2. Cloudflare → Workers & Pages → Pages, nối GitHub repo này: tên `thiepcuoinhatee`, thư mục gốc `web`, lệnh build `npm run build`, thư mục ra `dist`,
    biến `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, `NODE_VERSION=22`. Phần Functions chọn "Fail open".
 3. Thử hết trên địa chỉ mới bằng điện thoại thật (thiệp, slide, nhạc, tạo thiệp, khung xem trước trên Zalo) **trước khi** đụng tới địa chỉ cũ.
-4. Đổi Root Directory của project Vercel sang `moved`: địa chỉ cũ tự chuyển mọi link sang địa chỉ mới, mang theo danh sách "Thiệp của bạn".
+4. **(Đã làm 30/12/2026)** Đổi Root Directory của project Vercel sang `moved`, chuyển hướng tạm (307) để còn quay lại được: đổi về `web` rồi deploy lại, hoặc bấm Instant Rollback. Địa chỉ cũ tự chuyển mọi link sang địa chỉ mới, mang theo danh sách "Thiệp của bạn".
    Có trục trặc thì đổi lại `web` là về như cũ.
 5. Đổi `SITE` trong `admin/src/catalog.ts`, khai báo địa chỉ mới trong Google Search Console, chuyển cả trang admin.
 
