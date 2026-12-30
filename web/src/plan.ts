@@ -9,9 +9,9 @@ export const TRIAL_DAYS = 7;
 export const money = (n: number) => `${String(n).replace(/\B(?=(\d{3})+$)/g, ".")}đ`;
 
 /** Said wherever a card is made, before the link is. */
-export const TERMS = PAID ? `Dùng thử miễn phí ${TRIAL_DAYS} ngày, sau đó ${money(PRICE)} một lần.` : "";
+export const TERMS = PAID ? `Dùng thử miễn phí ${TRIAL_DAYS} ngày, ưng mới trả ${money(PRICE)}. Trả một lần, không phí thêm.` : "";
 /** Only for a wedding so near that the free days end before it: `date` is what the form holds, "2027-04-04" or nothing. */
 export const termsFor = (date: string) => {
   const days = (new Date(`${date}T00:00:00+07:00`).getTime() - Date.now()) / 864e5;
-  return PAID && days < TRIAL_DAYS + 1 ? `Dùng thử miễn phí đến trước ngày cưới 1 ngày, sau đó ${money(PRICE)} một lần.` : TERMS;
+  return PAID && days < TRIAL_DAYS + 1 ? `Dùng thử miễn phí đến trước ngày cưới 1 ngày, ưng mới trả ${money(PRICE)}. Trả một lần, không phí thêm.` : TERMS;
 };

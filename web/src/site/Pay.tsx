@@ -129,7 +129,7 @@ const Pay = ({ card, pay, closes, onPaid }: { card: CardKey; pay: PayInfo; close
         <b>{pay.locked ? "Thiệp đã hết thời gian dùng thử." : `Dùng thử còn ${left(pay.trial_ends)}.`}</b>{" "}
         {pay.locked
           ? `Khách mời tạm thời không mở được. Thanh toán ${money(pay.price)} là thiệp mở lại ngay, thông tin và ảnh vẫn còn đủ.`
-          : `Thanh toán ${money(pay.price)} một lần để bỏ dòng "Bản dùng thử", tải được video slide và giữ thiệp đến ngày ${closes}.`}
+          : `Chỉ ${money(pay.price)}, trả một lần: bỏ dòng "Bản dùng thử", tải được video slide và giữ thiệp đến ngày ${closes}.`}
       </p>
       <button
         type="button"

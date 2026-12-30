@@ -152,7 +152,7 @@ export const QuickStart = () => {
       {/* drawn before the draft is read too: the page arrives ready-made */}
       <QuickFields form={draft?.form ?? EMPTY} onChange={change} onError={setError} button="btn" />
       <button type="submit" className="btn main">
-        Xem thiệp và slide
+        {PAID ? "Xem thử miễn phí" : "Xem thiệp và slide"}
       </button>
       {error && <p role="alert" className="error">{error}</p>}
     </form>

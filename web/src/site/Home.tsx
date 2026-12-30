@@ -21,15 +21,15 @@ import { Header, Link, thumbOf } from "./ui";
 const PHONES = [phoneLantern, phoneField, phoneRed, phoneRose, phoneOpen];
 
 const TILES = [
-  { img: reply, title: "Khách trả lời ngay trên thiệp", text: "Ai đến, đi mấy người, lời chúc gì, hai bạn xem trong một danh sách." },
-  { img: day, title: "Ngày cưới và lịch trình", text: "Có ngày âm lịch, đếm ngược và giờ của từng phần trong tiệc." },
-  { img: place, title: "Chỉ đường tới tiệc", text: "Khách bấm một nút là mở bản đồ tới đúng nhà hàng." },
+  { img: reply, title: "Biết trước bao nhiêu khách đến", text: "Khách xác nhận ngay trên thiệp, hai bạn xem trong một danh sách để đặt bàn cho vừa." },
+  { img: day, title: "Khách nhớ đúng ngày, đến đúng giờ", text: "Có đếm ngược, ngày âm lịch và giờ đón khách, làm lễ, khai tiệc." },
+  { img: place, title: "Không ai phải gọi hỏi đường", text: "Bấm một nút là bản đồ dẫn tới đúng nhà hàng." },
 ];
 
 const MORE = [
-  { title: "Ghi tên từng khách", text: "Mỗi người nhận một link có tên mình ở phần kính mời." },
-  { title: "Sửa sau khi gửi", text: "Đổi giờ hay địa điểm, link khách đang giữ tự cập nhật." },
-  { title: "Mừng cưới qua mã QR", text: "Thêm số tài khoản hai bên nếu muốn, để trống thì ẩn đi." },
+  { title: "Thiệp ghi tên riêng từng khách", text: "Mỗi người mở ra đều thấy tên mình ở phần kính mời." },
+  { title: "Đổi giờ, đổi chỗ, sửa là xong", text: "Link khách đang giữ tự cập nhật, không cần gửi lại." },
+  { title: "Nhận mừng cưới qua mã QR", text: "Khách ở xa vẫn gửi mừng được. Không muốn hiện thì để trống." },
 ];
 
 const FAQ = [
@@ -71,9 +71,9 @@ const HomePage = () => {
       <main>
         <section className="hero">
           <h1>
-            Thiệp cưới online, <span>kèm slide chiếu tiệc</span>
+            Trọn bộ thiệp cưới và slide, <span>{PAID ? `chỉ ${money(PRICE)}` : "miễn phí"}</span>
           </h1>
-          <p>Nhập tên, thêm ảnh là xem được ngay thiệp của hai bạn. Không cần đăng nhập.</p>
+          <p>Nhập tên, thêm ảnh là có ngay thiệp mời online và slide chiếu tiệc của riêng hai bạn.</p>
           <QuickStart />
           <p className="terms">{TERMS || "Miễn phí."}</p>
           <div className="phones" aria-hidden="true">
@@ -114,8 +114,8 @@ const HomePage = () => {
         )}
 
         <section id="mau" className="band">
-          <h2>{TEMPLATES.length} mẫu thiệp</h2>
-          <p className="lead">Chọn một mẫu để xem thử. Đổi sang mẫu khác lúc nào cũng được.</p>
+          <h2>{TEMPLATES.length} mẫu thiệp, thích mẫu nào dùng mẫu đó</h2>
+          <p className="lead">Mẫu nào cũng cùng một giá. Chọn rồi vẫn đổi sang mẫu khác được.</p>
           <div className={all ? "gallery all" : "gallery"}>
             {TEMPLATES.map((t) => (
               <article key={t.id}>
@@ -136,11 +136,11 @@ const HomePage = () => {
         </section>
 
         <section id="slide" className="band bento">
-          <h2>Một link cho khách, một slide cho sân khấu</h2>
+          <h2>Trả một lần, đủ dùng cho cả đám cưới</h2>
           <article className="tile stage">
             <div>
-              <h3>Slide cưới cùng kiểu với thiệp</h3>
-              <p>Ảnh của hai bạn chạy theo nhạc suốt buổi tiệc. Chiếu thẳng từ trình duyệt hoặc tải về thành video.</p>
+              <h3>Có luôn slide cưới, khỏi thuê dựng</h3>
+              <p>Ảnh của hai bạn chạy theo nhạc suốt buổi tiệc, cùng kiểu với thiệp. Chiếu thẳng từ trình duyệt hoặc tải về thành video.</p>
               <a className="btn" href="/slide/t33" target="_blank" rel="noreferrer">
                 Xem slide mẫu
               </a>
@@ -170,12 +170,12 @@ const HomePage = () => {
               <div>
                 <h2>Bằng một ly cà phê</h2>
                 <p className="sum">{money(PRICE)}</p>
-                <p>Trả một lần cho cả thiệp và slide. Không có phí nào khác.</p>
+                <p>Có cả thiệp mời và slide chiếu tiệc. Trả một lần, không phí thêm.</p>
                 <a className="btn" href="#mau">
-                  Chọn mẫu
+                  Thử miễn phí {TRIAL_DAYS} ngày
                 </a>
                 <p className="terms">
-                  Dùng thử miễn phí {TRIAL_DAYS} ngày trước khi trả tiền.
+                  Ưng rồi hẵng trả. Không ưng thì thôi, không mất đồng nào.
                 </p>
               </div>
               <ul className="has">
