@@ -1,7 +1,3 @@
-import "@fontsource/lora/latin-500.css";
-import "@fontsource/lora/vietnamese-500.css";
-import "@fontsource/lora/latin-600.css";
-import "@fontsource/lora/vietnamese-600.css";
 import "@fontsource/be-vietnam-pro/latin-400.css";
 import "@fontsource/be-vietnam-pro/vietnamese-400.css";
 import "@fontsource/be-vietnam-pro/latin-600.css";
@@ -41,7 +37,7 @@ const Site = () => {
     // the first page is counted when the site starts (src/main.tsx)
     if (!first.current) visit();
     first.current = false;
-  }, [url]);
+  }, [url.split("#")[0]]);
   const { searchParams, hash, pathname } = new URL(url);
 
   const code = searchParams.get("sua");

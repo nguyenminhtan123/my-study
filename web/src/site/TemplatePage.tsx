@@ -20,9 +20,9 @@ const TemplatePage = ({ template: t }: { template: TemplateInfo }) => {
 
   return (
     <>
-      <Header />
-      <main className="home">
-        <section className="about">
+      <Header nav />
+      <main>
+        <section className="band about">
           <Link className="cover" href={`/?thu=${t.id}`} aria-label={`Xem thử mẫu ${t.name}`}>
             <img src={thumbOf(t.id)} alt={`Mẫu thiệp cưới online ${t.name}`} width="390" height="693" />
           </Link>
@@ -54,7 +54,7 @@ const TemplatePage = ({ template: t }: { template: TemplateInfo }) => {
           </div>
         </section>
 
-        <section id="mau">
+        <section className="band">
           <h2>Mẫu khác</h2>
           <div className="gallery">
             {others.map((o) => (
@@ -66,9 +66,9 @@ const TemplatePage = ({ template: t }: { template: TemplateInfo }) => {
               </article>
             ))}
           </div>
-          <p className="lead">
-            <Link href="/">Xem cả {PAGES.length} mẫu thiệp</Link>
-          </p>
+          <a className="btn" href="/#mau">
+            Xem tất cả {PAGES.length} mẫu
+          </a>
         </section>
       </main>
     </>

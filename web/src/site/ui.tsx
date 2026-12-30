@@ -1,5 +1,7 @@
 import { AnchorHTMLAttributes, MouseEvent, useEffect, useRef, useState } from "react";
 
+import { PAID } from "../plan";
+
 // my-wed/src/static/thumbs as WebP, less than half the size: `python3 thumbs.py` after a template is added
 const thumbs = import.meta.glob<string>("./thumbs/*.webp", {
   eager: true,
@@ -32,11 +34,22 @@ export const Link = ({ href = "/", ...rest }: AnchorHTMLAttributes<HTMLAnchorEle
   />
 );
 
-export const Header = ({ children }: { children?: React.ReactNode }) => (
-  <header className="top">
+/** `nav`: the pages people arrive on, with the way to the rest of the site; it stays in sight while they read. */
+export const Header = ({ children, nav }: { children?: React.ReactNode; nav?: boolean }) => (
+  <header className={nav ? "top nav" : "top"}>
     <Link href="/" className="brand">
       Thiệp Cưới Nhà Tee
     </Link>
+    {nav && (
+      <nav aria-label="Trong trang">
+        <a href="/#slide">Slide cưới</a>
+        {PAID && <a href="/#gia">Giá</a>}
+        <a href="/#hoi-dap">Hỏi đáp</a>
+        <a href="/#mau" className="btn main small">
+          Chọn mẫu
+        </a>
+      </nav>
+    )}
     {children}
   </header>
 );
