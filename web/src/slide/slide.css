@@ -4,7 +4,7 @@ body {
   margin: 0;
   height: 100%;
   overflow: hidden;
-  background: #fff6ea;
+  background: #fff3f0;
   color: #4b1c17;
   font: 400 16px/1.5 "Be Vietnam Pro", system-ui, sans-serif;
 }
@@ -37,7 +37,7 @@ body {
 }
 /* lit before the first photo is in, like the real thing */
 .h-screen {
-  background: #fff3df;
+  background: #ffebe5;
 }
 /* upright phone: the buttons stand on the aisle, clear of the stage */
 .on-stage .s-start {
@@ -64,7 +64,7 @@ body {
   padding: 7px 16px;
   border-radius: 999px;
   background: rgba(75, 28, 23, 0.72);
-  color: #fff6ea;
+  color: #fff3f0;
   text-wrap: balance;
   font-size: 15px;
   text-align: center;
@@ -88,7 +88,7 @@ body {
   box-sizing: border-box;
   border: 0;
   border-radius: 999px;
-  background: #fff1dc;
+  background: #ffe1da;
   color: #a91d28;
   font: 600 16px/1 "Be Vietnam Pro", system-ui, sans-serif;
   text-decoration: none;
@@ -139,7 +139,7 @@ body {
   padding: 4px;
   box-sizing: border-box;
   border-radius: 999px;
-  background: #fff1dc;
+  background: #ffe1da;
   box-shadow: 0 6px 22px rgba(90, 25, 15, 0.28);
   transition: opacity 0.3s;
 }
@@ -154,7 +154,7 @@ body {
   background: none;
 }
 .s-bar button:hover {
-  background: #ffdcb8;
+  background: #ffcdc1;
 }
 .s-bar input {
   flex: 1;
@@ -169,7 +169,7 @@ body {
   box-sizing: border-box;
   border: 0;
   border-radius: 20px;
-  background: #fffdf8;
+  background: #fffcfb;
   color: #4b1c17;
 }
 .s-save::backdrop {
@@ -197,7 +197,7 @@ body {
 }
 .s-save label:has(:checked) {
   border-color: #cf2a34;
-  background: #ffeedd;
+  background: #ffebe5;
 }
 .s-save input {
   width: 20px;

@@ -8,8 +8,8 @@
   margin: 0;
   padding: 5px 11px;
   border-radius: 16px;
-  background: rgba(255, 246, 230, 0.94);
-  color: #8a2a1c;
+  background: rgba(255, 240, 236, 0.95);
+  color: #a3141f;
   font: 600 12px/1.4 "Be Vietnam Pro", system-ui, sans-serif;
   pointer-events: none;
 }
@@ -23,8 +23,8 @@
   margin: 0;
   padding: 24px;
   overflow: auto;
-  background: linear-gradient(#ffe6c6, #ffb38c);
-  color: #3a100e;
+  background: #a3141f;
+  color: #ffe6e0;
   font: 400 17px/1.6 "Be Vietnam Pro", system-ui, sans-serif;
   text-align: center;
 }
@@ -32,47 +32,50 @@
   max-width: 360px;
 }
 .gate h1 {
-  margin: 0 0 12px;
-  font: 600 32px/1.25 "Be Vietnam Pro", system-ui, sans-serif;
-  color: #7a101c;
+  margin: 0 0 14px;
+  font: 600 36px/1.2 "Be Vietnam Pro", system-ui, sans-serif;
+  color: #fff6f3;
+}
+.gate b {
+  color: #fff6f3;
 }
 .gate p {
-  margin: 0 0 26px;
+  margin: 0 0 28px;
 }
 .gate button {
   min-height: 52px;
   padding: 0 32px;
   border: 0;
   border-radius: 999px;
-  background: #cf2a34;
-  color: #fffaf2;
+  background: #fff6f3;
+  color: #a3141f;
   font: 600 17px/1 "Be Vietnam Pro", system-ui, sans-serif;
   cursor: pointer;
 }
 .gate small {
   display: block;
-  margin-top: 28px;
+  margin-top: 30px;
   font-size: 14px;
-  color: #6b2c20;
+  color: #ffc9be;
 }
 
 /* the page that says a card is closed */
 .iv-page.iv-page {
-  background: linear-gradient(#ffe6c6, #ffc9a4);
-  color: #7a1f1a;
+  background: #a3141f;
+  color: #ffe6e0;
 }
 .iv-page .iv-box h1 {
-  color: #7a1f1a;
-  font-size: 24px;
+  color: #fff6f3;
+  font-size: 26px;
 }
 .iv-page .iv-box p {
-  color: #6b2c20;
+  color: #ffe6e0;
   font-size: 16px;
 }
 .iv-page .iv-btn {
-  border-color: #cf2a34;
-  background: #cf2a34;
-  color: #fffaf2;
+  border-color: #fff6f3;
+  background: #fff6f3;
+  color: #a3141f;
   font-size: 16px;
   font-weight: 600;
   text-decoration: none;

@@ -183,7 +183,7 @@ const Pay = ({ card, pay, phone, social, back, closes, onPhone, onPaid }: {
     ) : null;
   }
   return (
-    <div className={pay.locked ? "sample locked" : "sample"}>
+    <div className={pay.locked ? "sample due locked" : "sample due"}>
       <p>
         <b>{pay.locked ? "Thiệp đã hết thời gian xem thử." : `Bản xem thử, còn ${left(pay.trial_ends)}.`}</b>{" "}
         {pay.locked

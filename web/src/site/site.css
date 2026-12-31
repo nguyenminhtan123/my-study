@@ -1,17 +1,17 @@
 /* The look: warm white, large plain type in a brown near black, red for the one thing to press, and pictures of the
    real cards doing the talking. */
 :root {
-  --paper: #fffdfa;
-  --tile: #ffeedd;
+  --paper: #fffcfb;
+  --tile: #ffebe5;
   --card: #ffffff;
   --ink: #3a100e;
-  --soft: #7b554b;
-  --line: #efdccb;
+  --soft: #7f4639;
+  --line: #f6d5cd;
   --red: #cf2a34;
   --red-deep: #a91d28;
   --wine: #7a101c;
-  --peach: #ffd9bd;
-  --butter: #ffedc9;
+  --peach: #ffcdc1;
+  --blush: #ffe1da;
   --sans: "Be Vietnam Pro", system-ui, -apple-system, "Segoe UI", sans-serif;
 }
 *,
@@ -102,7 +102,7 @@ small {
   padding: 0 22px;
   border: 0;
   border-radius: 999px;
-  background: #f9e5d3;
+  background: #ffdcd4;
   color: var(--ink);
   font-weight: 600;
   text-decoration: none;
@@ -111,7 +111,7 @@ small {
   transition: background 0.2s;
 }
 .btn:hover {
-  background: #f5d8bf;
+  background: #ffc9be;
 }
 .btn.main {
   background: var(--red);
@@ -150,7 +150,7 @@ small {
   top: 0;
   max-width: none;
   padding: 0 max(20px, calc(50vw - 580px));
-  background: rgba(255, 253, 250, 0.86);
+  background: rgba(255, 252, 251, 0.88);
   -webkit-backdrop-filter: saturate(1.6) blur(18px);
   backdrop-filter: saturate(1.6) blur(18px);
 }
@@ -192,7 +192,7 @@ small {
 .hero {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  background: linear-gradient(var(--paper) 40%, #ffcf9f);
+  background: linear-gradient(var(--paper) 40%, #ffb9aa);
   justify-items: center;
   overflow: hidden;
   padding: 44px 20px 0;
@@ -397,7 +397,7 @@ small {
   color: var(--red-deep);
 }
 .price .btn:hover {
-  background: #ffe6d2;
+  background: #ffd9d0;
 }
 .price .terms {
   color: #fff1e6;
@@ -523,6 +523,7 @@ small {
 
 /* ---------- phone-sized preview over the page ---------- */
 .sheet {
+  color: var(--ink);
   width: min(100vw, 430px);
   max-width: none;
   height: 100vh;
@@ -534,7 +535,7 @@ small {
   background: var(--paper);
 }
 .sheet::backdrop {
-  background: rgba(90, 25, 15, 0.72);
+  background: rgba(122, 16, 28, 0.78);
 }
 .sheet[open] {
   display: flex;
@@ -601,7 +602,7 @@ textarea {
   min-width: 0;
   min-height: 48px;
   padding: 10px 14px;
-  border: 1px solid #dfc0a8;
+  border: 1px solid #eebdb2;
   border-radius: 12px;
   background: var(--card);
 }
@@ -620,7 +621,7 @@ input::-webkit-date-and-time-value {
   text-align: left;
 }
 ::placeholder {
-  color: #9a6c5b;
+  color: #a2605e;
   opacity: 1;
 }
 .strip {
@@ -897,7 +898,7 @@ summary::-webkit-details-marker {
 .quick main {
   grid-area: look;
   position: relative;
-  background: var(--butter);
+  background: var(--blush);
 }
 .quick main > div {
   position: absolute;
@@ -955,7 +956,7 @@ summary::-webkit-details-marker {
   flex: 1 0 auto;
   padding: 3px;
   border-radius: 999px;
-  background: #f9e5d3;
+  background: #ffdcd4;
 }
 .seg button {
   flex: 1;
@@ -1023,7 +1024,7 @@ summary::-webkit-details-marker {
   margin: 26px 0 28px;
 }
 .manage .pay .btn:not(.main) {
-  background: #f9e5d3;
+  background: #ffdcd4;
 }
 .social {
   text-align: center;
@@ -1054,7 +1055,7 @@ summary::-webkit-details-marker {
   width: 56px;
   height: 56px;
   padding: 0;
-  border: 1px solid #e0bf9f;
+  border: 1px solid #eebdb2;
   border-radius: 50%;
   background: #fff;
   cursor: pointer;
@@ -1081,11 +1082,30 @@ summary::-webkit-details-marker {
   font-size: 15px;
 }
 .see input:not([type="file"]) {
-  width: 20px;
-  min-height: 20px;
+  appearance: none;
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 22px;
+  min-height: 22px;
   margin: 0;
   padding: 0;
-  accent-color: var(--red);
+  border: 1.5px solid #e2998c;
+  border-radius: 6px;
+  background: var(--card);
+}
+.see input:checked {
+  border-color: var(--red);
+  background: var(--red);
+}
+.see input:checked::after {
+  content: "";
+  width: 6px;
+  height: 11px;
+  margin-top: -3px;
+  border: solid #fff6f3;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
 }
 .who {
   display: flex;
@@ -1119,7 +1139,7 @@ summary::-webkit-details-marker {
 }
 .manage .linkbox .btn:not(.main),
 .manage .guests .btn:not(.main) {
-  background: #f9e5d3;
+  background: #ffdcd4;
 }
 .manage .guests li {
   background: var(--card);
@@ -1135,7 +1155,7 @@ summary::-webkit-details-marker {
   margin-top: 18px;
   padding: 14px 16px;
   border-radius: 16px;
-  background: var(--butter);
+  background: var(--blush);
 }
 .sample p {
   flex: 1 1 260px;
@@ -1145,7 +1165,7 @@ summary::-webkit-details-marker {
   background: var(--card);
 }
 .sample.locked {
-  background: #ffd2b8;
+  background: #ffc2b6;
 }
 
 /* paying: the QR first, the same to copy by hand under it */
@@ -1213,7 +1233,7 @@ summary::-webkit-details-marker {
   width: 100%;
   padding: 12px 14px;
   border-radius: 14px;
-  background: var(--butter);
+  background: var(--blush);
 }
 .manage .field {
   margin-top: 14px;
@@ -1525,8 +1545,8 @@ summary::-webkit-details-marker {
     bottom: 1.4vw;
     padding: 0.5vw 1.1vw;
     border-radius: 999px;
-    background: rgba(255, 246, 230, 0.9);
-    color: #8a2a1c;
+    background: rgba(255, 240, 236, 0.92);
+    color: #8a1f2a;
     font: 600 max(14px, 1.2vw) / 1.4 "Be Vietnam Pro", system-ui, sans-serif;
     pointer-events: none;
   }
@@ -1554,4 +1574,19 @@ summary::-webkit-details-marker {
   .gallery img {
     transition: none;
   }
+}
+
+/* the one thing left to do on the couple's page: in the red of the price */
+.sample.due {
+  padding: 22px 22px 24px;
+  border-radius: 24px;
+  background: var(--red);
+  color: #fff6f3;
+}
+.sample.due > .btn.main {
+  background: #fff6f3;
+  color: var(--red-deep);
+}
+.sample.due > .btn.main:hover {
+  background: #ffe1da;
 }
