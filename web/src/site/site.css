@@ -1,17 +1,19 @@
-/* The look: warm white, large plain type in a brown near black, red for the one thing to press, and pictures of the
-   real cards doing the talking. */
+/* The look: pastel pink (warm, never towards purple), large plain type in a brown near black, red for the one thing to
+   press, and pictures of the real cards doing the talking. No yellow, orange or beige: the owner found them ugly. */
 :root {
-  --paper: #fffcfb;
-  --tile: #ffebe5;
+  --paper: #fff8f8;
+  --tile: #ffe3e6;
   --card: #ffffff;
   --ink: #3a100e;
-  --soft: #7f4639;
-  --line: #f6d5cd;
+  --soft: #84433f;
+  --line: #ffcfd5;
   --red: #cf2a34;
   --red-deep: #a91d28;
   --wine: #7a101c;
-  --peach: #ffcdc1;
-  --blush: #ffe1da;
+  --peach: #ffc4cc;
+  --blush: #ffdade;
+  --pink: #ffc9d0;
+  --frame: #ffb1bd;
   --sans: "Be Vietnam Pro", system-ui, -apple-system, "Segoe UI", sans-serif;
 }
 *,
@@ -102,7 +104,7 @@ small {
   padding: 0 22px;
   border: 0;
   border-radius: 999px;
-  background: #ffdcd4;
+  background: #ffd2d8;
   color: var(--ink);
   font-weight: 600;
   text-decoration: none;
@@ -111,7 +113,7 @@ small {
   transition: background 0.2s;
 }
 .btn:hover {
-  background: #ffc9be;
+  background: #ffbdc7;
 }
 .btn.main {
   background: var(--red);
@@ -150,7 +152,7 @@ small {
   top: 0;
   max-width: none;
   padding: 0 max(20px, calc(50vw - 580px));
-  background: rgba(255, 252, 251, 0.88);
+  background: rgba(255, 248, 248, 0.88);
   -webkit-backdrop-filter: saturate(1.6) blur(18px);
   backdrop-filter: saturate(1.6) blur(18px);
 }
@@ -192,7 +194,7 @@ small {
 .hero {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  background: linear-gradient(var(--paper) 40%, #ffb9aa);
+  background: linear-gradient(var(--paper) 40%, #ffb6c1);
   justify-items: center;
   overflow: hidden;
   padding: 44px 20px 0;
@@ -232,7 +234,7 @@ small {
   flex: none;
   width: 176px;
   height: auto;
-  border: 5px solid var(--wine);
+  border: 5px solid var(--frame);
   border-radius: 28px;
   background: var(--tile);
 }
@@ -331,14 +333,13 @@ small {
   margin: auto auto 0;
   object-fit: cover;
   object-position: 50% 0;
-  border: 5px solid var(--wine);
+  border: 5px solid var(--frame);
   border-bottom: 0;
   border-radius: 28px 28px 0 0;
 }
 .tile.stage {
   padding: 34px 0 0;
-  background: var(--wine);
-  color: #fff6ec;
+  background: var(--pink);
 }
 .tile.stage > div {
   padding: 0 26px 30px;
@@ -350,11 +351,10 @@ small {
 .tile.stage p {
   max-width: 60ch;
   margin-bottom: 20px;
-  color: #ffdcc8;
   font-size: 18px;
 }
 .tile.stage .btn {
-  background: #fff6ec;
+  background: var(--card);
 }
 .tile.stage > img {
   max-width: none;
@@ -377,8 +377,7 @@ small {
   gap: 32px;
   padding: 38px 26px;
   border-radius: 28px;
-  background: var(--red);
-  color: #fff8f0;
+  background: var(--pink);
 }
 .price h2 {
   font-size: clamp(24px, 2.8vw, 34px);
@@ -390,24 +389,25 @@ small {
   font-weight: 600;
   line-height: 1.1;
   letter-spacing: -0.05em;
+  color: var(--red);
 }
 .price .btn {
   margin-top: 22px;
-  background: #fff8f0;
-  color: var(--red-deep);
+  background: var(--red);
+  color: #fff8f8;
 }
 .price .btn:hover {
-  background: #ffd9d0;
+  background: var(--red-deep);
 }
 .price .terms {
-  color: #fff1e6;
+  color: var(--ink);
 }
 .has li {
   padding: 13px 0;
   border-top: 1px solid var(--line);
 }
 .price .has li {
-  border-color: rgba(255, 240, 228, 0.32);
+  border-color: #ff9fae;
 }
 .has li:first-child {
   border-top: 0;
@@ -449,7 +449,7 @@ small {
   width: min(100%, 250px);
   margin: 0 auto;
   overflow: hidden;
-  border: 6px solid var(--wine);
+  border: 6px solid var(--frame);
   border-radius: 36px;
 }
 .about .cover img {
@@ -535,7 +535,7 @@ small {
   background: var(--paper);
 }
 .sheet::backdrop {
-  background: rgba(122, 16, 28, 0.78);
+  background: rgba(255, 190, 200, 0.9);
 }
 .sheet[open] {
   display: flex;
@@ -602,7 +602,7 @@ textarea {
   min-width: 0;
   min-height: 48px;
   padding: 10px 14px;
-  border: 1px solid #eebdb2;
+  border: 1px solid #f7b3bc;
   border-radius: 12px;
   background: var(--card);
 }
@@ -800,7 +800,7 @@ summary::-webkit-details-marker {
   height: min(844px, calc(100vh - 170px));
   padding: 8px;
   border-radius: 38px;
-  background: var(--wine);
+  background: var(--frame);
 }
 
 /* ---------- quick look: names and photos in, card and slideshow out ---------- */
@@ -956,7 +956,7 @@ summary::-webkit-details-marker {
   flex: 1 0 auto;
   padding: 3px;
   border-radius: 999px;
-  background: #ffdcd4;
+  background: #ffd2d8;
 }
 .seg button {
   flex: 1;
@@ -1024,7 +1024,7 @@ summary::-webkit-details-marker {
   margin: 26px 0 28px;
 }
 .manage .pay .btn:not(.main) {
-  background: #ffdcd4;
+  background: #ffd2d8;
 }
 .social {
   text-align: center;
@@ -1055,7 +1055,7 @@ summary::-webkit-details-marker {
   width: 56px;
   height: 56px;
   padding: 0;
-  border: 1px solid #eebdb2;
+  border: 1px solid #f7b3bc;
   border-radius: 50%;
   background: #fff;
   cursor: pointer;
@@ -1090,7 +1090,7 @@ summary::-webkit-details-marker {
   min-height: 22px;
   margin: 0;
   padding: 0;
-  border: 1.5px solid #e2998c;
+  border: 1.5px solid #f0929f;
   border-radius: 6px;
   background: var(--card);
 }
@@ -1139,7 +1139,7 @@ summary::-webkit-details-marker {
 }
 .manage .linkbox .btn:not(.main),
 .manage .guests .btn:not(.main) {
-  background: #ffdcd4;
+  background: #ffd2d8;
 }
 .manage .guests li {
   background: var(--card);
@@ -1165,7 +1165,7 @@ summary::-webkit-details-marker {
   background: var(--card);
 }
 .sample.locked {
-  background: #ffc2b6;
+  background: #ffc4cc;
 }
 
 /* paying: the QR first, the same to copy by hand under it */
@@ -1524,7 +1524,7 @@ summary::-webkit-details-marker {
     width: min(390px, calc((100vh - 110px) * 0.52));
     margin: 8px 0 20px;
     overflow: hidden;
-    border: 6px solid var(--wine);
+    border: 6px solid var(--frame);
     border-radius: 34px;
   }
   .quick .q-slide {
@@ -1576,17 +1576,9 @@ summary::-webkit-details-marker {
   }
 }
 
-/* the one thing left to do on the couple's page: in the red of the price */
+/* the one thing left to do on the couple's page: like the price on the first page */
 .sample.due {
   padding: 22px 22px 24px;
   border-radius: 24px;
-  background: var(--red);
-  color: #fff6f3;
-}
-.sample.due > .btn.main {
-  background: #fff6f3;
-  color: var(--red-deep);
-}
-.sample.due > .btn.main:hover {
-  background: #ffe1da;
+  background: var(--pink);
 }
