@@ -1,6 +1,7 @@
 import { FormEvent, useEffect, useState } from "react";
 
 import { supabase } from "../supabase";
+import { Copy, Head } from "../ui";
 
 // where SePay tells the site that money came in (web/api/pay.js)
 const HOOK = "https://thiepcuoinhatee.pages.dev/api/pay";
@@ -45,23 +46,6 @@ const plain = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").
 const hash = async (s: string) =>
   [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)))].map((b) => b.toString(16).padStart(2, "0")).join("");
 const newKey = () => [...crypto.getRandomValues(new Uint8Array(20))].map((b) => b.toString(16).padStart(2, "0")).join("");
-
-const Copy = ({ text }: { text: string }) => {
-  const [done, setDone] = useState(false);
-  return (
-    <button
-      type="button"
-      onClick={() =>
-        navigator.clipboard.writeText(text).then(() => {
-          setDone(true);
-          window.setTimeout(() => setDone(false), 1500);
-        })
-      }
-    >
-      {done ? "Đã chép" : "Chép"}
-    </button>
-  );
-};
 
 /** Where the money of the public site goes, and the key SePay proves itself with. */
 const PayPage = () => {
@@ -119,7 +103,7 @@ const PayPage = () => {
   if (!plan) return error ? <p className="error">{error}</p> : <p className="muted">Đang tải…</p>;
   return (
     <section className="pay">
-      <h2>Thanh toán</h2>
+      <Head title="Thanh toán" />
       <p className="small">
         {plan.starts_at ? (
           <>
@@ -198,9 +182,12 @@ const PayPage = () => {
         <h3>3. Tiền đã vào</h3>
         <p className="muted small">Chỉ ghi các khoản có mã thiệp (TC và 8 số) trong nội dung chuyển khoản.</p>
         {payments.map((m) => (
-          <p key={m.id} className="small">
-            <b>{money(m.amount)}</b> · {time(m.at)} · {m.pay_code}
-            {!m.code && <span className="warn"> · không thấy thiệp có mã này</span>}
+          <p key={m.id} className="paid-in small">
+            <b>{money(m.amount)}</b>
+            <span>
+              {time(m.at)} · {m.pay_code}
+              {!m.code && <span className="warn"> · không thấy thiệp có mã này</span>}
+            </span>
           </p>
         ))}
         {!payments.length && <p className="small">Chưa có khoản nào.</p>}

@@ -10,6 +10,7 @@ import PayPage from "./pages/Pay";
 import RsvpsPage from "./pages/Rsvps";
 import VisitsPage from "./pages/Visits";
 import { supabase } from "./supabase";
+import { Icon, IconName } from "./ui";
 
 // the slideshow page brings its own fonts and video encoder: loaded only when opened
 const SlidePage = lazy(() => import("./pages/Slide"));
@@ -25,6 +26,27 @@ const useRoute = () => {
   const [, page = "", code = ""] = hash.replace(/^#/, "").split("/");
   return { page, code: decodeURIComponent(code) };
 };
+
+const NAV: { page: string; label: string; icon: IconName }[] = [
+  { page: "", label: "Thiệp shop", icon: "cards" },
+  { page: "free", label: "Khách tự làm", icon: "people" },
+  { page: "pay", label: "Thanh toán", icon: "money" },
+  { page: "visits", label: "Truy cập", icon: "chart" },
+  { page: "gemini", label: "Vẽ hình", icon: "picture" },
+];
+// one card's own pages: they belong to the list; the first three have a save bar at the bottom on phones
+const CARD_PAGES = ["new", "edit", "slide", "guests", "rsvps"];
+
+const Brand = () => (
+  <a href="#/" className="brand">
+    <span className="mark" aria-hidden="true">
+      囍
+    </span>
+    <span>
+      Nhà Tee <small>Trang quản lý</small>
+    </span>
+  </a>
+);
 
 const Login = () => {
   const [email, setEmail] = useState("");
@@ -44,7 +66,8 @@ const Login = () => {
   };
   return (
     <form className="login card" onSubmit={submit}>
-      <h1>Quản lý thiệp cưới</h1>
+      <Brand />
+      <h1>Đăng nhập</h1>
       <label>
         Email
         <input
@@ -100,28 +123,29 @@ const App = () => {
       </div>
     );
 
+  const inCard = CARD_PAGES.includes(route.page);
+  const here = NAV.some((n) => n.page === route.page) ? route.page : "";
+  const out = () => supabase.auth.signOut();
+
   return (
-    <div className="shell">
-      <header className="top">
-        <a href="#/" className="brand">
-          Thiệp cưới · Quản lý
-        </a>
-        <a href="#/free" className="small">
-          Khách tự làm
-        </a>
-        <a href="#/pay" className="small">
-          Thanh toán
-        </a>
-        <a href="#/visits" className="small">
-          Lượt truy cập
-        </a>
-        <a href="#/gemini" className="small">
-          Vẽ hình Gemini
-        </a>
-        <span className="muted small">{session.user.email}</span>
-        <button className="link" onClick={() => supabase.auth.signOut()}>
-          Đăng xuất
-        </button>
+    <div className={`shell ${inCard && CARD_PAGES.indexOf(route.page) < 3 ? "has-bar" : ""}`}>
+      <header className="side">
+        <Brand />
+        <nav>
+          {NAV.map((n) => (
+            <a key={n.page} href={`#/${n.page}`} aria-current={here === n.page ? "page" : undefined}>
+              <Icon name={n.icon} />
+              {n.label}
+            </a>
+          ))}
+        </nav>
+        <div className="who">
+          <span className="small">{session.user.email}</span>
+          <button onClick={out} title="Đăng xuất">
+            <Icon name="out" />
+            <span>Đăng xuất</span>
+          </button>
+        </div>
       </header>
       <main>
         {route.page === "new" && <EditPage />}
@@ -137,9 +161,7 @@ const App = () => {
         {route.page === "pay" && <PayPage />}
         {route.page === "visits" && <VisitsPage />}
         {route.page === "gemini" && <GeminiPage />}
-        {!["new", "edit", "guests", "rsvps", "slide", "free", "pay", "visits", "gemini"].includes(route.page) && (
-          <ListPage />
-        )}
+        {!inCard && !here && <ListPage />}
       </main>
     </div>
   );

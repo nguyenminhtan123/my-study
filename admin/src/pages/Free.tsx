@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 
 import { SITE, TEMPLATES } from "../catalog";
 import { supabase } from "../supabase";
+import { Head, Stats, Thumb } from "../ui";
 
 interface Card {
   code: string;
@@ -107,23 +108,28 @@ const FreePage = () => {
   const shown = cards?.filter((c) => !only || stateOf(c) === only) ?? [];
   return (
     <section>
-      <h2>Thiệp khách tự làm ({cards?.length ?? "…"})</h2>
+      <Head title="Thiệp khách tự làm" />
       {cards && (
-        <p>
-          <b>Đã trả tiền: {paid.length} thiệp</b>, tiền vào tài khoản {money(cards.reduce((n, c) => n + (c.got ?? 0), 0))}
-        </p>
+        <Stats
+          items={[
+            { label: "Tổng số thiệp", value: cards.length },
+            { label: "Đang xem thử", value: cards.filter((c) => !c.paid_at && c.trial_ends && new Date(c.trial_ends) > new Date() && stateOf(c) !== "off").length },
+            { label: "Đã trả tiền", value: paid.length },
+            { label: "Tiền đã nhận", value: money(cards.reduce((n, c) => n + (c.got ?? 0), 0)) },
+          ]}
+        />
       )}
       <p className="muted small">
         Thiệp còn tên hoặc ngày cưới mẫu tự hủy sau 7 ngày, xóa hẳn sau 30 ngày nữa. Thiệp điền đủ mà 90 ngày không ai mở
         cũng tự hủy, nhưng không bị xóa: cô dâu chú rể mở link quản lý là dùng lại được.
       </p>
-      <div className="row" style={{ marginBottom: 14 }}>
-        <button className={only ? "" : "primary"} onClick={() => setOnly("")}>
+      <div className="chips">
+        <button aria-pressed={!only} onClick={() => setOnly("")}>
           Tất cả
         </button>
         {(Object.keys(LABEL) as State[]).map((s) => (
-          <button key={s} className={only === s ? "primary" : ""} onClick={() => setOnly(s)}>
-            {LABEL[s]} ({count[s]})
+          <button key={s} aria-pressed={only === s} onClick={() => setOnly(s)}>
+            {LABEL[s]} <b>{count[s]}</b>
           </button>
         ))}
       </div>
@@ -134,6 +140,7 @@ const FreePage = () => {
           const state = stateOf(c);
           return (
             <article key={c.code} className="card item">
+              <Thumb id={c.template_id} />
               <div>
                 <h3>
                   {c.groom} &amp; {c.bride}

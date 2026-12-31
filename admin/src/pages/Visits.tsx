@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 
 import { TEMPLATES } from "../catalog";
 import { supabase } from "../supabase";
+import { Head, Stats } from "../ui";
 
 type Row = { name: string; views: number; visits: number };
 type Report = Partial<Record<"day" | "page" | "country" | "device" | "os" | "browser" | "source", Row[]>>;
@@ -37,11 +38,12 @@ const Table = ({ title, rows, name, by = "views", unit }: { title: string; rows?
       {!shown.length && <p className="muted small">Chưa có.</p>}
       <ul>
         {shown.map((r) => (
-          <li key={r.name} style={{ backgroundSize: `${(r[by] / most) * 100}% 100%` }}>
+          <li key={r.name}>
             <span>{name(r.name)}</span>
             <b>
               {r[by].toLocaleString("vi-VN")} <small>{unit}</small>
             </b>
+            <i style={{ width: `${(r[by] / most) * 100}%` }} />
           </li>
         ))}
       </ul>
@@ -68,10 +70,10 @@ const VisitsPage = () => {
   const sum = (k: "views" | "visits") => (data?.day ?? []).reduce((n, r) => n + r[k], 0).toLocaleString("vi-VN");
   return (
     <section>
-      <h2>Lượt truy cập</h2>
-      <div className="row" style={{ marginBottom: 14 }}>
+      <Head title="Lượt truy cập" />
+      <div className="chips">
         {[1, 7, 30, 90].map((d) => (
-          <button key={d} className={days === d ? "primary" : ""} onClick={() => setDays(d)}>
+          <button key={d} aria-pressed={days === d} onClick={() => setDays(d)}>
             {d === 1 ? "Hôm nay" : `${d} ngày`}
           </button>
         ))}
@@ -80,9 +82,12 @@ const VisitsPage = () => {
       {!data && !error && <p className="muted">Đang tải…</p>}
       {data && (
         <>
-          <p>
-            <b>{sum("visits")} lượt ghé</b>, xem {sum("views")} trang
-          </p>
+          <Stats
+            items={[
+              { label: "Lượt ghé", value: sum("visits") },
+              { label: "Trang đã xem", value: sum("views") },
+            ]}
+          />
           <div className="visits-grid">
             <Table title="Theo ngày" rows={data.day} name={dayOf} by="visits" unit="lượt" />
             <Table title="Trang" rows={data.page} name={pageOf} unit="lần" />

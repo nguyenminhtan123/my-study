@@ -170,9 +170,9 @@ const SlidePage = ({ code }: { code: string }) => {
 
   return (
     <div className="edit slide">
-      <div className="row between">
+      <div className="head">
         <h2>Slide cưới · {row.data.groom} &amp; {row.data.bride}</h2>
-        <a href={`#/edit/${code}`}>‹ Về thiệp</a>
+        <a className="back" href={`#/edit/${code}`}>‹ Về thiệp</a>
       </div>
       <p className="muted small">
         Video chạy ảnh cưới theo tông của {tpl?.name ?? row.template_id}: mở đầu là tên và ngày cưới, rồi các trang một, hai hoặc ba ảnh, cuối

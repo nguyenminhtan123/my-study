@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import writeXlsxFile from "write-excel-file";
 
 import { supabase } from "../supabase";
+import { Stats } from "../ui";
 
 interface Rsvp {
   id: number;
@@ -82,17 +83,21 @@ const RsvpsPage = ({ code }: { code: string }) => {
 
   return (
     <section>
-      <div className="row between">
+      <div className="head">
         <h2>Phản hồi · {title}</h2>
-        <a href="#/">‹ Danh sách</a>
+        <a className="back" href="#/">‹ Danh sách</a>
       </div>
       {error && <p className="error">{error}</p>}
       {rows && (
         <>
-          <p>
-            {rows.length} phản hồi · <b>{coming.length}</b> sẽ đến (tổng{" "}
-            <b>{people}</b> người) · {rows.length - coming.length} không đến
-          </p>
+          <Stats
+            items={[
+              { label: "Phản hồi", value: rows.length },
+              { label: "Sẽ đến", value: coming.length },
+              { label: "Tổng số người đến", value: people },
+              { label: "Không đến", value: rows.length - coming.length },
+            ]}
+          />
           <button
             className="primary"
             onClick={exportExcel}

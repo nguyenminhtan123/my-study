@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState } from "react";
 import { TEMPLATES } from "../catalog";
 import { Invitation, STATUS_LABEL, invitationLink } from "../data";
 import { supabase } from "../supabase";
+import { Copy, Head, Stats, Thumb } from "../ui";
 
 const ListPage = () => {
   const [rows, setRows] = useState<Invitation[] | null>(null);
@@ -33,14 +34,26 @@ const ListPage = () => {
     );
   }, [rows, q]);
 
+  const today = new Date().toLocaleDateString("sv-SE", { timeZone: "Asia/Ho_Chi_Minh" });
+  const month = new Date(Date.now() + 30 * 864e5).toLocaleDateString("sv-SE", { timeZone: "Asia/Ho_Chi_Minh" });
+
   return (
     <section>
-      <div className="row between">
-        <h2>Thiệp ({rows?.length ?? "…"})</h2>
+      <Head title="Thiệp shop làm">
         <a className="button primary" href="#/new">
           + Tạo thiệp
         </a>
-      </div>
+      </Head>
+      {rows && (
+        <Stats
+          items={[
+            { label: "Tổng số thiệp", value: rows.length },
+            { label: "Đang dùng", value: rows.filter((r) => r.status === "active").length },
+            { label: "Cưới trong 30 ngày", value: rows.filter((r) => r.wedding_date && r.wedding_date >= today && r.wedding_date <= month).length },
+            { label: "Phản hồi của khách", value: rows.reduce((n, r) => n + (r.rsvps?.[0]?.count ?? 0), 0) },
+          ]}
+        />
+      )}
       <input
         className="search"
         placeholder="Tìm theo tên cô dâu, chú rể, khách đặt, mã thiệp…"
@@ -52,6 +65,7 @@ const ListPage = () => {
       <div className="list">
         {shown.map((r) => (
           <article key={r.code} className="card item">
+            <Thumb id={r.template_id} />
             <div>
               <h3>
                 {r.data.groom || "?"} &amp; {r.data.bride || "?"}
@@ -85,13 +99,7 @@ const ListPage = () => {
               <a className="button" href={`#/slide/${r.code}`}>
                 Slide cưới
               </a>
-              <button
-                onClick={() =>
-                  navigator.clipboard.writeText(invitationLink(r.code))
-                }
-              >
-                Copy link
-              </button>
+              <Copy text={invitationLink(r.code)} label="Chép link" />
             </div>
           </article>
         ))}

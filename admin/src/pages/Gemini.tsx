@@ -1,5 +1,7 @@
 import { useState } from "react";
 
+import { Head } from "../ui";
+
 // Prompts for drawing template art with Google Gemini, each with a copy button (copying from a chat on the phone is
 // awkward) and a button that opens Gemini. Gemini itself cannot be shown inside this page: Google refuses to be
 // framed by other sites, so it opens in a new tab.
@@ -102,8 +104,8 @@ const GeminiPage = () => {
   const [own, setOwn] = useState("");
   return (
     <div className="gemini">
+      <Head title="Vẽ hình bằng Gemini" />
       <div className="card">
-        <h2>Vẽ hình bằng Gemini</h2>
         <p className="muted small">
           Google không cho nhúng Gemini vào trang khác, nên Gemini mở ở tab mới. Bấm "Copy và mở Gemini" rồi dán vào ô
           chat của Gemini.
