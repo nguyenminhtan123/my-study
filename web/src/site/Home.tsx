@@ -20,7 +20,13 @@ import { pageOf } from "./templates";
 import { Header, Link, thumbOf } from "./ui";
 
 // real cards, the red one in the middle; a phone screen has room for the three in the middle
-const PHONES = [phoneSunset, phoneLantern, phoneRed, phoneRose, phoneBouquet];
+const PHONES = [
+  ["t01", phoneSunset],
+  ["t28", phoneLantern],
+  ["t26", phoneRed],
+  ["t32", phoneRose],
+  ["t17", phoneBouquet],
+];
 
 const TILES = [
   { img: reply, title: "Xác nhận tham dự", text: "Khách phản hồi ngay trên thiệp. Hai bạn theo dõi số lượng khách trong một danh sách." },
@@ -83,14 +89,16 @@ const HomePage = () => {
       <main>
         <section className="hero">
           <h1>
-            Thiệp cưới online và slide cưới, <span>{PAID ? `trọn gói ${money(PRICE)}` : "miễn phí"}</span>
+            Thiệp cưới online và slide{"\u00a0"}cưới, <span>{PAID ? `trọn gói ${money(PRICE)}` : "miễn phí"}</span>
           </h1>
           <p>Nhập tên và thêm ảnh để xem ngay thiệp mời cùng slide trình chiếu của hai bạn.</p>
           <QuickStart />
           <p className="terms">{TERMS || "Miễn phí."}</p>
-          <div className="phones" aria-hidden="true">
-            {PHONES.map((src) => (
-              <img key={src} src={src} alt="" width="520" height="1117" />
+          <div className="phones">
+            {PHONES.map(([id, src]) => (
+              <Link key={id} href={`/?thu=${id}`} aria-label={`Xem thử mẫu ${templateName(id)}`}>
+                <img src={src} alt="" width="520" height="1117" />
+              </Link>
             ))}
           </div>
         </section>

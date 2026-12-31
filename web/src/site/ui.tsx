@@ -1,6 +1,7 @@
 import { AnchorHTMLAttributes, MouseEvent, useEffect, useRef, useState } from "react";
 
 import { PAID } from "../plan";
+import logo from "./logo.svg";
 import { loggedIn } from "./store";
 
 // my-wed/src/static/thumbs as WebP, less than half the size: `python3 thumbs.py` after a template is added
@@ -39,6 +40,7 @@ export const Link = ({ href = "/", ...rest }: AnchorHTMLAttributes<HTMLAnchorEle
 export const Header = ({ children, nav }: { children?: React.ReactNode; nav?: boolean }) => (
   <header className={nav ? "top nav" : "top"}>
     <Link href="/" className="brand">
+      <img src={logo} alt="" width={36} height={36} />
       Thiệp Cưới Nhà Tee
     </Link>
     {nav && (
