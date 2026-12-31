@@ -245,11 +245,10 @@ small {
   width: calc(var(--w) * 0.86);
   transition: transform 0.25s;
 }
-.phones a:nth-child(3) {
+.phones a:nth-child(2) {
   width: var(--w);
 }
-.phones a:nth-child(1),
-.phones a:nth-child(5) {
+.phones a:nth-child(n + 4) {
   display: none;
 }
 .phones img {
@@ -1473,10 +1472,16 @@ summary::-webkit-details-marker {
   }
 }
 @media (min-width: 1100px) {
-  .phones a:nth-child(1),
-  .phones a:nth-child(5) {
+  .phones a:nth-child(n) {
     display: block;
     width: calc(var(--w) * 0.76);
+  }
+  .phones a:nth-child(2),
+  .phones a:nth-child(4) {
+    width: calc(var(--w) * 0.86);
+  }
+  .phones a:nth-child(3) {
+    width: var(--w);
   }
 }
 @media (prefers-reduced-motion: no-preference) {

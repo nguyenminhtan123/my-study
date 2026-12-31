@@ -7,11 +7,11 @@ import { PAID, PRICE, SOCIAL, TERMS, TRIAL_DAYS, money } from "../plan";
 import { SOCIAL_NAME } from "./Account";
 import { MyCards } from "./Mine";
 import day from "./art/day.webp";
-import phoneBouquet from "./art/phone-t17.webp";
-import phoneSunset from "./art/phone-t01.webp";
-import phoneLantern from "./art/phone-t28.webp";
-import phoneRed from "./art/phone-t26.webp";
+import phoneThen from "./art/phone-t35.webp";
+import phoneField from "./art/phone-t33.webp";
 import phoneRose from "./art/phone-t32.webp";
+import phoneAisle from "./art/phone-t31.webp";
+import phoneBoard from "./art/phone-t36.webp";
 import place from "./art/place.webp";
 import reply from "./art/reply.webp";
 import stage from "./art/stage.webp";
@@ -19,13 +19,13 @@ import { QuickStart } from "./Quick";
 import { pageOf } from "./templates";
 import { Header, Link, thumbOf } from "./ui";
 
-// real cards, the red one in the middle; a phone screen has room for the three in the middle
+// the owner's pick, left to right; a phone screen has room for the first three
 const PHONES = [
-  ["t01", phoneSunset],
-  ["t28", phoneLantern],
-  ["t26", phoneRed],
+  ["t35", phoneThen],
+  ["t33", phoneField],
   ["t32", phoneRose],
-  ["t17", phoneBouquet],
+  ["t31", phoneAisle],
+  ["t36", phoneBoard],
 ];
 
 const TILES = [
@@ -45,7 +45,7 @@ const FAQ = [
     ? [
         {
           q: "Xem thử miễn phí gồm những gì?",
-          a: `Trong ${TRIAL_DAYS} ngày kể từ khi tạo, hai bạn được tạo, chỉnh sửa và xem toàn bộ thiệp cùng slide. Nếu đám cưới diễn ra trong tuần, thời gian xem thử kết thúc trước ngày cưới 1 ngày. Người mở link sẽ thấy thông báo "Bản xem thử"; phần mừng cưới, xác nhận tham dự và tải video được mở sau khi kích hoạt.`,
+          a: `Hai bạn được tạo, chỉnh sửa và xem toàn bộ thiệp cùng slide. Người mở link sẽ thấy thông báo "Bản xem thử"; phần mừng cưới, xác nhận tham dự và tải video được mở sau khi kích hoạt. Link xem thử mở được ${TRIAL_DAYS} ngày và tối đa đến trước ngày cưới 1 ngày.`,
         },
         {
           q: "Khi nào cần thanh toán?",
@@ -172,7 +172,7 @@ const HomePage = () => {
                   Xem thử miễn phí
                 </a>
                 <p className="terms">
-                  Xem thử {TRIAL_DAYS} ngày, thanh toán khi gửi khách mời.
+                  Xem thử miễn phí, thanh toán khi gửi khách mời.
                 </p>
               </div>
               <ul className="has">
