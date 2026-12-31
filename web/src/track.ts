@@ -1,4 +1,4 @@
-// Visit counting (api/hit.js; read in the admin web → Lượt truy cập): kind of page, country, device, browser, where
+// Visit counting (api/hit.js; read in the admin web → Báo cáo): kind of page, country, device, browser, where
 // the visitor came from. No cookies. The addresses here can hold a guest's name, a card's code or its edit key, so
 // only the kind of page is sent, never the address itself.
 const pageOf = ({ pathname, searchParams }: URL) => {
@@ -28,6 +28,17 @@ const isFirst = () => {
     return false;
   }
 };
+/** the first visit ever in this browser: it keeps only the fact of having been here, nothing that tells who */
+const isFresh = () => {
+  try {
+    // someone with a card was here before this was counted
+    const known = localStorage.getItem("da-den") || localStorage.getItem("thiep-cua-toi");
+    localStorage.setItem("da-den", "1");
+    return !known;
+  } catch {
+    return false;
+  }
+};
 const cameFrom = () => {
   try {
     const { host } = new URL(document.referrer);
@@ -40,7 +51,7 @@ const cameFrom = () => {
 export const visit = (path = pageOf(new URL(location.href))) => {
   if (!on || navigator.webdriver) return;
   const first = isFirst();
-  const body = JSON.stringify({ page: path, first, from: first ? cameFrom() : "", touch: navigator.maxTouchPoints > 1 });
+  const body = JSON.stringify({ page: path, first, fresh: first && isFresh(), from: first ? cameFrom() : "", touch: navigator.maxTouchPoints > 1 });
   // sent even when the page is being left
   fetch("/api/hit", { method: "POST", body, keepalive: true }).catch(() => undefined);
 };

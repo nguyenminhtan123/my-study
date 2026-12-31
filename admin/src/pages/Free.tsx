@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 
 import { SITE, TEMPLATES } from "../catalog";
 import { supabase } from "../supabase";
-import { Head, Stats, Thumb } from "../ui";
+import { Head, Stats, Thumb, usePages } from "../ui";
 
 interface Card {
   code: string;
@@ -106,6 +106,7 @@ const FreePage = () => {
   const paid = cards?.filter((c) => c.paid_at) ?? [];
 
   const shown = cards?.filter((c) => !only || stateOf(c) === only) ?? [];
+  const { shown: here, pager } = usePages(shown, 10, only);
   return (
     <section>
       <Head title="Thiệp khách tự làm" />
@@ -136,7 +137,7 @@ const FreePage = () => {
       {error && <p className="error">{error}</p>}
       {!cards && !error && <p className="muted">Đang tải…</p>}
       <div className="list">
-        {shown.map((c) => {
+        {here.map((c) => {
           const state = stateOf(c);
           return (
             <article key={c.code} className="card item">
@@ -194,6 +195,7 @@ const FreePage = () => {
         })}
         {cards && !shown.length && <p className="muted">Không có thiệp nào.</p>}
       </div>
+      {pager}
     </section>
   );
 };

@@ -7,6 +7,7 @@ import GeminiPage from "./pages/Gemini";
 import GuestsPage from "./pages/Guests";
 import ListPage from "./pages/List";
 import PayPage from "./pages/Pay";
+import ReportPage from "./pages/Report";
 import RsvpsPage from "./pages/Rsvps";
 import VisitsPage from "./pages/Visits";
 import { supabase } from "./supabase";
@@ -15,7 +16,7 @@ import { Icon, IconName } from "./ui";
 // the slideshow page brings its own fonts and video encoder: loaded only when opened
 const SlidePage = lazy(() => import("./pages/Slide"));
 
-// Simple hash routes: #/ list, #/new, #/edit/<code>, #/guests/<code>, #/rsvps/<code>, #/slide/<code>, #/free, #/pay, #/visits, #/gemini
+// Simple hash routes: #/ report, #/cards list, #/new, #/edit/<code>, #/guests/<code>, #/rsvps/<code>, #/slide/<code>, #/free, #/pay, #/visits, #/gemini
 const useRoute = () => {
   const [hash, setHash] = useState(location.hash);
   useEffect(() => {
@@ -28,10 +29,10 @@ const useRoute = () => {
 };
 
 const NAV: { page: string; label: string; icon: IconName }[] = [
-  { page: "", label: "Thiệp shop", icon: "cards" },
+  { page: "", label: "Báo cáo", icon: "chart" },
+  { page: "cards", label: "Thiệp shop", icon: "cards" },
   { page: "free", label: "Khách tự làm", icon: "people" },
   { page: "pay", label: "Thanh toán", icon: "money" },
-  { page: "visits", label: "Truy cập", icon: "chart" },
   { page: "gemini", label: "Vẽ hình", icon: "picture" },
 ];
 // one card's own pages: they belong to the list; the first three have a save bar at the bottom on phones
@@ -124,7 +125,7 @@ const App = () => {
     );
 
   const inCard = CARD_PAGES.includes(route.page);
-  const here = NAV.some((n) => n.page === route.page) ? route.page : "";
+  const here = inCard ? "cards" : NAV.some((n) => n.page === route.page) ? route.page : "";
   const out = () => supabase.auth.signOut();
 
   return (
@@ -161,7 +162,8 @@ const App = () => {
         {route.page === "pay" && <PayPage />}
         {route.page === "visits" && <VisitsPage />}
         {route.page === "gemini" && <GeminiPage />}
-        {!inCard && !here && <ListPage />}
+        {route.page === "cards" && <ListPage />}
+        {!here && route.page !== "visits" && <ReportPage />}
       </main>
     </div>
   );

@@ -19,7 +19,9 @@ khách mời. Không cần đăng nhập.
   Slide chiếu nền suốt tiệc: tên hai bạn hiện một lần lúc đầu, sau đó ảnh chạy vòng liên tục, mỗi vòng xếp cạnh ảnh khác. Trang
   "Cảm ơn" chỉ có trong video. Nút **Thêm ảnh, nhạc** nhận đến 200 ảnh và 50 bài nhạc (phát lần lượt, video cũng ghép đủ), chỉ lưu trên máy đang mở (`src/slide/mine.ts`, IndexedDB),
   không lên máy chủ; mở slide trên máy khác thì chỉ có ảnh của thiệp.
-- Đếm lượt truy cập: trang admin → **Lượt truy cập** (trang, quốc gia, thiết bị, hệ điều hành, trình duyệt, nguồn). Web tự đếm:
+- Báo cáo: trang admin → **Báo cáo** (`free_report`): tiền chuyển khoản, thiệp trả tiền, lượt truy cập, truy cập mới theo ngày. "Mới" là
+  trình duyệt mở trang lần đầu: `src/track.ts` chỉ ghi dấu `da-den` trong trình duyệt, không có mã nhận dạng.
+- Đếm lượt truy cập: trang admin → **Báo cáo → Chi tiết truy cập** (trang, quốc gia, thiết bị, hệ điều hành, trình duyệt, nguồn). Web tự đếm:
   `src/track.ts` chỉ gửi loại trang (`/thiep`, `/slide`, `/tao/t33`, `/tao-xong/t33`, `/quan-ly`...), `api/hit.js` cộng dồn theo ngày vào bảng
   `free_visits`. Không cookie, không gửi mã thiệp, khóa hay tên khách. `/tao-xong/...` là số thiệp đã tạo.
 - Tốc độ (mạng yếu, máy chủ xa):

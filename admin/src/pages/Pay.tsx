@@ -1,7 +1,7 @@
 import { FormEvent, useEffect, useState } from "react";
 
 import { supabase } from "../supabase";
-import { Copy, Head } from "../ui";
+import { Copy, Head, usePages } from "../ui";
 
 // where SePay tells the site that money came in (web/api/pay.js)
 const HOOK = "https://thiepcuoinhatee.pages.dev/api/pay";
@@ -61,7 +61,7 @@ const PayPage = () => {
   const load = async () => {
     const [p, m] = await Promise.all([
       supabase.from("free_plan").select("starts_at, price, trial_days, bank, account, holder, hook_hash").single(),
-      supabase.from("free_payments").select("id, pay_code, code, amount, at").order("at", { ascending: false }).limit(30),
+      supabase.from("free_payments").select("id, pay_code, code, amount, at").order("at", { ascending: false }).limit(1000),
     ]);
     if (p.error || m.error) return void setError((p.error ?? m.error)!.message);
     setPlan(p.data);
@@ -100,6 +100,7 @@ const PayPage = () => {
     if (await change({ hook_hash: await hash(k) })) setKey(k);
   };
 
+  const { shown, pager } = usePages(payments, 10);
   if (!plan) return error ? <p className="error">{error}</p> : <p className="muted">Đang tải…</p>;
   return (
     <section className="pay">
@@ -181,7 +182,7 @@ const PayPage = () => {
       <div className="card">
         <h3>3. Tiền đã vào</h3>
         <p className="muted small">Chỉ ghi các khoản có mã thiệp (TC và 8 số) trong nội dung chuyển khoản.</p>
-        {payments.map((m) => (
+        {shown.map((m) => (
           <p key={m.id} className="paid-in small">
             <b>{money(m.amount)}</b>
             <span>
@@ -191,6 +192,7 @@ const PayPage = () => {
           </p>
         ))}
         {!payments.length && <p className="small">Chưa có khoản nào.</p>}
+        {pager}
       </div>
     </section>
   );

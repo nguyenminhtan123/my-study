@@ -1,4 +1,4 @@
-import { ReactNode, useState } from "react";
+import { ReactNode, useEffect, useState } from "react";
 
 import { TEMPLATES } from "./catalog";
 
@@ -61,4 +61,34 @@ export const Copy = ({ text, label = "Chép" }: { text: string; label?: string }
       {done ? "Đã chép" : label}
     </button>
   );
+};
+
+/** One page of a long list, and the buttons to turn it. Give a new `key` (the filter, the search) to go back to page 1. */
+export const usePages = <T,>(rows: T[], size: number, key: unknown = "") => {
+  const [page, setPage] = useState(0);
+  useEffect(() => setPage(0), [key]);
+  const last = Math.max(0, Math.ceil(rows.length / size) - 1);
+  // the list can get shorter while its last page is open
+  const at = Math.min(page, last);
+  const from = at * size;
+  const turn = (to: number, button: HTMLElement) => {
+    setPage(to);
+    // back to where the list starts, if that is above the screen
+    const box = button.closest(".card, section");
+    if (box && box.getBoundingClientRect().top < 0) box.scrollIntoView();
+  };
+  const pager = last > 0 && (
+    <nav className="pager" aria-label="Trang">
+      <button onClick={(e) => turn(at - 1, e.currentTarget)} disabled={!at}>
+        ‹ Trước
+      </button>
+      <span className="small">
+        {from + 1}–{Math.min(from + size, rows.length)} / {rows.length}
+      </span>
+      <button onClick={(e) => turn(at + 1, e.currentTarget)} disabled={at === last}>
+        Sau ›
+      </button>
+    </nav>
+  );
+  return { shown: rows.slice(from, from + size), pager };
 };

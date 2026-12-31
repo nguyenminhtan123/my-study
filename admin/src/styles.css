@@ -480,6 +480,7 @@ main {
 }
 .timeline {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 8px;
 }
 .timeline .row input[type="time"] {
@@ -600,6 +601,26 @@ main {
 .table .wish {
   max-width: 360px;
   white-space: pre-wrap;
+}
+/* numbers day by day: lined up on the right, narrow enough for a phone */
+.report td,
+.report th {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.report :is(td, th):first-child {
+  text-align: left;
+}
+.pager {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  margin-top: 16px;
+}
+.pager button {
+  min-width: 92px;
 }
 section > textarea {
   margin: 8px 0 12px;
@@ -1017,7 +1038,16 @@ details summary {
   }
 
   .grid2 {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .report :is(td, th) {
+    padding: 12px 4px;
+  }
+  .report :is(td, th):first-child {
+    padding-left: 12px;
+  }
+  .report :is(td, th):last-child {
+    padding-right: 12px;
   }
   .timeline .row {
     flex-wrap: nowrap;
@@ -1031,7 +1061,7 @@ details summary {
   }
   .slots,
   .album {
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 10px;
   }
   .album figcaption button {

@@ -213,7 +213,7 @@ const EditPage = ({ code: editCode }: { code?: string }) => {
         .delete()
         .eq("code", code);
       if (error) throw error;
-      location.hash = "#/";
+      location.hash = "#/cards";
     });
 
   if (loading) return <p className="muted">Đang tải…</p>;
@@ -224,7 +224,7 @@ const EditPage = ({ code: editCode }: { code?: string }) => {
     <div className="edit">
       <div className="head">
         <h2>{isNew ? "Tạo thiệp" : `Sửa thiệp`}</h2>
-        <a className="back" href="#/">‹ Danh sách</a>
+        <a className="back" href="#/cards">‹ Danh sách</a>
       </div>
       {code && (
         <p className="small">

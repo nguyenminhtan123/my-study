@@ -29,6 +29,7 @@ export const hit = async (request, env) => {
       p_browser: first(ua, BROWSER, "Khác"),
       p_source: typeof b.from === "string" ? b.from : "",
       p_new: b.first === true,
+      p_fresh: b.first === true && b.fresh === true,
     }),
     signal: AbortSignal.timeout(5000),
   }).then((r) => r.ok || console.error("hit", r.status), (e) => console.error("hit", e.message));

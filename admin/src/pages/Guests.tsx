@@ -32,7 +32,7 @@ const GuestsPage = ({ code }: { code: string }) => {
     <section>
       <div className="head">
         <h2>Link khách mời · {title}</h2>
-        <a className="back" href="#/">‹ Danh sách</a>
+        <a className="back" href="#/cards">‹ Danh sách</a>
       </div>
       <p className="muted small">
         Mỗi dòng một tên, đúng cách xưng hô muốn hiện trên thiệp (vd "Anh Hùng",

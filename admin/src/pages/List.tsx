@@ -3,7 +3,7 @@ import { useEffect, useMemo, useState } from "react";
 import { TEMPLATES } from "../catalog";
 import { Invitation, STATUS_LABEL, invitationLink } from "../data";
 import { supabase } from "../supabase";
-import { Copy, Head, Stats, Thumb } from "../ui";
+import { Copy, Head, Stats, Thumb, usePages } from "../ui";
 
 const ListPage = () => {
   const [rows, setRows] = useState<Invitation[] | null>(null);
@@ -34,6 +34,7 @@ const ListPage = () => {
     );
   }, [rows, q]);
 
+  const { shown: here, pager } = usePages(shown, 10, q);
   const today = new Date().toLocaleDateString("sv-SE", { timeZone: "Asia/Ho_Chi_Minh" });
   const month = new Date(Date.now() + 30 * 864e5).toLocaleDateString("sv-SE", { timeZone: "Asia/Ho_Chi_Minh" });
 
@@ -63,7 +64,7 @@ const ListPage = () => {
       {error && <p className="error">{error}</p>}
       {!rows && !error && <p className="muted">Đang tải…</p>}
       <div className="list">
-        {shown.map((r) => (
+        {here.map((r) => (
           <article key={r.code} className="card item">
             <Thumb id={r.template_id} />
             <div>
@@ -105,6 +106,7 @@ const ListPage = () => {
         ))}
         {rows && !shown.length && <p className="muted">Chưa có thiệp nào.</p>}
       </div>
+      {pager}
     </section>
   );
 };

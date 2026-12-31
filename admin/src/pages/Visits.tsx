@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 
 import { TEMPLATES } from "../catalog";
 import { supabase } from "../supabase";
-import { Head, Stats } from "../ui";
+import { Head, Stats, usePages } from "../ui";
 
 type Row = { name: string; views: number; visits: number };
 type Report = Partial<Record<"day" | "page" | "country" | "device" | "os" | "browser" | "source", Row[]>>;
@@ -30,12 +30,13 @@ const pageOf = (p: string) => {
 };
 
 const Table = ({ title, rows, name, by = "views", unit }: { title: string; rows?: Row[]; name: (s: string) => string; by?: "views" | "visits"; unit: string }) => {
-  const shown = (rows ?? []).filter((r) => r[by] > 0).slice(0, 31);
-  const most = Math.max(1, ...shown.map((r) => r[by]));
+  const all = (rows ?? []).filter((r) => r[by] > 0);
+  const { shown, pager } = usePages(all, 8, rows);
+  const most = Math.max(1, ...all.map((r) => r[by]));
   return (
     <div className="card visits">
       <h3>{title}</h3>
-      {!shown.length && <p className="muted small">Chưa có.</p>}
+      {!all.length && <p className="muted small">Chưa có.</p>}
       <ul>
         {shown.map((r) => (
           <li key={r.name}>
@@ -47,6 +48,7 @@ const Table = ({ title, rows, name, by = "views", unit }: { title: string; rows?
           </li>
         ))}
       </ul>
+      {pager}
     </div>
   );
 };
@@ -70,7 +72,11 @@ const VisitsPage = () => {
   const sum = (k: "views" | "visits") => (data?.day ?? []).reduce((n, r) => n + r[k], 0).toLocaleString("vi-VN");
   return (
     <section>
-      <Head title="Lượt truy cập" />
+      <Head title="Chi tiết truy cập">
+        <a className="back" href="#/">
+          ‹ Báo cáo
+        </a>
+      </Head>
       <div className="chips">
         {[1, 7, 30, 90].map((d) => (
           <button key={d} aria-pressed={days === d} onClick={() => setDays(d)}>

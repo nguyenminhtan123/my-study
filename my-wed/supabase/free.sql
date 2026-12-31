@@ -131,6 +131,7 @@ create table if not exists public.free_visits (
   visits  int not null default 0,  -- tabs opened, however many pages each looked at
   primary key (day, page, country, device, os, browser, source)
 );
+alter table public.free_visits add column if not exists fresh int not null default 0;  -- of the visits, first ever in that browser
 
 alter table public.free_invitations enable row level security;
 alter table public.free_rsvps       enable row level security;
@@ -632,18 +633,21 @@ end;
 $$;
 
 -- One more look at a page. Anyone can call it, so a day holds at most 5000 different lines.
+drop function if exists public.free_hit(text, text, text, text, text, text, boolean);  -- before p_fresh
 create or replace function public.free_hit(
-  p_page text, p_country text, p_device text, p_os text, p_browser text, p_source text, p_new boolean
+  p_page text, p_country text, p_device text, p_os text, p_browser text, p_source text, p_new boolean,
+  p_fresh boolean default false
 ) returns void
 language plpgsql security definer set search_path = public as $$
 declare
   today date := (now() at time zone 'Asia/Ho_Chi_Minh')::date;
 begin
   if (select count(*) from free_visits where day = today) >= 5000 then return; end if;
-  insert into free_visits as v (day, page, country, device, os, browser, source, views, visits)
-  values (today, lower(p_page), p_country, p_device, p_os, p_browser, lower(p_source), 1, coalesce(p_new, false)::int)
+  insert into free_visits as v (day, page, country, device, os, browser, source, views, visits, fresh)
+  values (today, lower(p_page), p_country, p_device, p_os, p_browser, lower(p_source), 1, coalesce(p_new, false)::int,
+    coalesce(p_new and p_fresh, false)::int)
   on conflict (day, page, country, device, os, browser, source)
-  do update set views = v.views + 1, visits = v.visits + excluded.visits;
+  do update set views = v.views + 1, visits = v.visits + excluded.visits, fresh = v.fresh + excluded.fresh;
 end;
 $$;
 
@@ -664,6 +668,34 @@ begin
     select coalesce(jsonb_object_agg(k, rows), '{}'::jsonb) from (
       select k, jsonb_agg(jsonb_build_object('name', name, 'views', views, 'visits', visits)
         order by case when k = 'day' then name end desc, views desc) rows from t group by k) g);
+end;
+$$;
+
+-- For the admin web: money and visits day by day, newest first: the last p_days days, today included, but none from
+-- before the site had anything. fresh_from: the day first visits began to be counted.
+create or replace function public.free_report(p_days int) returns jsonb
+language plpgsql stable security definer set search_path = public as $$
+declare
+  today date := (now() at time zone 'Asia/Ho_Chi_Minh')::date;
+  start date;
+begin
+  if not is_admin() then raise exception 'not_found'; end if;
+  start := greatest(today - least(greatest(p_days, 1), 3660) + 1, least(
+    (select min(day) from free_visits), (select min(at at time zone 'Asia/Ho_Chi_Minh')::date from free_payments), today));
+  return (
+    with m as (
+      select (at at time zone 'Asia/Ho_Chi_Minh')::date d, sum(amount) money from free_payments group by 1
+    ), p as (
+      select (paid_at at time zone 'Asia/Ho_Chi_Minh')::date d, count(*) paid from free_invitations where paid_at is not null group by 1
+    ), v as (
+      select day d, sum(visits) visits, sum(fresh) fresh from free_visits where day >= start group by 1
+    )
+    select jsonb_build_object(
+      'fresh_from', (select min(day) from free_visits where fresh > 0),
+      'days', jsonb_agg(jsonb_build_object('day', s.d::date, 'money', coalesce(money, 0), 'paid', coalesce(paid, 0),
+        'visits', coalesce(visits, 0), 'fresh', coalesce(fresh, 0)) order by s.d desc))
+    from generate_series(start, today, interval '1 day') s (d)
+      left join m on m.d = s.d::date left join p on p.d = s.d::date left join v on v.d = s.d::date);
 end;
 $$;
 
@@ -758,7 +790,7 @@ begin
     'free_delete(text, text)', 'free_rsvp(text, text, boolean, int, text, text, boolean)',
     'free_pay_state(text, text)', 'free_paid(text, text, int, text)',
     'free_account(text, text, text, text)', 'free_login(text, text)', 'free_social(text, text, text, text)', 'free_new_link(text)', 'free_new_pass(text)',
-    'free_hit(text, text, text, text, text, text, boolean)', 'free_visits_report(int)',
+    'free_hit(text, text, text, text, text, text, boolean, boolean)', 'free_visits_report(int)', 'free_report(int)',
     'free_open(text, boolean)', 'free_clean()', 'free_list()',
     'free_can_upload(text)', 'free_can_delete(text)'
   ] loop
