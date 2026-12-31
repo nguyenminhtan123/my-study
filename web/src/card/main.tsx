@@ -15,7 +15,7 @@ import { WeddingData } from "@/core/types";
 import { mergeInvitationData } from "./invitations";
 import { nearDone, useNearFirst } from "./near";
 import { code, fetchCard, locked, manageLink, samples } from "./row";
-import "./trial.css";
+import Gate from "./gate";
 
 type Template = ComponentType<{ data: WeddingData }>;
 const components = import.meta.glob<{ default: Template }>("@/templates/t*/index.tsx");
@@ -74,6 +74,7 @@ const shapeOf = (d: WeddingData) =>
 
 const Card = () => {
   const [state, setState] = useState<State>("loading");
+  const [passed, setPassed] = useState(inBook || !!manageLink());
   const [edits, setEdits] = useState<Partial<WeddingData>>({});
 
   useEffect(() => {
@@ -113,7 +114,7 @@ const Card = () => {
     return (
       <div className="iv-page">
         <div className="iv-box">
-          <h1>{manage ? "Thiệp đã hết thời gian dùng thử" : "Thiệp đang tạm khóa"}</h1>
+          <h1>{manage ? "Thiệp đã hết thời gian xem thử" : "Thiệp đang tạm khóa"}</h1>
           <p>
             {manage
               ? "Khách mời tạm thời không mở được thiệp. Thông tin và ảnh vẫn còn đủ."
@@ -148,13 +149,15 @@ const Card = () => {
     );
   }
 
+  if (state.trial && !passed) return <Gate names={`${data.groom} & ${data.bride}`} onOpen={() => setPassed(true)} />;
+
   const { Component } = state;
   return (
     <>
       {(!live || quick) && <MusicPlayer song={data.music} corner after={nearDone} />}
       <Component key={shape} data={data} />
       {!live && <Preloader names={[data.groom, data.bride]} beforeOpen={inBook ? bookOpen : undefined} afterFade />}
-      {state.trial && <p className="trial">Bản dùng thử</p>}
+      {state.trial && <p className="trial">Bản xem thử, chưa kích hoạt</p>}
     </>
   );
 };

@@ -2,6 +2,8 @@ import "@fontsource/great-vibes/latin-400.css";
 import "@fontsource/great-vibes/vietnamese-400.css";
 import "@fontsource/lora/latin-500.css";
 import "@fontsource/lora/vietnamese-500.css";
+import "@fontsource/be-vietnam-pro/latin-400.css";
+import "@fontsource/be-vietnam-pro/vietnamese-400.css";
 import "@fontsource/be-vietnam-pro/latin-600.css";
 import "@fontsource/be-vietnam-pro/vietnamese-600.css";
 import "./desk.css";
@@ -12,9 +14,10 @@ import { createRoot } from "react-dom/client";
 import { WeddingData } from "@/core/types";
 import { buildMapUrl } from "@/core/utils/wedding";
 
+import Gate from "./gate";
 import { readParam } from "./params";
 import { ownPhotos, withPhotos } from "./photos";
-import { code, fetchCard, samples } from "./row";
+import { code, fetchCard, manageLink, samples } from "./row";
 
 // A card on a computer lies open like a book on a plain table. The left page shows the couple's photos one after
 // another, with their names and the guest's under them; the right page is the template, phone-sized. Beside the book
@@ -38,12 +41,13 @@ interface Shown {
   data: Partial<WeddingData>;
   /** the photos are the template's sample ones */
   sample: boolean;
+  trial?: boolean;
 }
 
 const load = async (): Promise<Shown | null> => {
   if (code) {
     const row = await fetchCard();
-    return row && { template: row.template_id, ...(await withPhotos(row.template_id, row.data)) };
+    return row && { template: row.template_id, trial: row.trial, ...(await withPhotos(row.template_id, row.data)) };
   }
   const sample = Object.entries(samples).find(([path]) => path.includes(`/${sampleId}/`))?.[1];
   return sample ? { template: sampleId, data: (await sample()).demoData, sample: true } : null;
@@ -234,6 +238,7 @@ const Desk = () => {
   // null: still asking; "none": unknown card or no network, which the phone view explains by itself
   const [found, setFound] = useState<Shown | "none" | null>(null);
   const card = found === "none" ? null : found;
+  const [passed, setPassed] = useState(!!manageLink());
   useEffect(() => {
     load().then((c) => setFound(c ?? "none"), () => setFound("none"));
   }, []);
@@ -243,6 +248,8 @@ const Desk = () => {
   useEffect(() => {
     if (card?.data.groom) document.title = `Thiệp cưới ${card.data.groom} & ${card.data.bride}`;
   }, [card]);
+
+  if (card?.trial && !passed) return <Gate names={`${card.data.groom} & ${card.data.bride}`} onOpen={() => setPassed(true)} />;
 
   return (
     <main className="desk" data-tone={TONES[card?.template ?? ""] ?? "paper"}>

@@ -167,7 +167,7 @@ const LoginPage = ({ said }: { said: string }) => {
           Quên mật khẩu: nhập mã chuyển khoản, gồm chữ TC và 8 số, có trong lịch sử giao dịch của ngân hàng hoặc MoMo khi hai bạn thanh toán.
         </p>
         <p className="note">
-          Thiệp đang dùng thử chưa có tài khoản. Vui lòng mở lại trên trình duyệt đã tạo thiệp, hoặc dùng link quản lý đã lưu.{" "}
+          Thiệp đang xem thử chưa có tài khoản. Vui lòng mở lại trên trình duyệt đã tạo thiệp, hoặc dùng link quản lý đã lưu.{" "}
           <Link href="/">Về trang chủ</Link>
         </p>
       </main>

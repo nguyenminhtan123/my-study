@@ -7,7 +7,8 @@ import { forgetMine } from "../slide/mine";
 import Pay, { PayInfo } from "./Pay";
 import { SOCIAL_NAME, spaced } from "./Account";
 import { CardKey, forgetCard, rememberCard } from "./store";
-import { CopyButton, Header, Link, go } from "./ui";
+import { money } from "../plan";
+import { CopyButton, Header, Link, Sheet, go } from "./ui";
 
 interface Rsvp {
   name: string;
@@ -55,6 +56,10 @@ const ManagePage = ({ card, back }: { card: CardKey; /** from Google or Zalo: "q
   const [phone, setPhone] = useState("");
   const [social, setSocial] = useState<"" | keyof typeof SOCIAL_NAME>("");
   const [error, setError] = useState("");
+  /** the link being copied while the card is not paid for */
+  const [asking, setAsking] = useState("");
+  /** "pay now" pressed there: opens the payment again each time */
+  const [payNow, setPayNow] = useState(0);
   const [guests, setGuests] = useState("");
 
   const load = () =>
@@ -141,6 +146,16 @@ const ManagePage = ({ card, back }: { card: CardKey; /** from Google or Zalo: "q
   const coming = rsvps.filter((r) => r.attending);
   const people = coming.reduce((n, r) => n + r.party, 0);
 
+  const trial = !!pay?.trial_ends && !pay.paid_at;
+  const guestLink = (text: string, label = "Sao chép") =>
+    trial ? (
+      <button type="button" className="btn small" onClick={() => setAsking(text)}>
+        {label}
+      </button>
+    ) : (
+      <CopyButton text={text} label={label} />
+    );
+
   const remove = async () => {
     const paid = pay?.paid_at ? " Thiệp đã thanh toán, xóa rồi không khôi phục được." : "";
     if (!window.confirm(`Xóa hẳn thiệp này cùng ảnh và lời chúc? Khách mời sẽ không mở được link nữa.${paid}`)) return;
@@ -169,10 +184,34 @@ const ManagePage = ({ card, back }: { card: CardKey; /** from Google or Zalo: "q
       <main className="manage">
         <h1>Thiệp của {namesOf(form)}</h1>
         <p className="lead">
-          {pay?.locked ? "Thiệp và slide đang tạm khóa" : "Thiệp và slide đã sẵn sàng"}
+          {pay?.locked ? "Thiệp và slide đang tạm khóa" : trial ? "Thiệp và slide đã tạo xong, chưa kích hoạt" : "Thiệp và slide đã sẵn sàng"}
           {views > 0 && `, khách đã mở ${views} lần`}.{!pay?.trial_ends && ` Thiệp tự đóng vào ngày ${closes}.`}
         </p>
-        {pay && <Pay card={card} pay={pay} phone={phone} social={social} back={back} closes={closes} onPhone={setPhone} onPaid={load} />}
+        {pay && <Pay key={payNow} card={card} pay={pay} phone={phone} social={social} back={payNow ? "1" : back} closes={closes} onPhone={setPhone} onPaid={load} />}
+        {asking && pay && (
+          <Sheet label="Kích hoạt thiệp" onClose={() => setAsking("")}>
+            <div className="pay">
+              <h2>Kích hoạt trước khi gửi khách</h2>
+              <p className="lead">
+                Thiệp chưa kích hoạt. Khách mời mở link sẽ thấy thông báo "Bản xem thử", chưa gửi được mừng cưới và xác nhận tham dự.
+              </p>
+              <button
+                type="button"
+                className="btn main"
+                onClick={() => {
+                  setAsking("");
+                  setPayNow((n) => n + 1);
+                }}
+              >
+                Kích hoạt {money(pay.price)}
+              </button>
+              <CopyButton text={asking} label="Sao chép link xem thử" />
+              <button type="button" className="btn" onClick={() => setAsking("")}>
+                Để sau
+              </button>
+            </div>
+          </Sheet>
+        )}
         {blanks.length > 0 && (
           <div className="sample">
             <p>
@@ -191,7 +230,7 @@ const ManagePage = ({ card, back }: { card: CardKey; /** from Google or Zalo: "q
             <a href={link} target="_blank" rel="noreferrer">
               {link}
             </a>
-            <CopyButton text={link} />
+            {guestLink(link)}
           </div>
           <div className="row">
             <a className="btn" href={link} target="_blank" rel="noreferrer">
@@ -270,7 +309,7 @@ const ManagePage = ({ card, back }: { card: CardKey; /** from Google or Zalo: "q
               {names.map((n, i) => (
                 <li key={`${n}-${i}`}>
                   <span>{n}</span>
-                  <CopyButton text={`${link}?khach=${encodeURIComponent(n)}`} label="Chép link" />
+                  {guestLink(`${link}?khach=${encodeURIComponent(n)}`, "Chép link")}
                 </li>
               ))}
             </ul>

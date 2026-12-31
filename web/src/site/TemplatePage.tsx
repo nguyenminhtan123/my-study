@@ -4,7 +4,7 @@ import { PAID, TERMS } from "../plan";
 import { PAGES, TemplateInfo } from "./templates";
 import { Header, Link, thumbOf } from "./ui";
 
-export const titleOf = (t: TemplateInfo) => `Mẫu thiệp cưới ${t.name}, ${PAID ? "tự làm online, dùng thử miễn phí" : "tự làm online miễn phí"}`;
+export const titleOf = (t: TemplateInfo) => `Mẫu thiệp cưới ${t.name}, ${PAID ? "tự làm online, xem thử miễn phí" : "tự làm online miễn phí"}`;
 
 /** One template on a page of its own, so it can be found by name and shared. */
 const TemplatePage = ({ template: t }: { template: TemplateInfo }) => {

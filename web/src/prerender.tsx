@@ -10,7 +10,7 @@ import { PAGES } from "./site/templates";
 export const pages = [
   {
     path: "/",
-    title: `Tự làm thiệp cưới online${PAID ? ", dùng thử" : ""} miễn phí · Thiệp Cưới Nhà Tee`,
+    title: `Tự làm thiệp cưới online${PAID ? ", xem thử" : ""} miễn phí · Thiệp Cưới Nhà Tee`,
     about: `Tự làm thiệp cưới online${PAID ? "" : " miễn phí"} với ${PAGES.length} mẫu: chọn mẫu, điền thông tin, thêm ảnh cưới rồi gửi đường link cho khách mời. ${TERMS || "Không cần đăng nhập."}`,
     image: "/thumbs/t26.jpg",
     html: renderToStaticMarkup(<HomePage />),

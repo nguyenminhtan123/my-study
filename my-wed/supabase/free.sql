@@ -396,14 +396,16 @@ begin
 end;
 $$;
 
--- What a guest sees; null when unknown, not published, expired, closed or taken down. "trial": not paid for yet;
+-- What a guest sees; null when unknown, not published, expired, closed or taken down. "trial": not paid for yet,
+-- so without where to send money (a made-up couple could collect it, and it is what makes a card worth paying for);
 -- "locked" and nothing else once the free days are over.
 create or replace function public.free_get(p_code text) returns jsonb
 language sql stable security definer set search_path = public as $$
   select case
     when free_trial(i) < now() then '{"locked": true}'::jsonb
-    else jsonb_build_object('template_id', template_id, 'data', data)
-         || case when free_trial(i) is null then '{}' else '{"trial": true}' end::jsonb
+    when free_trial(i) is null then jsonb_build_object('template_id', template_id, 'data', data)
+    else jsonb_build_object('template_id', template_id, 'trial', true, 'data', data || '{"gifts": {
+      "groom": {"bank": "", "account": "", "owner": "", "qr": ""}, "bride": {"bank": "", "account": "", "owner": "", "qr": ""}}}')
   end
   from free_invitations i
   where code = lower(p_code) and published and not hidden and closed_at is null and expires_at > now();
@@ -692,7 +694,8 @@ create or replace function public.free_rsvp(
 ) returns boolean
 language plpgsql security definer set search_path = public as $$
 begin
-  if free_get(p_code) -> 'data' is null
+  -- answers come with the paid card too
+  if free_get(p_code) -> 'data' is null or free_get(p_code) ? 'trial'
      or (select count(*) from free_rsvps where code = lower(p_code)) >= 1000 then
     return false;
   end if;

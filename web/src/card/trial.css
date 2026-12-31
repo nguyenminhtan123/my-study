@@ -3,14 +3,57 @@
   position: fixed;
   left: 10px;
   bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+  max-width: calc(100vw - 96px);
   z-index: 900;
   margin: 0;
   padding: 5px 11px;
-  border-radius: 999px;
-  background: rgba(255, 246, 230, 0.9);
+  border-radius: 16px;
+  background: rgba(255, 246, 230, 0.94);
   color: #8a2a1c;
   font: 600 12px/1.4 "Be Vietnam Pro", system-ui, sans-serif;
   pointer-events: none;
+}
+
+.gate {
+  position: fixed;
+  inset: 0;
+  z-index: 950;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  padding: 24px;
+  overflow: auto;
+  background: linear-gradient(#ffe6c6, #ffb38c);
+  color: #3a100e;
+  font: 400 17px/1.6 "Be Vietnam Pro", system-ui, sans-serif;
+  text-align: center;
+}
+.gate > div {
+  max-width: 360px;
+}
+.gate h1 {
+  margin: 0 0 12px;
+  font: 600 32px/1.25 "Be Vietnam Pro", system-ui, sans-serif;
+  color: #7a101c;
+}
+.gate p {
+  margin: 0 0 26px;
+}
+.gate button {
+  min-height: 52px;
+  padding: 0 32px;
+  border: 0;
+  border-radius: 999px;
+  background: #cf2a34;
+  color: #fffaf2;
+  font: 600 17px/1 "Be Vietnam Pro", system-ui, sans-serif;
+  cursor: pointer;
+}
+.gate small {
+  display: block;
+  margin-top: 28px;
+  font-size: 14px;
+  color: #6b2c20;
 }
 
 /* the page that says a card is closed */

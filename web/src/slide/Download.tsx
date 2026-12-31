@@ -76,7 +76,7 @@ const Download = ({ show, onClose }: { show: Show; onClose: () => void }) => {
       <h2>Tải video</h2>
       {show.trial ? (
         <p>
-          Bản dùng thử hỗ trợ trình chiếu trực tiếp từ trang này. Tính năng tải video được mở sau khi thanh toán tại trang quản lý thiệp.
+          Bản xem thử hỗ trợ trình chiếu trực tiếp từ trang này. Tính năng tải video được mở sau khi thanh toán tại trang quản lý thiệp.
         </p>
       ) : show.demo ? (
         <p>Đây là slide mẫu. Tạo thiệp để có slide với tên và ảnh của hai bạn.</p>

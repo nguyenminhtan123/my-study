@@ -185,10 +185,10 @@ const Pay = ({ card, pay, phone, social, back, closes, onPhone, onPaid }: {
   return (
     <div className={pay.locked ? "sample locked" : "sample"}>
       <p>
-        <b>{pay.locked ? "Thiệp đã hết thời gian dùng thử." : `Dùng thử còn ${left(pay.trial_ends)}.`}</b>{" "}
+        <b>{pay.locked ? "Thiệp đã hết thời gian xem thử." : `Bản xem thử, còn ${left(pay.trial_ends)}.`}</b>{" "}
         {pay.locked
           ? `Thiệp đang tạm khóa với khách mời, thông tin và ảnh được giữ nguyên. Thiệp hoạt động trở lại ngay sau khi thanh toán ${money(pay.price)}.`
-          : `Thanh toán ${money(pay.price)} một lần để gỡ dòng chữ "Bản dùng thử", tải video slide và duy trì thiệp đến ngày ${closes}.`}
+          : `Khách mời mở link sẽ thấy thông báo "Bản xem thử". Thanh toán ${money(pay.price)} một lần để gỡ thông báo, mở phần mừng cưới, xác nhận tham dự, tải video slide và duy trì thiệp đến ngày ${closes}.`}
       </p>
       <button
         type="button"

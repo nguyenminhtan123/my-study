@@ -314,7 +314,7 @@ const Player = ({ show: card }: { show: Show }) => {
           )}
         </div>
       )}
-      {(show.trial || (show.demo && !live)) && <p className="trial">{show.demo ? "Slide mẫu" : "Bản dùng thử"}</p>}
+      {(show.trial || (show.demo && !live)) && <p className="trial">{show.demo ? "Slide mẫu" : "Bản xem thử"}</p>}
       {box === "save" && <Download show={show} onClose={() => setBox(null)} />}
       {box === "photos" && (
         <Photos
@@ -367,7 +367,7 @@ const Page = () => {
     return (
       <Notice
         title="Slide đang tạm khóa"
-        text={manageLink() ? "Thiệp đã hết thời gian dùng thử. Thông tin và ảnh vẫn còn đủ." : "Vui lòng liên hệ cô dâu chú rể."}
+        text={manageLink() ? "Thiệp đã hết thời gian xem thử. Thông tin và ảnh vẫn còn đủ." : "Vui lòng liên hệ cô dâu chú rể."}
         link={manageLink()}
       />
     );

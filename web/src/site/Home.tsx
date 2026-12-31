@@ -37,20 +37,24 @@ const FAQ = [
   ...(PAID
     ? [
         {
-          q: "Thời gian dùng thử áp dụng như thế nào?",
-          a: `Hai bạn được sử dụng miễn phí ${TRIAL_DAYS} ngày kể từ khi tạo thiệp. Nếu đám cưới diễn ra trong tuần, thời gian dùng thử kết thúc trước ngày cưới 1 ngày. Trong thời gian này, thiệp và slide có dòng chữ "Bản dùng thử" và chưa hỗ trợ tải video.`,
+          q: "Xem thử miễn phí gồm những gì?",
+          a: `Trong ${TRIAL_DAYS} ngày kể từ khi tạo, hai bạn được tạo, chỉnh sửa và xem toàn bộ thiệp cùng slide. Nếu đám cưới diễn ra trong tuần, thời gian xem thử kết thúc trước ngày cưới 1 ngày. Người mở link sẽ thấy thông báo "Bản xem thử"; phần mừng cưới, xác nhận tham dự và tải video được mở sau khi kích hoạt.`,
+        },
+        {
+          q: "Khi nào cần thanh toán?",
+          a: "Trước khi gửi thiệp cho khách mời. Ngay sau khi thanh toán, thông báo xem thử được gỡ bỏ và mọi tính năng hoạt động trên đường link cũ, hai bạn không cần gửi lại link.",
         },
         {
           q: "Thanh toán bằng hình thức nào?",
           a: `Quét mã QR bằng ứng dụng ngân hàng hoặc MoMo, ${money(PRICE)} một lần cho mỗi thiệp. Hệ thống tự động kích hoạt ngay khi nhận được thanh toán, không cần gửi ảnh chuyển khoản.`,
         },
-        { q: "Hết thời gian dùng thử, thiệp có bị xóa không?", a: "Không. Thiệp tạm khóa với khách mời, toàn bộ thông tin và ảnh được giữ nguyên. Sau khi thanh toán, thiệp hoạt động trở lại trên đường link cũ." },
+        { q: "Hết thời gian xem thử, thiệp có bị xóa không?", a: "Không. Thiệp tạm khóa với khách mời, toàn bộ thông tin và ảnh được giữ nguyên. Sau khi thanh toán, thiệp hoạt động trở lại trên đường link cũ." },
       ]
     : []),
   {
     q: "Làm sao mở lại thiệp trên điện thoại khác?",
     a: PAID
-      ? `${SOCIAL.length ? `Khi thanh toán, hai bạn chọn tài khoản ${SOCIAL.map((s) => SOCIAL_NAME[s]).join(", ")} hoặc đặt số điện thoại và mật khẩu.` : "Khi thanh toán, hai bạn đặt số điện thoại và mật khẩu."} Sau đó chọn Đăng nhập trên bất kỳ thiết bị nào để mở lại thiệp. Trong thời gian dùng thử, thiệp được lưu trên trình duyệt đã tạo; để mở ở thiết bị khác, hai bạn dùng link quản lý.`
+      ? `${SOCIAL.length ? `Khi thanh toán, hai bạn chọn tài khoản ${SOCIAL.map((s) => SOCIAL_NAME[s]).join(", ")} hoặc đặt số điện thoại và mật khẩu.` : "Khi thanh toán, hai bạn đặt số điện thoại và mật khẩu."} Sau đó chọn Đăng nhập trên bất kỳ thiết bị nào để mở lại thiệp. Trong thời gian xem thử, thiệp được lưu trên trình duyệt đã tạo; để mở ở thiết bị khác, hai bạn dùng link quản lý.`
       : "Thiệp được lưu trên trình duyệt đã tạo. Để mở ở thiết bị khác, hai bạn dùng link quản lý.",
   },
   { q: "Trình chiếu slide tại tiệc như thế nào?", a: "Mở đường link slide trên máy tính kết nối với màn hình của nhà hàng và nhấn phát. Slide hỗ trợ tối đa 200 ảnh và nhiều bài nhạc. Hai bạn nên tải sẵn video MP4 vào USB để dự phòng khi mạng yếu." },
@@ -180,10 +184,10 @@ const HomePage = () => {
                 <p className="sum">{money(PRICE)}</p>
                 <p>Chỉ bằng một ly cà phê. Thanh toán một lần, không phát sinh chi phí.</p>
                 <a className="btn" href="#mau">
-                  Dùng thử miễn phí
+                  Xem thử miễn phí
                 </a>
                 <p className="terms">
-                  Miễn phí {TRIAL_DAYS} ngày đầu, chưa cần thanh toán.
+                  Xem thử {TRIAL_DAYS} ngày, thanh toán khi gửi khách mời.
                 </p>
               </div>
               <ul className="has">

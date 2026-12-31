@@ -86,8 +86,10 @@ Không mang theo được: bản nháp và ảnh, nhạc khách thêm riêng và
 
 ## Thu phí (bật từ 30/12/2026)
 
-Dùng thử miễn phí 7 ngày kể từ lúc tạo (cưới sớm hơn thì đến trước ngày cưới 1 ngày, ít nhất 2 giờ), sau đó 29.000đ một lần cho cả thiệp và slide. Trong lúc thử, thiệp và slide có dòng "Bản dùng thử",
-chưa tải được video. Hết 7 ngày khách không mở được, dữ liệu vẫn giữ; trả tiền là mở lại ngay, đến 30 ngày sau ngày cưới.
+Dùng thử miễn phí 7 ngày kể từ lúc tạo (cưới sớm hơn thì đến trước ngày cưới 1 ngày, ít nhất 2 giờ), sau đó 29.000đ một lần cho cả thiệp và slide. Trong lúc thử, khách mời mở
+link gặp màn hình "Bản xem thử" trước (`src/card/gate.tsx`; máy của cô dâu chú rể thì không), máy chủ không đưa ra số tài khoản mừng cưới và không
+nhận xác nhận tham dự (`free_get`, `free_rsvp`), chưa tải được video. Lý do: khách mời xem thiệp chủ yếu trong vài ngày đầu, nên nếu bản thử gửi
+được bình thường thì 7 ngày là đủ dùng mà không cần trả tiền. Hết 7 ngày khách không mở được, dữ liệu vẫn giữ; trả tiền là mở lại ngay, đến 30 ngày sau ngày cưới.
 **Thiệp tạo trước lúc bật được miễn phí luôn.**
 
 - Trả tiền: trang quản lý hiện mã VietQR (`src/site/Pay.tsx`, `vietqr.ts`) có sẵn số tiền và mã thiệp `TC` + 8 số. Tiền vào tài khoản ngân hàng,
