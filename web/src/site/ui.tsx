@@ -40,7 +40,7 @@ export const Link = ({ href = "/", ...rest }: AnchorHTMLAttributes<HTMLAnchorEle
 export const Header = ({ children, nav }: { children?: React.ReactNode; nav?: boolean }) => (
   <header className={nav ? "top nav" : "top"}>
     <Link href="/" className="brand">
-      <img src={logo} alt="" width={36} height={36} />
+      <img src={logo} alt="" width={35} height={44} />
       Thiệp Cưới Nhà Tee
     </Link>
     {nav && (
