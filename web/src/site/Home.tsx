@@ -5,6 +5,7 @@ import { templateName } from "./form";
 import { Draft, loadDraft, myCards, recallCards } from "./store";
 import { PAID, PRICE, SOCIAL, TERMS, TRIAL_DAYS, money } from "../plan";
 import { SOCIAL_NAME } from "./Account";
+import { MyCards } from "./Mine";
 import day from "./art/day.webp";
 import phoneBouquet from "./art/phone-t17.webp";
 import phoneSunset from "./art/phone-t01.webp";
@@ -75,7 +76,6 @@ const HomePage = () => {
     // from another page straight to "/#gia": the ready-made page was already there, and has just been drawn again
     if (location.hash) document.querySelector(`[id="${location.hash.slice(1)}"]`)?.scrollIntoView({ behavior: "instant" });
   }, []);
-  const draftNames = draft && [draft.form.groom, draft.form.bride].map((s) => s.trim()).filter(Boolean).join(" & ");
 
   return (
     <>
@@ -97,31 +97,8 @@ const HomePage = () => {
 
         {(draft || cards.length > 0) && (
           <section id="thiep-cua-ban" className="band mine">
-            <h2>Thiệp của bạn</h2>
-            <ul>
-              {draft && (
-                <li>
-                  <span>
-                    <b>{draftNames || "Thiệp chưa đặt tên"}</b>
-                    <small>Đang làm dở, lưu trên máy này</small>
-                  </span>
-                  <Link className="btn small" href={`/?mau=${draft.form.templateId}`}>
-                    Làm tiếp
-                  </Link>
-                </li>
-              )}
-              {cards.map((c) => (
-                <li key={c.code}>
-                  <span>
-                    <b>{c.names}</b>
-                    <small>Đã có link gửi khách</small>
-                  </span>
-                  <Link className="btn small" href={`/?sua=${c.code}#${c.key}`}>
-                    Quản lý
-                  </Link>
-                </li>
-              ))}
-            </ul>
+            <h2>Thiệp của tôi</h2>
+            <MyCards draft={draft} cards={cards} />
           </section>
         )}
 

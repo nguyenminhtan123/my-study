@@ -2,6 +2,8 @@
 // word that only this server can turn into who it is; the database keeps a hash of that (free_social in free.sql).
 //   POST /api/vao {by, code?, key?}   where to go; with a card, that card is put in the account
 //   GET  /api/vao/google, /zalo       coming back
+//   POST /api/vao/giu {code, key}     puts a new card in the account this browser is logged in to
+//   POST /api/vao/ra                  logs out
 // Settings (Cloudflare → Pages → Variables): GOOGLE_ID, GOOGLE_SECRET, ZALO_ID, ZALO_SECRET, SOCIAL_KEY.
 const url64 = (bytes) => btoa(String.fromCharCode(...bytes)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 const random = () => url64(crypto.getRandomValues(new Uint8Array(32)));
@@ -43,6 +45,40 @@ const BY = {
   },
 };
 
+// Logged in: who it is, signed so that nobody can write one, and never shown to the page. "da-vao" only tells the page
+// that there is one.
+const DAYS = 400 * 86400; // the most browsers allow
+const signKey = (env) => crypto.subtle.importKey("raw", new TextEncoder().encode(`phien:${env.SOCIAL_KEY}`), { name: "HMAC", hash: "SHA-256" }, false, ["sign", "verify"]);
+const session = (value, age) => [
+  `phien=${value}; Path=/api/vao; Max-Age=${age}; HttpOnly; Secure; SameSite=Lax`,
+  `da-vao=${value.split(":")[0]}; Path=/; Max-Age=${age}; Secure; SameSite=Lax`,
+];
+const enter = async (env, who) => {
+  const said = `${who}:${Date.now()}`;
+  return session(`${said}:${url64(new Uint8Array(await crypto.subtle.sign("HMAC", await signKey(env), new TextEncoder().encode(said))))}`, DAYS);
+};
+const whoIs = async (request, env) => {
+  const m = /(?:^|;\s*)phien=((google|zalo):[\w-]{4,64}):(\d+):([\w-]{43})(?:;|$)/.exec(request.headers.get("cookie") ?? "");
+  if (!m || !env.SOCIAL_KEY || Date.now() - Number(m[3]) > DAYS * 1000) return null;
+  const sign = Uint8Array.from(atob(m[4].replace(/-/g, "+").replace(/_/g, "/")), (c) => c.charCodeAt(0));
+  return (await crypto.subtle.verify("HMAC", await signKey(env), sign, new TextEncoder().encode(`${m[1]}:${m[3]}`))) ? m[1] : null;
+};
+const isCard = (code, key) => /^[a-z0-9-]{8,64}$/.test(code) && /^[a-z0-9]{32,64}$/.test(key);
+
+/** free_social: with a card puts it in the account, without gives the cards of the account. */
+const ask = async (env, who, card) => {
+  const KEY = env.VITE_SUPABASE_ANON_KEY;
+  const res = await fetch(`${env.VITE_SUPABASE_URL}/rest/v1/rpc/free_social`, {
+    method: "POST",
+    headers: { apikey: KEY, Authorization: `Bearer ${KEY}`, "Content-Type": "application/json" },
+    body: JSON.stringify({ p_secret: env.SOCIAL_KEY, p_who: who, p_code: card?.code ?? null, p_key: card?.key ?? null }),
+    signal: AbortSignal.timeout(8000),
+  });
+  const cards = await res.json();
+  if (!res.ok) throw new Error(`free_social ${res.status} ${cards?.message}`);
+  return cards;
+};
+
 const cookie = (value, age) => `vao=${value}; Path=/api/vao; Max-Age=${age}; HttpOnly; Secure; SameSite=Lax`;
 
 export const start = async (request, env) => {
@@ -50,7 +86,7 @@ export const start = async (request, env) => {
   if (request.headers.get("origin") !== origin) return new Response(null, { status: 403 });
   const { by, code, key } = (await request.json().catch(() => null)) ?? {};
   const way = Object.hasOwn(BY, by) && BY[by];
-  const card = /^[a-z0-9-]{8,64}$/.test(code) && /^[a-z0-9]{32,64}$/.test(key) ? { code, key } : null;
+  const card = isCard(code, key) ? { code, key } : null;
   if (!way || !way.ready(env) || (code && !card)) return new Response(null, { status: 400 });
   const [state, verifier] = [random(), random()];
   const challenge = url64(new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(verifier))));
@@ -58,6 +94,30 @@ export const start = async (request, env) => {
     { to: way.go(env, `${origin}/api/vao/${by}`, state, challenge) },
     { headers: { "Cache-Control": "no-store", "Set-Cookie": cookie(btoa(JSON.stringify({ by, state, verifier, card })), 600) } },
   );
+};
+
+/** /api/vao/giu, /api/vao/ra */
+export const stay = async (request, env) => {
+  const { origin, pathname } = new URL(request.url);
+  if (request.headers.get("origin") !== origin) return new Response(null, { status: 403 });
+  const headers = new Headers({ "Cache-Control": "no-store" });
+  const out = (status) => {
+    session("", 0).forEach((c) => headers.append("Set-Cookie", c));
+    return new Response(null, { status, headers });
+  };
+  if (pathname === "/api/vao/ra") return out(204);
+  if (pathname !== "/api/vao/giu") return new Response(null, { status: 404 });
+  const { code, key } = (await request.json().catch(() => null)) ?? {};
+  if (!isCard(code, key)) return new Response(null, { status: 400 });
+  const who = await whoIs(request, env);
+  if (!who) return out(401);
+  try {
+    await ask(env, who, { code, key });
+    return new Response(null, { status: 204, headers });
+  } catch (e) {
+    console.error("giu", e.message);
+    return new Response(null, { status: 502, headers });
+  }
 };
 
 export const back = async (request, env) => {
@@ -71,31 +131,23 @@ export const back = async (request, env) => {
   }
   const card = was?.card;
   // what comes after # stays in the browser
-  const to = (said, cards) =>
-    new Response(null, {
-      status: 302,
-      headers: {
-        "Cache-Control": "no-store",
-        "Set-Cookie": cookie("", 0),
-        Location: card ? `/?sua=${card.code}&tra=${said}#${card.key}` : `/?vao=${said}${cards ? `#${encodeURIComponent(JSON.stringify(cards))}` : ""}`,
-      },
+  const to = (said, cards, signed = []) => {
+    const headers = new Headers({
+      "Cache-Control": "no-store",
+      Location: card ? `/?sua=${card.code}&tra=${said}#${card.key}` : `/?vao=${said}${cards ? `#${encodeURIComponent(JSON.stringify(cards))}` : ""}`,
     });
+    [cookie("", 0), ...signed].forEach((c) => headers.append("Set-Cookie", c));
+    return new Response(null, { status: 302, headers });
+  };
   const code = url.searchParams.get("code");
   if (!Object.hasOwn(BY, by) || was?.by !== by || was.state !== url.searchParams.get("state")) return to("loi");
   // they changed their mind
   if (!code) return to("1");
   try {
-    const who = await BY[by].who(env, `${url.origin}/api/vao/${by}`, code, was.verifier);
-    const KEY = env.VITE_SUPABASE_ANON_KEY;
-    const res = await fetch(`${env.VITE_SUPABASE_URL}/rest/v1/rpc/free_social`, {
-      method: "POST",
-      headers: { apikey: KEY, Authorization: `Bearer ${KEY}`, "Content-Type": "application/json" },
-      body: JSON.stringify({ p_secret: env.SOCIAL_KEY, p_who: `${by}:${who}`, p_code: card?.code ?? null, p_key: card?.key ?? null }),
-      signal: AbortSignal.timeout(8000),
-    });
-    const cards = await res.json();
-    if (!res.ok) throw new Error(`free_social ${res.status} ${cards?.message}`);
-    return card ? to("qr") : cards.length ? to("xong", cards) : to("trong");
+    const who = `${by}:${await BY[by].who(env, `${url.origin}/api/vao/${by}`, code, was.verifier)}`;
+    const cards = await ask(env, who, card);
+    const signed = await enter(env, who);
+    return card ? to("qr", null, signed) : to("xong", cards, signed);
   } catch (e) {
     console.error("vao", by, e.message);
     return to("loi");

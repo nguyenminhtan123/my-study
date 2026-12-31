@@ -493,6 +493,20 @@ small {
 .mine small {
   display: block;
 }
+/* logged in, no card yet */
+.mine .none {
+  display: grid;
+  justify-items: center;
+  gap: 18px;
+  margin-top: 24px;
+  padding: 48px 20px;
+  border-radius: 24px;
+  background: var(--tile);
+  text-align: center;
+}
+.mine .none p {
+  margin: 0;
+}
 .guests span:first-child {
   overflow-wrap: anywhere;
 }
@@ -1163,6 +1177,9 @@ summary::-webkit-details-marker {
 .sample .btn:not(.main),
 .mine .btn:not(.main) {
   background: var(--card);
+}
+.mine .row .btn:not(.main) {
+  background: #ffd2d8;
 }
 .sample.locked {
   background: #ffc4cc;

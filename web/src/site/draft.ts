@@ -51,7 +51,7 @@ export const useDraft = (templateId?: string) => {
     window.clearTimeout(timer.current);
     unsaved.current = null;
     const { groom, bride } = filled(form);
-    rememberCard({ ...card, names: `${groom} & ${bride}` });
+    rememberCard({ ...card, names: `${groom} & ${bride}`, mark: "moi" });
     await clearDraft();
     visit(`/tao-xong/${form.templateId}`);
     go(`/?sua=${card.code}#${card.key}`, true);

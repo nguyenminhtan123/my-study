@@ -2,7 +2,7 @@ import { FormEvent, ReactNode, useEffect, useState } from "react";
 
 import { explain, rpc } from "../api";
 import { SOCIAL } from "../plan";
-import { CardKey, MyCard, keepAll } from "./store";
+import { CardKey, MyCard, enterByPhone, keepAll, markSaved } from "./store";
 import { Header, Link, go } from "./ui";
 
 /** "0901234567" → "0901 234 567" */
@@ -118,14 +118,16 @@ export const join = async (card: { code: string; key: string }, phone: string, p
   const said = await rpc<"ok" | "wrong" | "wait">("free_account", { p_code: card.code, p_key: card.key, p_phone: phone, p_pass: pass });
   if (said === "wait") return WAIT;
   if (said === "wrong") return "Số điện thoại này đã có tài khoản. Vui lòng nhập đúng mật khẩu đã đặt.";
+  markSaved(card.code);
+  enterByPhone();
 };
 
 const enter = (cards: MyCard[]) => {
   keepAll(cards);
-  go(cards.length === 1 ? `/?sua=${cards[0].code}#${cards[0].key}` : "/#thiep-cua-ban", true);
+  go("/?vao=toi", true);
 };
 
-/** Back from Google or Zalo with the cards after the #: done before the page is drawn. */
+/** Back from Google or Zalo with the cards after the # (none for a new account): done before the page is drawn. */
 export const arrive = () => {
   if (new URLSearchParams(location.search).get("vao") !== "xong") return;
   try {
@@ -149,8 +151,7 @@ const LoginPage = ({ said }: { said: string }) => {
       <Header />
       <main className="manage login">
         <h1>Đăng nhập</h1>
-        <p className="lead">Dùng tài khoản đã chọn khi thanh toán để mở lại thiệp của hai bạn.</p>
-        {said === "trong" && <p role="alert" className="error">Tài khoản này chưa lưu thiệp nào. Vui lòng chọn tài khoản khác, hoặc dùng số điện thoại.</p>}
+        <p className="lead">Đăng nhập để mở lại thiệp trên mọi thiết bị. Chưa có tài khoản, hai bạn vẫn tạo thiệp được ngay.</p>
         {said === "loi" && <p role="alert" className="error">Chưa đăng nhập được. Vui lòng thử lại.</p>}
         <AccountForm
           action="Đăng nhập"
@@ -158,16 +159,15 @@ const LoginPage = ({ said }: { said: string }) => {
             const r = await rpc<{ said: "ok" | "wrong" | "wait"; cards?: MyCard[] }>("free_login", { p_phone: phone, p_pass: pass });
             if (r.said === "wait") return WAIT;
             if (r.said === "wrong") return "Số điện thoại hoặc mật khẩu chưa đúng.";
-            const cards = r.cards ?? [];
-            if (!cards.length) return "Tài khoản này chưa có thiệp nào.";
-            enter(cards);
+            enterByPhone();
+            enter(r.cards ?? []);
           }}
         />
         <p className="note">
           Quên mật khẩu: nhập mã chuyển khoản, gồm chữ TC và 8 số, có trong lịch sử giao dịch của ngân hàng hoặc MoMo khi hai bạn thanh toán.
         </p>
         <p className="note">
-          Thiệp đang xem thử chưa có tài khoản. Vui lòng mở lại trên trình duyệt đã tạo thiệp, hoặc dùng link quản lý đã lưu.{" "}
+          Thiệp chưa lưu vào tài khoản chỉ có trên trình duyệt đã tạo, hoặc mở bằng link quản lý.{" "}
           <Link href="/">Về trang chủ</Link>
         </p>
       </main>

@@ -5,7 +5,7 @@ import { clean } from "../api/clean.js";
 import { hit } from "../api/hit.js";
 import { mine } from "../api/mine.js";
 import { pay } from "../api/pay.js";
-import { back, start } from "../api/social.js";
+import { back, start, stay } from "../api/social.js";
 
 // programs that name themselves are kept off the pages that make cards (the same list as in vercel.json)
 const ROBOT =
@@ -44,6 +44,7 @@ const answer = async ({ request, env }) => {
   if (path === "/api/pay") return request.method === "POST" ? pay(request, env) : no();
   if (path === "/api/hit") return request.method === "POST" ? hit(request, env) : no();
   if (path === "/api/vao") return request.method === "POST" ? start(request, env) : no();
+  if (path.startsWith("/api/vao/") && request.method === "POST") return stay(request, env);
   if (path.startsWith("/api/vao/")) return request.method === "GET" ? back(request, env) : no();
   if (path === "/api/mine") return request.method === "POST" || is("GET") ? mine(request) : no();
   if (path === "/api/clean") return is("GET") ? clean(env) : no();

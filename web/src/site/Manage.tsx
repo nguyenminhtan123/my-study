@@ -6,7 +6,7 @@ import { Form, blanksOf, filled, formFromCard } from "./form";
 import { forgetMine } from "../slide/mine";
 import Pay, { PayInfo } from "./Pay";
 import { SOCIAL_NAME, spaced } from "./Account";
-import { CardKey, forgetCard, rememberCard } from "./store";
+import { CardKey, forgetCard, logOut, loggedIn, markSaved, rememberCard, saveToAccount } from "./store";
 import { money } from "../plan";
 import { CopyButton, Header, Link, Sheet, go } from "./ui";
 
@@ -83,7 +83,9 @@ const ManagePage = ({ card, back }: { card: CardKey; /** from Google or Zalo: "q
       (e) => setError(explain(e)),
     );
   useEffect(() => {
-    load();
+    if (back === "qr") markSaved(card.code);
+    // made while logged in: into the account first, so that paying does not ask for one
+    Promise.race([saveToAccount(card.code), new Promise((ok) => setTimeout(ok, 5000))]).then(load);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -351,12 +353,13 @@ const ManagePage = ({ card, back }: { card: CardKey; /** from Google or Zalo: "q
             <button
               type="button"
               className="btn"
-              onClick={() => {
+              onClick={async () => {
+                if (loggedIn()) await logOut();
                 forgetCard(card.code);
                 go("/", true);
               }}
             >
-              Đăng xuất khỏi thiết bị này
+              Đăng xuất
             </button>
           )}
           <button type="button" className="btn danger" onClick={remove}>

@@ -101,13 +101,16 @@ nhận xác nhận tham dự (`free_get`, `free_rsvp`), chưa tải được vid
 - Thiệp đã trả tiền chỉ sửa được lỗi tên, không đổi cả hai tên sang cặp khác (`couple`, `free_save`). Slide mẫu không tải được video; phóng to
   slide ở trang xem thử có dòng "Bản xem thử".
 - **Tài khoản** (`site/Account.tsx`, `free_account`, `free_login`): chỉ hỏi ở bước thanh toán, bằng số điện thoại và mật khẩu, không gửi OTP
-  (tốn phí). Trang Đăng nhập (`/?vao=1`) cấp một khóa quản lý mới cho thiết bị đó. Sai 5 lần thì khóa 15 phút. Mật khẩu lưu dạng bcrypt;
+  (tốn phí). Trang Đăng nhập (`/?vao=1`) cấp một khóa quản lý mới cho thiết bị đó, rồi
+  mở **Thiệp của tôi** (`/?vao=toi`, `site/Mine.tsx`; chưa có thiệp thì trống). Sai 5 lần thì khóa 15 phút. Mật khẩu lưu dạng bcrypt;
   tài khoản tự xóa cùng thiệp cuối cùng.
 - Quên mật khẩu: ô mật khẩu nhận cả mã chuyển khoản `TC` + 8 số của thiệp đã trả tiền (có trong lịch sử ngân hàng của khách).
 - **Google, Zalo** (`api/social.js`, `free_social`): nút tròn chỉ hiện khi biến build `VITE_SOCIAL` có tên (`google`, `zalo` hoặc `google,zalo`).
   Biến trên Cloudflare Pages: `GOOGLE_ID`, `GOOGLE_SECRET`, `ZALO_ID`, `ZALO_SECRET`, `SOCIAL_KEY` (mã băm của khóa này nằm ở
   `free_plan.social_hash`). Địa chỉ quay về khai với Google/Zalo: `https://thiepcuoinhatee.pages.dev/api/vao/google` và `/api/vao/zalo`.
   Google không cho đăng nhập trong trình duyệt của Zalo, Facebook nên nút Google ẩn ở đó. Zalo chưa thử với ứng dụng thật.
+- Đăng nhập Google/Zalo được giữ trong cookie `phien` (máy chủ ký bằng `SOCIAL_KEY`, trang không đọc được). Thiệp tạo trong lúc đó tự vào
+  tài khoản (`POST /api/vao/giu`), nên lúc thanh toán không hỏi nữa. Đăng xuất chỉ gỡ khỏi máy những thiệp đã nằm trong tài khoản.
 - Trong thời gian dùng thử, danh sách thiệp nằm trong trình duyệt và trong cookie do máy chủ đặt (`api/mine.js`), vì Safari xóa dữ liệu
   trang tự lưu sau 7 ngày không ghé.
 - Khách quên mật khẩu hoặc mất link: trang admin → Thiệp khách tự làm → **Đặt lại mật khẩu** hoặc **Cấp link quản lý**. Số điện thoại không

@@ -17,6 +17,7 @@ import TemplatePage from "./TemplatePage";
 import { takeOver } from "./store";
 import { pageAt } from "./templates";
 import { visit } from "../track";
+import MinePage from "./Mine";
 import { Header, onRoute } from "./ui";
 
 const Robot = () => (
@@ -29,7 +30,7 @@ const Robot = () => (
   </>
 );
 
-// "/": gallery · "/mau/<name>": one template · "?thu=t33": quick look at the card and slideshow · "?mau=t33": the whole form · "?sua=<code>#<key>": manage a card · "?vao=1": log in
+// "/": gallery · "/mau/<name>": one template · "?thu=t33": quick look at the card and slideshow · "?mau=t33": the whole form · "?sua=<code>#<key>": manage a card · "?vao=1": log in · "?vao=toi": one's cards
 const Site = () => {
   const [url, setUrl] = useState(location.href);
   useEffect(() => onRoute(() => setUrl(location.href)), []);
@@ -43,6 +44,7 @@ const Site = () => {
 
   const code = searchParams.get("sua");
   if (code) return <ManagePage key={code} back={searchParams.get("tra") ?? ""} card={{ code, key: hash.slice(1) }} />;
+  if (searchParams.get("vao") === "toi") return <MinePage />;
   if (searchParams.has("vao")) return <LoginPage said={searchParams.get("vao") ?? ""} />;
   const known = (key: string) => TEMPLATES.find((t) => t.id === searchParams.get(key))?.id;
   const [quick, whole] = [known("thu"), known("mau")];

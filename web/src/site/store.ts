@@ -7,6 +7,8 @@ export interface CardKey {
 }
 export interface MyCard extends CardKey {
   names: string;
+  /** "moi": made in this browser, in no account yet; "luu": in an account; none: opened here with its edit link */
+  mark?: "moi" | "luu";
 }
 export interface Draft {
   form: Form;
@@ -65,7 +67,7 @@ const keep = (cards: MyCard[]) => {
   fetch("/api/mine", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ cards }), keepalive: true }).catch(() => undefined);
 };
 /** Cards handed over by logging in: first in the list, with their new keys. */
-export const keepAll = (cards: MyCard[]) => keep([...cards, ...myCards().filter((c) => !cards.some((n) => n.code === c.code))]);
+export const keepAll = (cards: MyCard[]) => keep([...cards.map((c) => ({ ...c, mark: "luu" as const })), ...myCards().filter((c) => !cards.some((n) => n.code === c.code))]);
 /** The list, from the cookie when the browser has erased its own copy. */
 export const recallCards = async (): Promise<MyCard[]> => {
   const here = myCards();
@@ -76,9 +78,42 @@ export const recallCards = async (): Promise<MyCard[]> => {
 };
 export const rememberCard = (card: MyCard) => {
   const [first, ...rest] = myCards();
+  const mark = card.mark ?? [first, ...rest].find((c) => c?.code === card.code)?.mark;
+  card = { ...card, ...(mark && { mark }) };
   // opened again: nothing new to keep
-  if (first?.code === card.code && first.key === card.key && first.names === card.names && /(^|;\s*)co-thiep=1/.test(document.cookie)) return;
+  if (first?.code === card.code && first.key === card.key && first.names === card.names && first.mark === card.mark && /(^|;\s*)co-thiep=1/.test(document.cookie)) return;
   keep([card, ...[first, ...rest].filter((c) => c && c.code !== card.code)]);
+};
+/** The card is in an account now: logging out may take it off this browser. */
+export const markSaved = (code: string) => {
+  const cards = myCards();
+  if (cards.some((c) => c.code === code && c.mark !== "luu")) keep(cards.map((c) => (c.code === code ? { ...c, mark: "luu" } : c)));
+};
+
+// ---------- logged in: with Google or Zalo the server keeps who it is (api/social.js), with a phone number only the cards
+const SAID = /(?:^|;\s*)da-vao=(google|zalo|sdt)/;
+/** "" when not; the pages are also drawn at build time, where there is no document */
+export const loggedIn = () => (typeof document === "undefined" ? "" : (SAID.exec(document.cookie)?.[1] ?? "")) as "" | "google" | "zalo" | "sdt";
+export const enterByPhone = () => {
+  if (!loggedIn()) document.cookie = `da-vao=sdt; Path=/; Max-Age=${400 * 86400}; Secure; SameSite=Lax`;
+};
+/** Puts the cards made here in the Google or Zalo account, once. A card that came with someone's link is left alone. */
+export const saveToAccount = async (code?: string) => {
+  const by = loggedIn();
+  if (by !== "google" && by !== "zalo") return;
+  await recallCards();
+  for (const c of myCards().filter((c) => c.mark === "moi" && (!code || c.code === code))) {
+    const ok = await fetch("/api/vao/giu", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ code: c.code, key: c.key }) })
+      .then((r) => r.ok)
+      .catch(() => false);
+    if (ok) markSaved(c.code);
+  }
+};
+/** Takes the cards of the account off this browser; the ones that are only here stay. */
+export const logOut = async () => {
+  await fetch("/api/vao/ra", { method: "POST" }).catch(() => undefined);
+  document.cookie = "da-vao=; Path=/; Max-Age=0; Secure; SameSite=Lax";
+  keep(myCards().filter((c) => c.mark !== "luu"));
 };
 export const forgetCard = (code: string) => keep(myCards().filter((c) => c.code !== code));
 

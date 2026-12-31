@@ -1,6 +1,7 @@
 import { AnchorHTMLAttributes, MouseEvent, useEffect, useRef, useState } from "react";
 
 import { PAID } from "../plan";
+import { loggedIn } from "./store";
 
 // my-wed/src/static/thumbs as WebP, less than half the size: `python3 thumbs.py` after a template is added
 const thumbs = import.meta.glob<string>("./thumbs/*.webp", {
@@ -45,8 +46,8 @@ export const Header = ({ children, nav }: { children?: React.ReactNode; nav?: bo
         <a href="/#slide">Slide cưới</a>
         {PAID && <a href="/#gia">Giá</a>}
         <a href="/#hoi-dap">Hỏi đáp</a>
-        <Link href="/?vao=1" className="in">
-          Đăng nhập
+        <Link href={loggedIn() ? "/?vao=toi" : "/?vao=1"} className="in">
+          {loggedIn() ? "Thiệp của tôi" : "Đăng nhập"}
         </Link>
         <a href="/#mau" className="btn main small">
           Chọn mẫu
