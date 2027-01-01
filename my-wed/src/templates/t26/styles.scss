@@ -238,7 +238,9 @@ $redpaper: url("@/static/t26/paper-red.webp");
 .t26-cover-names {
   display: flex;
   flex-direction: column;
-  margin-top: 8px;
+  // the gold is painted only inside the box: room for the swashes of the handwriting
+  margin: calc(8px - 0.15em) -0.3em -0.15em;
+  padding: 0.15em 0.3em;
   font-family: var(--k-script);
   font-size: 54px;
   font-weight: 400;
