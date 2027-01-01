@@ -11,8 +11,10 @@ out = here / "src/fonts"
 out.mkdir(exist_ok=True)
 looks = re.findall(r'kind: "(\w+)", title: "([^"]*)", sub: "([^"]*)"', (here / "src/occasions.ts").read_text())
 words = {k: (t.replace("\\n", ""), s) for k, t, s in looks}
+# the occasions' names, large on the games' first screen
+titles = "".join(re.findall(r'^    title: "([^"]*)"', (here / "src/occasions.ts").read_text(), re.M))
 FONTS = {
-    "Lobster": ("lobster", 400, words["goat"][0]),
+    "Lobster": ("lobster", 400, words["goat"][0] + titles),
     "Pattaya": ("pattaya", 400, "".join(words["tray"])),
     "Yeseva One": ("yeseva-one", 400, words["foil"][0]),
     "Playfair Display": ("playfair-display", 600, words["goat"][1] + words["foil"][1]),

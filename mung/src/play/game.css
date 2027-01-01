@@ -2,7 +2,7 @@
   position: fixed;
   inset: 0;
   overflow: hidden;
-  background: #b3141d url("./nen.webp") 50% 100% / cover;
+  background: #b3141d 50% 100% / cover;
   color: #fff3d6;
   text-align: center;
   touch-action: none;
@@ -22,7 +22,7 @@
     left: 50%;
     width: min(480px, 62vh);
     margin-left: max(-240px, -31vh);
-    box-shadow: 0 0 0 100vmax #8a0d15;
+    box-shadow: 0 0 0 100vmax var(--t-deep);
   }
 }
 .t-sound {
@@ -35,7 +35,7 @@
   padding: 11px;
   border: 0;
   border-radius: 50%;
-  background: rgba(110, 8, 14, 0.55);
+  background: var(--t-deep);
   cursor: pointer;
 }
 .t-sound svg {
@@ -61,15 +61,15 @@
 .t-to,
 .t-start h1 {
   text-shadow:
-    2px 0 #a30f18,
-    -2px 0 #a30f18,
-    0 2px #a30f18,
-    0 -2px #a30f18,
-    1.5px 1.5px #a30f18,
-    -1.5px 1.5px #a30f18,
-    1.5px -1.5px #a30f18,
-    -1.5px -1.5px #a30f18,
-    0 5px 8px rgba(110, 5, 12, 0.6);
+    2px 0 var(--t-deep),
+    -2px 0 var(--t-deep),
+    0 2px var(--t-deep),
+    0 -2px var(--t-deep),
+    1.5px 1.5px var(--t-deep),
+    -1.5px 1.5px var(--t-deep),
+    1.5px -1.5px var(--t-deep),
+    -1.5px -1.5px var(--t-deep),
+    0 5px 9px rgba(110, 5, 12, 0.45);
 }
 .t-to {
   font: 700 32px/1.15 "Dancing Script", cursive;
@@ -78,13 +78,14 @@
 .t-start h1 {
   margin: 6px 0 8px;
   color: #fff3cf;
-  font: 400 clamp(44px, 14vw, 62px)/1.12 "Lobster", cursive;
+  font: 400 clamp(42px, 13vw, 58px)/1.14 "Lobster", cursive;
+  text-wrap: balance;
   letter-spacing: 0;
 }
 .t-start h1 + p {
   padding: 4px 14px;
   border-radius: 99px;
-  background: rgba(120, 8, 14, 0.6);
+  background: var(--t-deep);
 }
 .t-go {
   display: flex;
@@ -113,19 +114,26 @@
     transform: scale(1.05);
   }
 }
-.t-skip,
-.t-more button,
-.t-more a {
-  min-height: 48px;
-  margin-top: 12px;
-  padding: 0 12px;
+.t-skip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 46px;
+  margin-top: 18px;
+  padding: 0 18px;
   border: 0;
-  background: none;
+  border-radius: 99px;
+  background: var(--t-deep);
   color: #fff3d6;
   font-weight: 600;
-  text-decoration: underline;
-  text-underline-offset: 4px;
+  text-decoration: none;
   cursor: pointer;
+}
+.t-pass {
+  position: absolute;
+  z-index: 3;
+  top: calc(14px + env(safe-area-inset-top, 0px));
+  right: 68px;
+  margin: 0;
 }
 @media (max-height: 680px) {
   .t-start {
@@ -147,7 +155,7 @@
   left: 18px;
   padding: 4px 16px;
   border-radius: 99px;
-  background: rgba(110, 8, 14, 0.55);
+  background: var(--t-deep);
   font-size: 18px;
   font-weight: 600;
   pointer-events: none;
@@ -206,13 +214,18 @@
 }
 .t-envelope img {
   width: auto;
-  height: min(46vh, 380px);
+  max-width: min(74vw, 340px);
+  max-height: min(46vh, 380px);
   margin: 0 auto;
   animation: t-shake 1.8s 1s ease-in-out infinite;
 }
 .t-envelope span {
   display: block;
-  margin-top: 16px;
+  width: fit-content;
+  margin: 16px auto 0;
+  padding: 6px 18px;
+  border-radius: 99px;
+  background: var(--t-deep);
   font-size: 18px;
   font-weight: 600;
 }
@@ -283,7 +296,8 @@
   top: 50%;
   left: 50%;
   width: auto;
-  height: min(46vh, 380px);
+  max-width: min(74vw, 340px);
+  max-height: min(46vh, 380px);
   pointer-events: none;
   transform: translate(-50%, -50%);
   animation: t-away 1s 0.25s cubic-bezier(0.6, 0, 0.9, 0.5) both;
@@ -299,11 +313,11 @@
   align-items: baseline;
   gap: 10px;
 }
-.t-more a {
-  display: inline-flex;
-  align-items: center;
-}
 .t-hint {
+  margin-top: 8px;
+  padding: 3px 14px;
+  border-radius: 99px;
+  background: var(--t-deep);
   font-size: 15px;
   pointer-events: none;
 }

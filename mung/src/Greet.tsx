@@ -10,7 +10,7 @@ import "./fonts/fonts.css";
 import "./site.css";
 import "./greet.css";
 
-import { CSSProperties, Suspense, lazy, useEffect, useRef, useState } from "react";
+import { Suspense, lazy, useEffect, useRef, useState } from "react";
 
 import Card, { Cover, colours, lookOf } from "./Card";
 import { Letter, MAX, pack, unpack } from "./letter";
@@ -50,7 +50,7 @@ export const GreetList = () => {
       <main>
         <section className="band g-list">
           <h1>{LIST_TITLE}</h1>
-          <p className="lead">Chọn một dịp, viết lời chúc rồi gửi đường link. Miễn phí, không cần đăng nhập.</p>
+          <p className="lead">Người nhận chơi một trò nhỏ rồi mở lời chúc của bạn. Miễn phí, không cần đăng nhập.</p>
           <Grid list={OCCASIONS} />
         </section>
       </main>
@@ -88,26 +88,24 @@ export const GreetMaker = ({ occasion: o }: { occasion: Occasion }) => {
           <h1>Thiệp {o.name}</h1>
           <div className="g-stage">
             <Card occasion={o} letter={letter} open={open} onToggle={() => setOpen(!open)} />
-            <p className="note">{open ? "Chạm vào thiệp để xem bìa" : "Chạm vào thiệp để xem bên trong"}</p>
-            {o.looks.length > 1 && (
-              <div className="g-looks" role="group" aria-label="Chọn mẫu bìa">
-                {o.looks.map((look, i) => (
-                  <button
-                    key={look.art}
-                    type="button"
-                    aria-pressed={letter.look === i}
-                    aria-label={`Mẫu ${i + 1}`}
-                    onClick={() => {
-                      setLetter({ ...letter, look: i });
-                      setOpen(false);
-                    }}
-                  >
-                    <Cover occasion={o} look={look} small />
-                    {look.game && <span className="g-tag">Có trò chơi</span>}
-                  </button>
-                ))}
-              </div>
-            )}
+            <p className="note">{`Người nhận chơi “${lookOf(o, letter.look).play}” rồi đọc lời chúc`}</p>
+            <div className="g-looks" role="group" aria-label="Chọn mẫu thiệp">
+              {o.looks.map((look, i) => (
+                <button
+                  key={look.art}
+                  type="button"
+                  aria-pressed={letter.look === i}
+                  aria-label={`Mẫu ${i + 1}: ${look.play}`}
+                  onClick={() => {
+                    setLetter({ ...letter, look: i });
+                    setOpen(false);
+                  }}
+                >
+                  <Cover occasion={o} look={look} small />
+                  <span className="g-tag">{look.play}</span>
+                </button>
+              ))}
+            </div>
           </div>
           <form className="g-form" onSubmit={(e) => e.preventDefault()} onFocus={(e) => e.target.matches("input, textarea") && setOpen(true)}>
             <label className="field">
@@ -139,7 +137,7 @@ export const GreetMaker = ({ occasion: o }: { occasion: Occasion }) => {
                 )}
                 <CopyButton text={link} label="Sao chép link thiệp" />
                 <a className="btn small" href={path} target="_blank" rel="noreferrer">
-                  {lookOf(o, letter.look).game ? "Chơi thử như người nhận" : "Xem như người nhận"}
+                  Chơi thử như người nhận
                 </a>
               </div>
             ) : (
@@ -158,39 +156,16 @@ export const GreetMaker = ({ occasion: o }: { occasion: Occasion }) => {
   );
 };
 
-const PIECES = Array.from({ length: 26 }, (_, i) => ({
-  "--x": `${(i * 37 + 5) % 100}vw`,
-  "--size": `${9 + ((i * 7) % 11)}px`,
-  "--time": `${6 + ((i * 5) % 6)}s`,
-  "--wait": `${-((i * 1.7) % 9)}s`,
-  "--sway": `${((i * 29) % 90) - 45}px`,
-}) as CSSProperties);
-
-const Game = lazy(() => import("./tet/Game"));
+const Game = lazy(() => import("./play/Game"));
 
 /** What the receiver sees. */
 export const GreetView = ({ occasion: o, letter }: { occasion: Occasion; letter: Letter }) => {
   useTitle(letter.to.trim() ? `Gửi ${letter.to.trim()} · ${o.title}` : o.title);
-  const [open, setOpen] = useState(false);
   const look = lookOf(o, letter.look);
-  if (look.game)
-    return (
-      <Suspense fallback={<main className="g-view" style={colours(look)} />}>
-        <Game letter={letter} back={pathOf(o)} />
-      </Suspense>
-    );
   return (
-    <main className="g-view" style={colours(look)}>
-      {open && (
-        <div className={`g-fall ${o.fall}`} aria-hidden="true">
-          {PIECES.map((style, i) => (
-            <i key={i} style={style} />
-          ))}
-        </div>
-      )}
-      <Card occasion={o} letter={letter} open={open} onToggle={() => setOpen(!open)} />
-      <p className="g-hint">{open ? <a href="/">Làm một tấm thiệp để gửi lại</a> : "Chạm vào thiệp để mở"}</p>
-    </main>
+    <Suspense fallback={<main className="g-view" style={colours(look)} />}>
+      <Game occasion={o} look={look} letter={letter} />
+    </Suspense>
   );
 };
 

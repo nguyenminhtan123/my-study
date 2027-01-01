@@ -12,8 +12,10 @@ Nhánh chính: `main-mung`, tách khỏi thiệp cưới (`main`).
 - Một dịp có nhiều mẫu bìa (Tết có 3): thêm vào `looks` **ở cuối**, không đổi thứ tự hay xóa, vì link đã gửi nhớ số thứ tự của mẫu.
   Hai mẫu Tết có con dê và chữ "Đinh Mùi" chỉ hợp năm 2027.
 - Bìa có kiểu chữ riêng (`kind`) chỉ tải đúng những chữ cái nó dùng: đổi chữ trên bìa thì chạy lại `python3 fonts.py`.
-- Mẫu Tết số 1 mở bằng trò chơi **Dê hứng lộc** (`src/tet/`, bật bằng `game: true` trong `looks`): 15 giây kéo dê hứng lộc, không ai thua, rồi mở lì xì đọc
-  lời chúc và bắn pháo hoa; ai không muốn chơi bấm "Xem lời chúc luôn". Chỉ tải khi mở đúng mẫu này. Âm thanh do trình duyệt tự tạo, không dính bản quyền.
+- Mỗi dịp 3 mẫu, mẫu nào cũng mở bằng một trò chơi nhỏ rồi mới tới lời chúc (`src/play/`). Không ai thua; không muốn chơi thì bấm "Xem lời chúc luôn".
+  `games.ts` là 12 kiểu chơi, `themes.ts` là nội dung từng mẫu (tên theo `art` trong `occasions.ts`), `stage.ts` là phần chung (khung vẽ, pháo hoa, chữ bay).
+  Hình: `play/art` (đồ vật đã tách nền), `play/bg` (nền, một tấm mỗi mẫu). Chỉ tải khi mở đúng mẫu. Âm thanh do trình duyệt tự tạo, không dính bản quyền.
+- Đổi tên dịp hoặc chữ bìa: chạy lại `python3 fonts.py`. Đổi ảnh bìa: `python3 small.py`.
 - Lượt truy cập: trang admin → **Báo cáo**, các trang `/thiep-mung...`; số tổng ở đó cộng cả web này lẫn web thiệp cưới.
 - Đổi tên miền: sửa `SITE` trong `prerender.mjs`.
 

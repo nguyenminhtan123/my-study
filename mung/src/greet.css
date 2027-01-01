@@ -128,6 +128,14 @@
   font-size: 3.7cqw;
   letter-spacing: 0.14em;
 }
+.cut .g-title {
+  text-shadow:
+    0.03em 0.03em #a3171d,
+    -0.03em 0.03em #a3171d,
+    0.03em -0.03em #a3171d,
+    -0.03em -0.03em #a3171d,
+    0 0.06em 0.12em rgba(110, 5, 12, 0.6);
+}
 .g-looks {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -319,76 +327,9 @@
   padding: 28px 20px;
   background: radial-gradient(circle at 50% 35%, rgba(255, 255, 255, 0.34), transparent 70%) var(--g-paper);
 }
-.g-view .g-card {
-  z-index: 1;
-  width: min(100%, 400px, calc((100vh - 130px) * 0.75));
-}
-.g-hint,
-.g-hint a {
-  display: flex;
-  align-items: center;
-  min-height: 44px;
-  color: var(--g-ink);
-  font-weight: 600;
-}
-.g-fall {
-  position: absolute;
-  inset: 0;
-  overflow: hidden;
-  pointer-events: none;
-}
-.g-fall i {
-  position: absolute;
-  top: -30px;
-  left: var(--x);
-  width: var(--size);
-  height: var(--size);
-  background: #fff1ea;
-  animation: g-fall var(--time) linear var(--wait) infinite;
-}
-@keyframes g-fall {
-  from {
-    transform: translate3d(0, 0, 0) rotate(0);
-  }
-  to {
-    transform: translate3d(var(--sway), calc(100vh + 60px), 0) rotate(420deg);
-  }
-}
-.g-fall i:nth-child(3n) {
-  background: #ffc2cb;
-}
-.g-fall i:nth-child(3n + 1) {
-  background: #ffe08a;
-}
-.g-fall.confetti i {
-  border-radius: 2px;
-  height: calc(var(--size) * 0.55);
-}
-.g-fall.petal i {
-  border-radius: 90% 10% 80% 20%;
-}
-.g-fall.petal i:nth-child(3n + 1) {
-  background: #ff9db0;
-}
-.g-fall.snow i {
-  border-radius: 50%;
-  background: #fff;
-}
-.g-fall.heart i {
-  background: #ffdbe0;
-  clip-path: path("M8 15C-3 7 1-1 8 3.5 15-1 19 7 8 15Z");
-  width: 16px;
-  height: 16px;
-}
-.g-fall.heart i:nth-child(2n) {
-  background: #c81f35;
-}
 @media (prefers-reduced-motion: reduce) {
   .g-door,
   .g-card.open .g-door {
     transition: opacity 0.2s;
-  }
-  .g-fall {
-    display: none;
   }
 }

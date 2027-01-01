@@ -4,14 +4,14 @@
   font-weight: 400;
   font-display: swap;
   src: url("./lobster-latin.woff2") format("woff2");
-  unicode-range: U+0020, U+0043, U+004D, U+004E, U+0063, U+0067, U+0068, U+0069, U+006D, U+006E, U+00FA;
+  unicode-range: U+0020, U+0030, U+0031, U+0032, U+0033, U+0038, U+0043, U+0047, U+004D, U+004E, U+0054, U+0061, U+0063, U+0067, U+0068, U+0069, U+006C, U+006D, U+006E, U+006F, U+0072, U+0073, U+0074, U+0075, U+0076, U+0079, U+00E0, U+00E1, U+00E2, U+00EA, U+00F4, U+00FA, U+1EA7, U+1EAD;
 }
 @font-face {
   font-family: "Lobster";
   font-weight: 400;
   font-display: swap;
   src: url("./lobster-vietnamese.woff2") format("woff2");
-  unicode-range: U+0103, U+1EDB, U+1EEB;
+  unicode-range: U+0103, U+0111, U+01A1, U+01B0, U+1EDB, U+1EDD, U+1EEB, U+1EED;
 }
 @font-face {
   font-family: "Pattaya";
