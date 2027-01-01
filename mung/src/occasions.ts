@@ -14,6 +14,8 @@ export type Look = {
   kind?: string;
   title?: string;
   sub?: string;
+  /** opens with a game (src/tet) instead of folding open */
+  game?: boolean;
 };
 export type Occasion = {
   /** the address (/<id>) and the name of the picture a shared link shows: public/anh */
@@ -99,7 +101,7 @@ export const OCCASIONS: Occasion[] = [
     name: "Tết",
     title: "Chúc mừng năm mới",
     looks: [
-      { art: "tet-de", paper: "#c0262a", ink: LIGHT, kind: "goat", title: "Chúc Mừng\nNăm Mới", sub: "ĐINH MÙI 2027" },
+      { art: "tet-de", paper: "#c0262a", ink: LIGHT, kind: "goat", title: "Chúc Mừng\nNăm Mới", sub: "ĐINH MÙI 2027", game: true },
       { art: "tet-mam", paper: "#d31a1f", ink: LIGHT, kind: "tray", title: "Tết", sub: "Sum vầy, đủ đầy" },
       { art: "tet-nhu", paper: "#b81216", ink: LIGHT, kind: "foil", title: "Xuân\nĐinh Mùi", sub: "AN KHANG THỊNH VƯỢNG" },
     ],

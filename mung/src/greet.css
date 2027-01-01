@@ -144,6 +144,16 @@
 .g-looks button[aria-pressed="true"] {
   border-color: var(--red);
 }
+.g-tag {
+  display: block;
+  padding: 6px 0 4px;
+  color: var(--red-deep);
+  font-size: 13px;
+  font-weight: 600;
+}
+.g-looks {
+  align-items: start;
+}
 .g-looks .g-cover {
   aspect-ratio: 3 / 4;
   border-radius: 8px;

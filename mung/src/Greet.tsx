@@ -10,7 +10,7 @@ import "./fonts/fonts.css";
 import "./site.css";
 import "./greet.css";
 
-import { CSSProperties, useEffect, useRef, useState } from "react";
+import { CSSProperties, Suspense, lazy, useEffect, useRef, useState } from "react";
 
 import Card, { Cover, colours, lookOf } from "./Card";
 import { Letter, MAX, pack, unpack } from "./letter";
@@ -103,6 +103,7 @@ export const GreetMaker = ({ occasion: o }: { occasion: Occasion }) => {
                     }}
                   >
                     <Cover occasion={o} look={look} small />
+                    {look.game && <span className="g-tag">Có trò chơi</span>}
                   </button>
                 ))}
               </div>
@@ -138,7 +139,7 @@ export const GreetMaker = ({ occasion: o }: { occasion: Occasion }) => {
                 )}
                 <CopyButton text={link} label="Sao chép link thiệp" />
                 <a className="btn small" href={path} target="_blank" rel="noreferrer">
-                  Xem như người nhận
+                  {lookOf(o, letter.look).game ? "Chơi thử như người nhận" : "Xem như người nhận"}
                 </a>
               </div>
             ) : (
@@ -165,12 +166,21 @@ const PIECES = Array.from({ length: 26 }, (_, i) => ({
   "--sway": `${((i * 29) % 90) - 45}px`,
 }) as CSSProperties);
 
+const Game = lazy(() => import("./tet/Game"));
+
 /** What the receiver sees. */
 export const GreetView = ({ occasion: o, letter }: { occasion: Occasion; letter: Letter }) => {
   useTitle(letter.to.trim() ? `Gửi ${letter.to.trim()} · ${o.title}` : o.title);
   const [open, setOpen] = useState(false);
+  const look = lookOf(o, letter.look);
+  if (look.game)
+    return (
+      <Suspense fallback={<main className="g-view" style={colours(look)} />}>
+        <Game letter={letter} back={pathOf(o)} />
+      </Suspense>
+    );
   return (
-    <main className="g-view" style={colours(lookOf(o, letter.look))}>
+    <main className="g-view" style={colours(look)}>
       {open && (
         <div className={`g-fall ${o.fall}`} aria-hidden="true">
           {PIECES.map((style, i) => (

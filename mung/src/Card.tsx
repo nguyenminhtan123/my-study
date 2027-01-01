@@ -18,17 +18,21 @@ export const Cover = ({ occasion: o, look = o.looks[0], small }: { occasion: Occ
   </span>
 );
 
+export const Words = ({ letter }: { letter: Letter }) => (
+  <div className={letter.text.length > 170 ? "g-words long" : "g-words"}>
+    {letter.to.trim() && <p className="g-to">Gửi {letter.to.trim()},</p>}
+    <p className="g-text">{letter.text.trim()}</p>
+    {letter.from.trim() && <p className="g-from">{letter.from.trim()}</p>}
+  </div>
+);
+
 /** The folded card: the cover turns on its left edge, the words are inside. */
 const Card = ({ occasion: o, letter, open, onToggle }: { occasion: Occasion; letter: Letter; open: boolean; onToggle: () => void }) => {
   const look = lookOf(o, letter.look);
   return (
     <div className={open ? "g-card open" : "g-card"} style={colours(look)} onClick={onToggle}>
       <div className="g-inside" aria-hidden={!open}>
-        <div className={letter.text.length > 170 ? "g-words long" : "g-words"}>
-          {letter.to.trim() && <p className="g-to">Gửi {letter.to.trim()},</p>}
-          <p className="g-text">{letter.text.trim()}</p>
-          {letter.from.trim() && <p className="g-from">{letter.from.trim()}</p>}
-        </div>
+        <Words letter={letter} />
         <div className={`g-strip ${look.kind ?? ""}`} style={{ backgroundImage: `url(${artOf(look)})` }} />
       </div>
       <button type="button" className="g-door" aria-expanded={open} aria-label={open ? "Gấp thiệp lại" : `Mở thiệp: ${o.title}`}>

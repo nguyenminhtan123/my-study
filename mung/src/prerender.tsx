@@ -2,6 +2,7 @@
 import { renderToStaticMarkup } from "react-dom/server";
 
 import { GreetList, GreetMaker, LIST_TITLE, titleOf } from "./Greet";
+import gameArt from "./tet/nen.webp";
 import { OCCASIONS, artOf, pathOf } from "./occasions";
 
 export const pages = [
@@ -19,7 +20,7 @@ export const pages = [
     image: `/anh/${o.id}.jpg`,
     // the link of a finished card is this same page: what a chat app shows is for the one who receives it
     share: { title: o.title, about: `Một tấm thiệp ${o.name} dành cho bạn. Chạm để mở.` },
-    covers: o.looks.map(artOf),
+    covers: o.looks.map((l) => (l.game ? gameArt : artOf(l))),
     html: renderToStaticMarkup(<GreetMaker occasion={o} />),
   })),
 ];

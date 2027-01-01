@@ -1,0 +1,317 @@
+.t-game {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  background: #b3141d url("./nen.webp") 50% 100% / cover;
+  color: #fff3d6;
+  text-align: center;
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.t-game canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+/* a wide screen shows it as on a phone */
+@media (min-width: 600px) {
+  .t-game {
+    right: auto;
+    left: 50%;
+    width: min(480px, 62vh);
+    margin-left: max(-240px, -31vh);
+    box-shadow: 0 0 0 100vmax #8a0d15;
+  }
+}
+.t-sound {
+  position: absolute;
+  z-index: 3;
+  top: calc(14px + env(safe-area-inset-top, 0px));
+  right: 12px;
+  width: 46px;
+  height: 46px;
+  padding: 11px;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(110, 8, 14, 0.55);
+  cursor: pointer;
+}
+.t-sound svg {
+  display: block;
+  fill: #ffe6ad;
+}
+.t-sound .line {
+  fill: none;
+  stroke: #ffe6ad;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+.t-start {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: max(11vh, 76px) 20px 0;
+  font-weight: 600;
+}
+/* cream letters cut out of red paper: they pass over the moon and over the sky */
+.t-to,
+.t-start h1 {
+  text-shadow:
+    2px 0 #a30f18,
+    -2px 0 #a30f18,
+    0 2px #a30f18,
+    0 -2px #a30f18,
+    1.5px 1.5px #a30f18,
+    -1.5px 1.5px #a30f18,
+    1.5px -1.5px #a30f18,
+    -1.5px -1.5px #a30f18,
+    0 5px 8px rgba(110, 5, 12, 0.6);
+}
+.t-to {
+  font: 700 32px/1.15 "Dancing Script", cursive;
+  overflow-wrap: anywhere;
+}
+.t-start h1 {
+  margin: 6px 0 8px;
+  color: #fff3cf;
+  font: 400 clamp(44px, 14vw, 62px)/1.12 "Lobster", cursive;
+  letter-spacing: 0;
+}
+.t-start h1 + p {
+  padding: 4px 14px;
+  border-radius: 99px;
+  background: rgba(120, 8, 14, 0.6);
+}
+.t-go {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-top: 9vh;
+}
+.t-btn {
+  min-width: 210px;
+  min-height: 60px;
+  padding: 0 34px;
+  border: 0;
+  border-radius: 99px;
+  background: linear-gradient(#ffe9a8, #ffc64a);
+  box-shadow:
+    0 5px 0 #b9741a,
+    0 14px 24px rgba(80, 0, 5, 0.45);
+  color: #96101a;
+  font-size: 21px;
+  font-weight: 600;
+  cursor: pointer;
+  animation: t-beat 1.4s ease-in-out infinite;
+}
+@keyframes t-beat {
+  50% {
+    transform: scale(1.05);
+  }
+}
+.t-skip,
+.t-more button,
+.t-more a {
+  min-height: 48px;
+  margin-top: 12px;
+  padding: 0 12px;
+  border: 0;
+  background: none;
+  color: #fff3d6;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+@media (max-height: 680px) {
+  .t-start {
+    padding-top: 56px;
+  }
+  .t-to {
+    font-size: 25px;
+  }
+  .t-start h1 {
+    font-size: 42px;
+  }
+  .t-go {
+    margin-top: 5vh;
+  }
+}
+.t-count {
+  position: absolute;
+  top: calc(18px + env(safe-area-inset-top, 0px));
+  left: 18px;
+  padding: 4px 16px;
+  border-radius: 99px;
+  background: rgba(110, 8, 14, 0.55);
+  font-size: 18px;
+  font-weight: 600;
+  pointer-events: none;
+}
+.t-count b {
+  display: inline-block;
+  color: #ffe08a;
+  font-size: 26px;
+  animation: t-pop 0.25s;
+}
+@keyframes t-pop {
+  40% {
+    transform: scale(1.5);
+  }
+}
+
+.t-gift,
+.t-read {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  padding: 64px 20px 20px;
+  pointer-events: none;
+}
+.t-gift > *,
+.t-read button,
+.t-read a {
+  pointer-events: auto;
+}
+.t-score {
+  color: #96101a;
+  font-size: 19px;
+  font-weight: 600;
+  padding: 10px 22px;
+  border-radius: 20px;
+  background: #fff3d6;
+}
+.t-score b {
+  font-size: 26px;
+}
+.t-score span {
+  display: block;
+  font-size: 15px;
+}
+.t-envelope {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+  animation: t-drop 0.8s cubic-bezier(0.2, 1.3, 0.5, 1) both;
+}
+.t-envelope img {
+  width: auto;
+  height: min(46vh, 380px);
+  margin: 0 auto;
+  animation: t-shake 1.8s 1s ease-in-out infinite;
+}
+.t-envelope span {
+  display: block;
+  margin-top: 16px;
+  font-size: 18px;
+  font-weight: 600;
+}
+@keyframes t-drop {
+  from {
+    transform: translateY(-100vh) rotate(-14deg);
+  }
+}
+@keyframes t-shake {
+  0%,
+  40%,
+  100% {
+    transform: none;
+  }
+  8%,
+  24% {
+    transform: rotate(-4deg) scale(1.03);
+  }
+  16%,
+  32% {
+    transform: rotate(4deg) scale(1.03);
+  }
+}
+
+.t-read {
+  gap: 4px;
+}
+.t-out {
+  position: relative;
+  width: min(100%, 370px);
+}
+.t-letter {
+  display: flex;
+  overflow: hidden auto;
+  min-height: 300px;
+  max-height: calc(100vh - 210px);
+  border-radius: 14px;
+  background:
+    linear-gradient(#ffe7df, transparent 12%),
+    #fff7f0;
+  box-shadow:
+    inset 0 0 0 7px #fff7f0,
+    inset 0 0 0 8.5px #e3a33c,
+    0 22px 44px rgba(80, 0, 5, 0.5);
+  color: #6d0d18;
+  text-align: left;
+  pointer-events: auto;
+  animation: t-rise 1.1s cubic-bezier(0.2, 0.9, 0.3, 1) both;
+}
+/* the letter comes up out of the envelope, which then drops away */
+@keyframes t-rise {
+  from {
+    clip-path: inset(0 0 100% 0);
+    transform: translateY(75%) scale(0.72);
+  }
+  55% {
+    clip-path: inset(0 0 0 0);
+    transform: translateY(-6%) scale(0.92);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+    transform: none;
+  }
+}
+.t-empty {
+  position: absolute;
+  z-index: 1;
+  top: 50%;
+  left: 50%;
+  width: auto;
+  height: min(46vh, 380px);
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+  animation: t-away 1s 0.25s cubic-bezier(0.6, 0, 0.9, 0.5) both;
+}
+@keyframes t-away {
+  to {
+    visibility: hidden;
+    transform: translate(-50%, 110vh) rotate(9deg);
+  }
+}
+.t-more {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+.t-more a {
+  display: inline-flex;
+  align-items: center;
+}
+.t-hint {
+  font-size: 15px;
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .t-game * {
+    animation: none !important;
+  }
+  .t-empty {
+    display: none;
+  }
+}
