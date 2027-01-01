@@ -1,6 +1,6 @@
 # Web thiệp mừng
 
-https://thiepmungnhatee.pages.dev: chọn dịp, viết lời chúc, gửi link. Miễn phí, không đăng nhập. Dùng chung logo và bộ đếm lượt với `web/`.
+https://thiepmungnhatee.pages.dev: chọn dịp, viết lời chúc, gửi link. Miễn phí, không đăng nhập. Không dùng file nào của thiệp cưới (`web/`, `my-wed/`, `admin/`).
 
 Nhánh chính: `main-mung`, tách khỏi thiệp cưới (`main`).
 

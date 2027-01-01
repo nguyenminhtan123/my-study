@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 
-import { visit } from "../../web/src/track";
+import { visit } from "./track";
 import Greet from "./Greet";
 import { occasionAt } from "./occasions";
 import { onRoute } from "./ui";

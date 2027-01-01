@@ -1,6 +1,6 @@
 import { AnchorHTMLAttributes, MouseEvent, useEffect, useState } from "react";
 
-import logo from "../../web/src/site/logo.svg";
+import logo from "./logo.svg";
 
 const WEDDING = "https://thiepcuoinhatee.pages.dev";
 
