@@ -266,4 +266,5 @@ Trang public để ai cũng tự làm thiệp từ các mẫu có sẵn, không 
 Web riêng, địa chỉ riêng để marketing, miễn phí: thiệp sinh nhật, 8/3, 20/10, 20/11, Noel, Tết, Valentine, Trung thu. Không có trong
 Mini App. Chủ repo chốt dùng tên miễn phí `thiepmungnhatee.pages.dev`. Chi tiết ở `mung/README.md`.
 
-- [ ] Deploy `mung/` trước, rồi mới deploy `web/` (menu của `web/` có link sang).
+- [x] `mung/` đã lên mạng 01/01/2027.
+- [ ] Deploy `web/` để menu thiệp cưới có link sang.

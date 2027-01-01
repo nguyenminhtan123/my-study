@@ -14,3 +14,6 @@ https://thiepmungnhatee.pages.dev: chọn dịp, viết lời chúc, gửi link.
 
 `npm install && npm run dev`. Cloudflare Pages: project `thiepmungnhatee`, thư mục gốc `mung`, build `npm run build`, thư mục ra `dist`, biến
 `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` (chỉ để đếm lượt), `NODE_VERSION=22`.
+
+Project đã tắt tự deploy: đẩy lên `main` không làm web đổi. Muốn cập nhật (khi chủ repo nói): Cloudflare → project → **Create deployment** từ nhánh
+`main`, hoặc gọi API `POST /pages/projects/thiepmungnhatee/deployments` với `branch=main`.
