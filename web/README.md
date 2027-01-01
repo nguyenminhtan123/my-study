@@ -40,6 +40,16 @@ khách mời. Không cần đăng nhập.
   điện thoại, bên cạnh chỉ có nút Chỉ đường và Lưu lịch. Màu nền theo mẫu nằm ở `TONES`; mẫu mới không khai thì dùng kem vàng.
   Thứ tự: thiệp tải xong → trang trái mở hẳn → màn hình chờ mờ hết → hiệu ứng trong thiệp và ảnh bên trái mới chạy.
 
+## Thiệp mừng (`/thiep-mung`)
+
+Thiệp sinh nhật, 8/3, 20/10, 20/11, Noel, Tết, Valentine, Trung thu. Tách hẳn khỏi thiệp cưới, mã nguồn ở `src/greet/`. Miễn phí.
+
+- `/thiep-mung`: chọn dịp; `/thiep-mung/<dịp>`: viết thiệp; `/thiep-mung/<dịp>#<nội dung>`: người nhận mở thiệp.
+- Tên và lời chúc nằm ngay trong link, sau dấu `#` (`letter.ts`): không dùng Supabase, máy chủ không nhận được lời chúc. Vì vậy
+  thiệp không hết hạn, nhưng không sửa được sau khi gửi và chưa có ảnh riêng của khách.
+- Thêm một dịp: thêm một mục trong `occasions.ts`, tranh 3:4 vào `src/greet/art/<dịp>.webp` (một phần ba trên để trống cho chữ) và ảnh
+  ngang cho khung xem trước của Zalo vào `public/mung/<dịp>.jpg`. Trang, sitemap tự có theo.
+
 ## Dữ liệu
 
 `my-wed/supabase/free.sql`: bảng `free_*` và kho ảnh `free`, tách hẳn khỏi thiệp của shop. Thiệp miễn phí **không mở

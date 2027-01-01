@@ -260,3 +260,9 @@ Trang public để ai cũng tự làm thiệp từ các mẫu có sẵn, không 
 - Phần mừng cưới của mọi mẫu: không có số tài khoản và QR thì hiện lời cảm ơn; chỉ một bên có thì chỉ hiện bên đó. Mẫu 1
   không còn hiện mã QR giả trên thiệp thật (chỉ hiện ở bản xem mẫu).
 - [ ] Chạy `free.sql` trên Supabase và deploy (chờ chủ repo).
+
+### Thiệp mừng các dịp lễ (`/thiep-mung`)
+
+Trang riêng trên web (không có trong Mini App) để làm thiệp sinh nhật, 8/3, 20/10, 20/11, Noel, Tết, Valentine, Trung thu. Chi tiết ở `web/README.md`.
+
+- [ ] Chủ repo duyệt giao diện rồi deploy.

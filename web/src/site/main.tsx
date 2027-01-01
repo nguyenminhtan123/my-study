@@ -17,6 +17,8 @@ import TemplatePage from "./TemplatePage";
 import { takeOver } from "./store";
 import { pageAt } from "./templates";
 import { visit } from "../track";
+import Greet from "../greet/Greet";
+import { GREET } from "../greet/occasions";
 import MinePage from "./Mine";
 import { Header, onRoute } from "./ui";
 
@@ -30,7 +32,7 @@ const Robot = () => (
   </>
 );
 
-// "/": gallery · "/mau/<name>": one template · "?thu=t33": quick look at the card and slideshow · "?mau=t33": the whole form · "?sua=<code>#<key>": manage a card · "?vao=1": log in · "?vao=toi": one's cards
+// "/": gallery · "/mau/<name>": one template · "?thu=t33": quick look at the card and slideshow · "?mau=t33": the whole form · "?sua=<code>#<key>": manage a card · "?vao=1": log in · "?vao=toi": one's cards · "/thiep-mung": greeting cards for other occasions
 const Site = () => {
   const [url, setUrl] = useState(location.href);
   useEffect(() => onRoute(() => setUrl(location.href)), []);
@@ -53,6 +55,7 @@ const Site = () => {
   if ((quick || whole) && navigator.webdriver) return <Robot />;
   if (quick) return <QuickPage key={`thu-${quick}`} templateId={quick} />;
   if (whole) return <CreatePage key={`mau-${whole}`} templateId={whole} />;
+  if (pathname === GREET || pathname.startsWith(`${GREET}/`)) return <Greet pathname={pathname} hash={hash} />;
   const page = pageAt(pathname);
   if (page) return <TemplatePage key={page.id} template={page} />;
   return <HomePage />;

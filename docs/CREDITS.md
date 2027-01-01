@@ -112,6 +112,7 @@ Video đồng hoa do chủ repo tự làm và cho phép dùng: bản thử ở `
 | `butterfly.webp` | Bướm trắng | Màn hình đầu |
 | `gift.webp` | Bó hoa dại gói giấy kraft | Quà mừng |
 | `glade.webp` | Đồng hoa nắng chiều | Địa điểm, cuối thiệp |
+| `web/src/greet/art/*.webp`, `web/public/mung/*.jpg` | Thiệp mừng (`/thiep-mung`) | Tranh cắt giấy cho 8 dịp, do AI vẽ (FLUX.2 [klein] 4B, Apache 2.0, Cloudflare Workers AI của chủ repo) |
 
 ## Mẫu 3 · Trầu cau (`my-wed/design/t03/art/`, chép sang `src/static/t03/`)
 

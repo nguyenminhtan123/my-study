@@ -46,6 +46,7 @@ export const Header = ({ children, nav }: { children?: React.ReactNode; nav?: bo
     {nav && (
       <nav aria-label="Trong trang">
         <a href="/#slide">Slide cưới</a>
+        <Link href="/thiep-mung">Thiệp mừng</Link>
         {PAID && <a href="/#gia">Giá</a>}
         <a href="/#hoi-dap">Hỏi đáp</a>
         <Link href={loggedIn() ? "/?vao=toi" : "/?vao=1"} className="in">
