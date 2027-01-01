@@ -3,7 +3,7 @@
 :root {
   --bg: #360713;
   --raise: #4d0b1b;
-  --card: rgba(255, 70, 92, 0.15);
+  --card: rgba(246, 32, 62, 0.17);
   --field: rgba(40, 2, 10, 0.55);
   --ink: #fff4f1;
   --muted: #ffc4c0;
@@ -331,7 +331,7 @@ main {
   padding: 16px 18px;
   border: 1px solid var(--line);
   border-radius: 18px;
-  background: linear-gradient(150deg, rgba(255, 96, 112, 0.36), rgba(255, 70, 92, 0.12));
+  background: linear-gradient(150deg, rgba(244, 48, 74, 0.46), rgba(246, 32, 62, 0.16));
 }
 .stats dt {
   color: var(--muted);
@@ -837,52 +837,135 @@ details summary {
 }
 
 /* ---------- payment ---------- */
-.pay {
+/* ---------- what to do, and the money ---------- */
+.todo {
   display: grid;
-  gap: 16px;
-  max-width: 640px;
+  gap: 8px;
+  margin-bottom: 24px;
 }
-.pay .head,
-.pay p {
+.todo p {
   margin: 0;
 }
-.pay .card {
-  display: grid;
-  gap: 14px;
-}
-.pay label {
-  display: grid;
-  gap: 6px;
-  color: var(--muted);
-  font-size: 14px;
-}
-.pay label > * {
-  color: var(--ink);
-}
-/* smaller, and iPhones zoom in on the field */
-.pay input,
-.pay select {
-  font-size: 16px;
-}
-.pay ul {
-  display: grid;
-  gap: 10px;
-  margin: 0;
-  padding-left: 18px;
-}
-.pay .paid-in {
+.todo a {
   display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 2px 16px;
-  padding-top: 12px;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 10px 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: rgba(228, 30, 60, 0.3);
+  color: var(--ink);
+  font-weight: 600;
+  text-decoration: none;
+}
+.todo a:hover {
+  border-color: var(--line-strong);
+}
+.todo b {
+  min-width: 30px;
+  padding: 2px 8px;
+  border-radius: 99px;
+  background: rgba(255, 84, 104, 0.45);
+  text-align: center;
+}
+.todo .now b {
+  background: var(--red);
+  color: #fff;
+}
+.todo span {
+  margin-left: auto;
+  color: var(--pink);
+  font-size: 20px;
+}
+.money {
+  margin-top: 16px;
+}
+.money p {
+  margin: 6px 0;
+}
+.money ul {
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.money li {
+  display: grid;
+  grid-template-columns: 110px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 6px 14px;
+  padding: 12px 0;
   border-top: 1px solid var(--line);
 }
-.paid-in b {
-  color: var(--ok);
+.money li:first-child {
+  border: 0;
+}
+.money small {
+  display: block;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 400;
+}
+.pick {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 8px;
+}
+.pick .search,
+.pick p {
+  grid-column: 1 / -1;
+  margin: 4px 0;
+}
+.pick button {
+  justify-content: flex-start;
+  background: rgba(228, 30, 60, 0.3);
+  text-align: left;
+}
+.pick .thumb {
+  width: 34px;
+  height: 46px;
+  border-radius: 6px;
 }
 
-/* ---------- narrower screens ---------- */
+/* one guest card, opened */
+.guest {
+  grid-template-columns: auto minmax(0, 1fr) auto;
+}
+.more {
+  grid-column: 1 / -1;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+.more dl {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 10px 16px;
+  margin: 0 0 12px;
+}
+.more dt {
+  color: var(--muted);
+}
+.more dd {
+  margin: 0;
+  font-weight: 600;
+}
+.more .row {
+  margin-top: 14px;
+}
+.side nav .apart {
+  margin-top: 14px;
+}
+.side nav .apart::before {
+  content: "";
+  position: absolute;
+  inset: -10px 12px auto;
+  border-top: 1px solid var(--line);
+}
+.side nav a {
+  position: relative;
+}
+
 @media (max-width: 1100px) {
   .item {
     grid-template-columns: auto minmax(0, 1fr);
@@ -958,6 +1041,12 @@ details summary {
   .has-bar .side nav {
     display: none;
   }
+  .side nav .apart {
+    margin: 0;
+  }
+  .side nav .apart::before {
+    display: none;
+  }
   .stats {
     grid-template-columns: 1fr 1fr;
     gap: 10px;
@@ -1005,6 +1094,20 @@ details summary {
   .item {
     gap: 14px;
     padding: 14px;
+  }
+  .money li {
+    grid-template-columns: 84px minmax(0, 1fr);
+  }
+  .money li > .row {
+    grid-column: 1 / -1;
+  }
+  .money li > .link {
+    grid-column: 2;
+    justify-self: start;
+  }
+  .more .row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
   }
   .item .actions {
     display: grid;

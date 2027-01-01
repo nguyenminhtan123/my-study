@@ -1,199 +1,182 @@
-import { FormEvent, useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
+import { Card, Payment, STATE, findCards, getCards, getPayments, isLost, money, names, sortPayment, stateOf, time } from "../free";
 import { supabase } from "../supabase";
-import { Copy, Head, usePages } from "../ui";
-
-// where SePay tells the site that money came in (web/api/pay.js)
-const HOOK = "https://thiepcuoinhatee.pages.dev/api/pay";
-
-// banks SePay reads by itself for a personal account, with their NAPAS number, which the QR needs
-const BANKS: Record<string, string> = {
-  ACB: "970416",
-  MB: "970422",
-  VPBank: "970432",
-  TPBank: "970423",
-  VietinBank: "970415",
-  BIDV: "970418",
-  Sacombank: "970403",
-  OCB: "970448",
-  MSB: "970426",
-  KienlongBank: "970452",
-};
+import { Head, Stats, Thumb, usePages } from "../ui";
 
 interface Plan {
   starts_at: string | null;
   price: number;
-  trial_days: number;
   bank: string | null;
   account: string | null;
   holder: string | null;
-  hook_hash: string | null;
-}
-interface Payment {
-  id: string;
-  pay_code: string;
-  code: string | null;
-  amount: number;
-  at: string;
 }
 
-const money = (n: number) => `${n.toLocaleString("vi-VN")}đ`;
-const time = (iso: string) => new Date(iso).toLocaleString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh", dateStyle: "short", timeStyle: "short" });
-/** as banks print a name: capitals, no accents */
-const plain = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[đĐ]/g, "D").toUpperCase();
+/** Which card a transfer with a wrong code was for. */
+const Pick = ({ pay, cards, onPick }: { pay: Payment; cards: Card[]; onPick: (c: Card) => void }) => {
+  const [q, setQ] = useState("");
+  const found = useMemo(() => findCards(cards.filter((c) => !c.paid_at && c.trial_ends), q).slice(0, 6), [cards, q]);
+  return (
+    <div className="pick">
+      <input
+        className="search"
+        type="search"
+        autoFocus
+        aria-label={`Tìm thiệp cho khoản ${money(pay.amount)}`}
+        placeholder="Tên cô dâu chú rể, link thiệp"
+        value={q}
+        onChange={(e) => setQ(e.target.value)}
+      />
+      {found.map((c) => (
+        <button key={c.code} type="button" onClick={() => onPick(c)}>
+          <Thumb id={c.template_id} />
+          <span>
+            {names(c)}
+            <small>
+              {c.pay_code} · {STATE[stateOf(c)].label}
+            </small>
+          </span>
+        </button>
+      ))}
+      {!found.length && <p className="muted small">Không có thiệp chưa trả tiền nào khớp.</p>}
+    </div>
+  );
+};
 
-/** the same as free_hash in the database, which keeps only this of the key */
-const hash = async (s: string) =>
-  [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)))].map((b) => b.toString(16).padStart(2, "0")).join("");
-const newKey = () => [...crypto.getRandomValues(new Uint8Array(20))].map((b) => b.toString(16).padStart(2, "0")).join("");
-
-/** Where the money of the public site goes, and the key SePay proves itself with. */
+/** The money that came in, and the transfers that did not find their card. */
 const PayPage = () => {
   const [plan, setPlan] = useState<Plan | null>(null);
+  const [cards, setCards] = useState<Card[]>([]);
   const [payments, setPayments] = useState<Payment[]>([]);
-  const [bank, setBank] = useState("ACB");
-  const [account, setAccount] = useState("");
-  const [holder, setHolder] = useState("");
-  const [key, setKey] = useState("");
-  const [saved, setSaved] = useState(false);
+  const [picking, setPicking] = useState("");
+  const [said, setSaid] = useState("");
   const [error, setError] = useState("");
 
   const load = async () => {
-    const [p, m] = await Promise.all([
-      supabase.from("free_plan").select("starts_at, price, trial_days, bank, account, holder, hook_hash").single(),
-      supabase.from("free_payments").select("id, pay_code, code, amount, at").order("at", { ascending: false }).limit(1000),
+    const [p, m, c] = await Promise.all([
+      supabase.from("free_plan").select("starts_at, price, bank, account, holder").single(),
+      getPayments(),
+      getCards(),
     ]);
-    if (p.error || m.error) return void setError((p.error ?? m.error)!.message);
+    if (p.error) throw new Error(p.error.message);
+    setPayments(m);
+    setCards(c);
     setPlan(p.data);
-    setPayments(m.data);
-    return p.data as Plan;
   };
+  const fail = (e: Error) => setError(e.message);
   useEffect(() => {
-    load().then((p) => {
-      if (!p?.account) return;
-      setBank(p.bank ?? "ACB");
-      setAccount(p.account);
-      setHolder(p.holder ?? "");
-    });
+    load().catch(fail);
   }, []);
 
-  const change = async (what: object) => {
+  const byCode = useMemo(() => new Map(cards.map((c) => [c.code, c])), [cards]);
+  const lost = payments.filter(isLost);
+  const rest = payments.filter((p) => !isLost(p));
+  const { shown, pager } = usePages(rest, 10);
+
+  const sort = async (p: Payment, c: Card | null, skip = false) => {
     setError("");
-    // asks for the row back: a change the database refuses quietly would otherwise look saved
-    const { error } = await supabase.from("free_plan").update(what).eq("one", true).select("one").single();
-    if (error) setError(`Chưa lưu được: ${error.message}`);
-    else await load();
-    return !error;
+    setSaid("");
+    try {
+      const did = await sortPayment(p.id, c?.code ?? null, skip);
+      setPicking("");
+      if (c) setSaid(did === "paid" ? `Đã mở thiệp ${names(c)}.` : `Đã ghi cho ${names(c)}, nhưng chưa đủ tiền nên thiệp chưa mở.`);
+      await load();
+    } catch (e) {
+      fail(e as Error);
+    }
   };
 
-  const save = async (e: FormEvent) => {
-    e.preventDefault();
-    const name = plain(holder).trim().replace(/\s+/g, " ");
-    if (!(await change({ bank, bin: BANKS[bank], account, holder: name }))) return;
-    setHolder(name);
-    setSaved(true);
-  };
-
-  const makeKey = async () => {
-    if (plan?.hook_hash && !window.confirm("Tạo khóa mới? Khóa cũ hết dùng ngay, bạn phải dán khóa mới vào SePay.")) return;
-    const k = newKey();
-    if (await change({ hook_hash: await hash(k) })) setKey(k);
-  };
-
-  const { shown, pager } = usePages(payments, 10);
   if (!plan) return error ? <p className="error">{error}</p> : <p className="muted">Đang tải…</p>;
+  const month = (iso: string) => new Date(iso).toLocaleDateString("sv-SE", { timeZone: "Asia/Ho_Chi_Minh" }).slice(0, 7);
+  const sum = (rows: Payment[]) => money(rows.reduce((n, p) => n + (p.skipped ? 0 : p.amount), 0));
   return (
-    <section className="pay">
-      <Head title="Thanh toán" />
-      <p className="small">
-        {plan.starts_at ? (
-          <>
-            <b className="ok">Đang thu tiền</b> từ {time(plan.starts_at)}: {money(plan.price)} sau {plan.trial_days} ngày dùng thử.
-          </>
-        ) : (
-          <>
-            <b>Chưa bật thu tiền.</b> Điền ở đây chưa ảnh hưởng gì tới khách.
-          </>
-        )}
-      </p>
+    <section>
+      <Head title="Tiền" />
+      <Stats
+        items={[
+          { label: "Tháng này", value: sum(payments.filter((p) => month(p.at) === month(new Date().toISOString()))) },
+          { label: "Tất cả", value: sum(payments) },
+        ]}
+      />
       {error && <p className="error">{error}</p>}
-
-      <form className="card" onSubmit={save} onChange={() => setSaved(false)}>
-        <h3>1. Tài khoản nhận tiền</h3>
-        <label>
-          Ngân hàng
-          <select value={bank} onChange={(e) => setBank(e.target.value)}>
-            {Object.keys(BANKS).map((b) => (
-              <option key={b}>{b}</option>
-            ))}
-          </select>
-        </label>
-        <label>
-          Số tài khoản
-          <input value={account} onChange={(e) => setAccount(e.target.value.replace(/\s/g, ""))} pattern="[0-9A-Za-z]{4,19}" title="4 đến 19 chữ số" autoComplete="off" required />
-        </label>
-        <label>
-          Tên chủ tài khoản
-          <input value={holder} onChange={(e) => setHolder(e.target.value)} autoCapitalize="characters" autoComplete="off" required />
-        </label>
-        <div className="row">
-          <button className="primary">Lưu</button>
-          {saved && <span className="ok small">Đã lưu</span>}
-        </div>
-      </form>
-
-      <div className="card">
-        <h3>2. Nối với SePay</h3>
-        <p className="small">
-          Trên my.sepay.vn mở <b>Webhooks</b>, bấm <b>Thêm webhook</b>, rồi điền:
+      {said && (
+        <p className="ok" role="status">
+          {said}
         </p>
-        <ul className="small">
-          <li>
-            Sự kiện: <b>Có tiền vào</b>
-          </li>
-          <li>
-            URL: <span className="code">{HOOK}</span> <Copy text={HOOK} />
-          </li>
-          <li>Tài khoản ngân hàng: tài khoản ở mục 1, không lọc gì thêm</li>
-          <li>
-            Bảo mật: <b>API Key</b>, dán khóa dưới đây
-          </li>
-          <li>
-            Bật <b>Tự động gửi lại khi server trả lỗi</b>
-          </li>
-        </ul>
-        {key ? (
-          <>
-            <p>
-              <span className="code">{key}</span> <Copy text={key} />
-            </p>
-            <p className="small warn">Khóa chỉ hiện một lần. Dán vào SePay xong rồi mới rời trang này, và không gửi cho ai.</p>
-          </>
-        ) : (
-          <div className="row">
-            <button type="button" className={plan.hook_hash ? "" : "primary"} onClick={makeKey}>
-              {plan.hook_hash ? "Tạo khóa mới" : "Tạo khóa"}
-            </button>
-            {plan.hook_hash && <span className="muted small">Đã có khóa.</span>}
-          </div>
-        )}
-      </div>
+      )}
 
-      <div className="card">
-        <h3>3. Tiền đã vào</h3>
-        <p className="muted small">Chỉ ghi các khoản có mã thiệp (TC và 8 số) trong nội dung chuyển khoản.</p>
-        {shown.map((m) => (
-          <p key={m.id} className="paid-in small">
-            <b>{money(m.amount)}</b>
-            <span>
-              {time(m.at)} · {m.pay_code}
-              {!m.code && <span className="warn"> · không thấy thiệp có mã này</span>}
-            </span>
-          </p>
-        ))}
-        {!payments.length && <p className="small">Chưa có khoản nào.</p>}
+      {lost.length > 0 && (
+        <div className="card money">
+          <h3>Chưa khớp thiệp nào</h3>
+          <p className="muted small">Khách ghi sai mã trong nội dung chuyển khoản. Xem tên người chuyển trong app ngân hàng, rồi gán vào đúng thiệp.</p>
+          <ul>
+            {lost.map((p) => (
+              <li key={p.id}>
+                <b>{money(p.amount)}</b>
+                <span>
+                  Khách ghi {p.pay_code}
+                  <small>{time(p.at)}</small>
+                </span>
+                <div className="row">
+                  <button className="primary" aria-expanded={picking === p.id} onClick={() => setPicking(picking === p.id ? "" : p.id)}>
+                    Gán vào thiệp
+                  </button>
+                  <button onClick={() => sort(p, null, true)}>Bỏ qua</button>
+                </div>
+                {picking === p.id && (
+                  <Pick
+                    pay={p}
+                    cards={cards}
+                    onPick={(c) => window.confirm(`Ghi ${money(p.amount)} này cho thiệp ${names(c)}?`) && sort(p, c)}
+                  />
+                )}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+
+      <div className="card money">
+        <h3>Đã vào</h3>
+        <ul>
+          {shown.map((p) => {
+            const c = p.code ? byCode.get(p.code) : undefined;
+            return (
+              <li key={p.id}>
+                <b className={p.skipped ? "muted" : "ok"}>{money(p.amount)}</b>
+                <span>
+                  {c ? names(c) : p.skipped ? "Không phải tiền thiệp" : "Thiệp cũ"}
+                  <small>
+                    {time(p.at)} · {p.pay_code}
+                  </small>
+                </span>
+                {(p.skipped || (c && c.pay_code !== p.pay_code)) && (
+                  <button className="link" onClick={() => (p.skipped || window.confirm(`Gỡ ${money(p.amount)} khỏi thiệp ${names(c!)}?`)) && sort(p, null)}>
+                    {p.skipped ? "Xem lại" : "Gỡ"}
+                  </button>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+        {!rest.length && <p className="muted small">Chưa có khoản nào.</p>}
         {pager}
       </div>
+
+      {plan.account && (
+        <div className="card money">
+          <h3>Tài khoản nhận tiền</h3>
+          <p>
+            <b>
+              {plan.bank} {plan.account}
+            </b>{" "}
+            {plan.holder}
+          </p>
+          <p className="muted small">
+            {plan.starts_at ? `Đang thu ${money(plan.price)} mỗi thiệp, thiệp tự mở khi tiền vào.` : "Chưa bật thu tiền."} Tài khoản đã khóa, không ai đổi được từ trang này.
+          </p>
+        </div>
+      )}
     </section>
   );
 };

@@ -16,7 +16,7 @@ import { Icon, IconName } from "./ui";
 // the slideshow page brings its own fonts and video encoder: loaded only when opened
 const SlidePage = lazy(() => import("./pages/Slide"));
 
-// Simple hash routes: #/ report, #/cards list, #/new, #/edit/<code>, #/guests/<code>, #/rsvps/<code>, #/slide/<code>, #/free, #/pay, #/visits, #/gemini
+// Simple hash routes: #/ overview, #/cards list, #/new, #/edit/<code>, #/guests/<code>, #/rsvps/<code>, #/slide/<code>, #/free/<filter>, #/pay, #/visits, #/gemini
 const useRoute = () => {
   const [hash, setHash] = useState(location.hash);
   useEffect(() => {
@@ -29,10 +29,11 @@ const useRoute = () => {
 };
 
 const NAV: { page: string; label: string; icon: IconName }[] = [
-  { page: "", label: "Báo cáo", icon: "chart" },
+  { page: "", label: "Tổng quan", icon: "chart" },
+  { page: "free", label: "Thiệp khách", icon: "people" },
+  { page: "pay", label: "Tiền", icon: "money" },
+  // what the shop makes itself
   { page: "cards", label: "Thiệp shop", icon: "cards" },
-  { page: "free", label: "Khách tự làm", icon: "people" },
-  { page: "pay", label: "Thanh toán", icon: "money" },
   { page: "gemini", label: "Vẽ hình", icon: "picture" },
 ];
 // one card's own pages: they belong to the list; the first three have a save bar at the bottom on phones
@@ -134,7 +135,7 @@ const App = () => {
         <Brand />
         <nav>
           {NAV.map((n) => (
-            <a key={n.page} href={`#/${n.page}`} aria-current={here === n.page ? "page" : undefined}>
+            <a key={n.page} className={n.page === "cards" ? "apart" : undefined} href={`#/${n.page}`} aria-current={here === n.page ? "page" : undefined}>
               <Icon name={n.icon} />
               {n.label}
             </a>
@@ -158,7 +159,7 @@ const App = () => {
             <SlidePage code={route.code} />
           </Suspense>
         )}
-        {route.page === "free" && <FreePage />}
+        {route.page === "free" && <FreePage key={route.code} filter={route.code} />}
         {route.page === "pay" && <PayPage />}
         {route.page === "visits" && <VisitsPage />}
         {route.page === "gemini" && <GeminiPage />}

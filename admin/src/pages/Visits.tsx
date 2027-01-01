@@ -74,7 +74,7 @@ const VisitsPage = () => {
     <section>
       <Head title="Chi tiết truy cập">
         <a className="back" href="#/">
-          ‹ Báo cáo
+          ‹ Tổng quan
         </a>
       </Head>
       <div className="chips">

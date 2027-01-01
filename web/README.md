@@ -51,7 +51,7 @@ khách mời. Không cần đăng nhập.
   - Còn tên hoặc ngày cưới mẫu, hoặc tên gõ bừa: hủy sau 7 ngày cô dâu chú rể không sửa và không mở link quản lý, xóa hẳn cả ảnh sau 30 ngày nữa.
   - Đã điền đủ: hủy khi 90 ngày không ai mở, **không xóa**. Mở link quản lý là dùng lại được.
   - Có khách trả lời thì không tự hủy. Tạo dở dang (chưa có link) xóa sau 1 ngày.
-- Xem thiệp nào đang dùng, hủy hoặc mở lại bằng tay: trang admin → **Khách tự làm**.
+- Xem thiệp nào đang dùng, hủy hoặc mở lại bằng tay: trang admin → **Thiệp khách**.
 - Chặn máy và AI vào trang tạo thiệp: `robots.txt`; `vercel.json` và `functions/` đẩy các bot tự xưng tên (GPTBot, ClaudeBot, curl...) khỏi `/?thu=`, `/?mau=`;
   trang báo dừng khi trình duyệt do chương trình điều khiển (`navigator.webdriver`); máy chủ từ chối tạo thiệp (`free_is_robot`). Trang chủ và
   trang mẫu vẫn mở cho Google. Bot cố giả làm người thật vẫn qua được, khi đó chỉ còn các giới hạn ở trên; cần chắc hơn thì gắn Cloudflare Turnstile.
@@ -97,7 +97,7 @@ nhận xác nhận tham dự (`free_get`, `free_rsvp`), chưa tải được vid
 - Trả tiền: trang quản lý hiện mã VietQR (`src/site/Pay.tsx`, `vietqr.ts`) có sẵn số tiền và mã thiệp `TC` + 8 số. Tiền vào tài khoản ngân hàng,
   SePay gọi `POST /api/pay`, hàm `free_paid` khớp mã và đủ tiền thì mở thiệp. Trả thiếu thì cộng dồn. Chỉ lưu mã thiệp và số tiền,
   chuyển khoản không có mã thì bỏ qua.
-- Khách ghi sai nội dung hoặc trả tiền mặt: trang admin → **Khách tự làm** → **Đã trả tiền**.
+- Khách ghi sai mã `TC`: trang admin → **Tiền** → **Gán vào thiệp** (`free_sort_payment`). Quên hẳn mã hoặc trả tiền mặt: **Thiệp khách** → tìm tên → **Thêm** → **Đã trả tiền**.
 - Thiệp đã trả tiền chỉ sửa được lỗi tên, không đổi cả hai tên sang cặp khác (`couple`, `free_save`). Slide mẫu không tải được video; phóng to
   slide ở trang xem thử có dòng "Bản xem thử".
 - **Tài khoản** (`site/Account.tsx`, `free_account`, `free_login`): chỉ hỏi ở bước thanh toán, bằng số điện thoại và mật khẩu, không gửi OTP
@@ -113,9 +113,9 @@ nhận xác nhận tham dự (`free_get`, `free_rsvp`), chưa tải được vid
   tài khoản (`POST /api/vao/giu`), nên lúc thanh toán không hỏi nữa. Đăng xuất chỉ gỡ khỏi máy những thiệp đã nằm trong tài khoản.
 - Trong thời gian dùng thử, danh sách thiệp nằm trong trình duyệt và trong cookie do máy chủ đặt (`api/mine.js`), vì Safari xóa dữ liệu
   trang tự lưu sau 7 ngày không ghé.
-- Khách quên mật khẩu hoặc mất link: trang admin → Thiệp khách tự làm → **Đặt lại mật khẩu** hoặc **Cấp link quản lý**. Số điện thoại không
+- Khách quên mật khẩu hoặc mất link: trang admin → Thiệp khách → Thêm → **Đặt lại mật khẩu** hoặc **Cấp link quản lý**. Số điện thoại không
   được xác minh, nên cần chắc người hỏi đúng là chủ thiệp (nhắn từ chính số đó, hoặc có ảnh chuyển khoản).
-- Tài khoản nhận tiền và khóa SePay: trang admin → **Thanh toán**.
+- **Tài khoản nhận tiền, giá và khóa SePay bị khóa**: trang admin chỉ xem được, kể cả có mật khẩu admin cũng không đổi được (mất mật khẩu thì tiền không chảy đi nơi khác). Muốn đổi thì chạy `update free_plan ...` trong Supabase → SQL Editor.
 - MoMo: không có cách chính thức để đọc ví cá nhân, nên không nối ví. Khách quét mã VietQR bằng app MoMo.
 
 Bật, theo đúng thứ tự:

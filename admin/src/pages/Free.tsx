@@ -1,98 +1,68 @@
 import { useEffect, useMemo, useState } from "react";
 
 import { SITE, TEMPLATES } from "../catalog";
+import { Card, STATE, State, day, endsSoon, findCards, getCards, isShort, money, names, stateOf } from "../free";
 import { supabase } from "../supabase";
-import { Head, Stats, Thumb, usePages } from "../ui";
+import { Head, Thumb, usePages } from "../ui";
 
-interface Card {
-  code: string;
-  template_id: string;
-  groom: string;
-  bride: string;
-  wedding: string;
-  created_at: string;
-  expires_at: string;
-  views: number;
-  seen_at: string | null;
-  /** closes by itself then */
-  due: string | null;
-  closed_at: string | null;
-  published: boolean;
-  hidden: boolean;
-  unfinished: boolean;
-  /** paid for; and until then, when its free days end (null: free for good) */
-  paid_at: string | null;
-  trial_ends: string | null;
-  /** what the couple writes in the transfer, and what has come in with it */
-  pay_code: string;
-  got: number;
-  /** what the couple logs in with, set when paying */
-  phone: string | null;
-  social: string | null;
-  rsvps: number;
-  /** cards made from the same address on the same day, this one included */
-  same_ip: number;
-}
+type Filter = State | "soon" | "short" | "";
+/** reached from the to-do list only */
+const EXTRA = { soon: { label: "Sắp hết hạn xem thử", is: endsSoon }, short: { label: "Chuyển thiếu", is: isShort } };
+const passes = (c: Card, f: Filter) => !f || (f in EXTRA ? EXTRA[f as keyof typeof EXTRA].is(c) : stateOf(c) === f);
 
-const money = (n: number) => `${n.toLocaleString("vi-VN")}đ`;
-const day = (iso: string) => new Date(iso).toLocaleDateString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh" });
-
-type State = "used" | "quiet" | "blank" | "off";
-const LABEL: Record<State, string> = { used: "Đang dùng", quiet: "Khách chưa mở", blank: "Chưa điền thật", off: "Đã hủy" };
-const BADGE: Record<State, string> = { used: "active", quiet: "draft", blank: "draft", off: "expired" };
-const stateOf = (c: Card): State =>
-  c.hidden || c.closed_at || new Date(c.expires_at) < new Date() ? "off"
-  : c.rsvps ? "used"
-  : c.unfinished || !c.published ? "blank"
-  : c.views ? "used"
-  : "quiet";
-
-const reason = (c: Card) => {
-  if (c.hidden) return "Shop đã hủy";
-  if (c.closed_at) return `Tự hủy ngày ${day(c.closed_at)}`;
-  if (new Date(c.expires_at) < new Date()) return "Đã qua ngày cưới 30 ngày";
-  if (!c.published) return "Tạo dở dang, tự xóa sau 1 ngày";
-  return c.due ? `Tự hủy ngày ${day(c.due)} nếu không dùng` : `Đóng ngày ${day(c.expires_at)}`;
+const left = (iso: string) => {
+  const h = (new Date(iso).getTime() - Date.now()) / 36e5;
+  return h < 24 ? `còn ${Math.max(1, Math.round(h))} giờ` : `còn ${Math.round(h / 24)} ngày`;
 };
 
-/** The cards people make by themselves on the public site: which are in use, which are only tries. */
-const FreePage = () => {
+/** When it closes, or why it is closed. */
+const until = (c: Card, state: State) => {
+  if (c.hidden) return "Shop đã hủy link";
+  if (c.closed_at) return `Tự đóng ngày ${day(c.closed_at)} vì không dùng`;
+  if (state === "off") return "Đã qua ngày cưới 30 ngày";
+  if (!c.published) return "Tạo dở dang, tự xóa sau 1 ngày";
+  if (state === "trial") return `Xem thử đến ${day(c.trial_ends!)}, ${left(c.trial_ends!)}`;
+  if (state === "ended") return `Khóa với khách mời từ ${day(c.trial_ends!)}, mở lại khi trả tiền`;
+  return `Hoạt động đến ${day(c.expires_at)}`;
+};
+
+/** The cards people make by themselves on the public site. */
+const FreePage = ({ filter }: { filter: string }) => {
   const [cards, setCards] = useState<Card[] | null>(null);
   const [error, setError] = useState("");
-  const [only, setOnly] = useState<State | "">("");
+  const [only, setOnly] = useState<Filter>(filter in STATE || filter in EXTRA ? (filter as Filter) : "");
+  const [q, setQ] = useState("");
+  const [open, setOpen] = useState("");
 
-  const load = () =>
-    supabase.rpc("free_list").then(({ data, error }) => (error ? setError(error.message) : setCards(data as Card[])));
+  const load = () => getCards().then(setCards, (e: Error) => setError(e.message));
   useEffect(() => {
     load();
   }, []);
 
-  const count = useMemo(() => {
-    const n: Record<State, number> = { used: 0, quiet: 0, blank: 0, off: 0 };
-    cards?.forEach((c) => (n[stateOf(c)] += 1));
-    return n;
-  }, [cards]);
+  const found = useMemo(() => findCards(cards ?? [], q), [cards, q]);
+  const shown = useMemo(() => found.filter((c) => passes(c, only)), [found, only]);
+  const { shown: here, pager } = usePages(shown, 10, only + q);
 
-  const turn = async (c: Card, off: boolean) => {
-    if (off && !window.confirm(`Hủy link thiệp ${c.groom} & ${c.bride}? Khách sẽ không mở được nữa. Bạn mở lại được bất cứ lúc nào.`)) return;
-    const change = off ? { hidden: true } : { hidden: false, closed_at: null, active_at: new Date().toISOString() };
-    const { error } = await supabase.from("free_invitations").update(change).eq("code", c.code);
+  const change = async (c: Card, what: object) => {
+    setError("");
+    const { error } = await supabase.from("free_invitations").update(what).eq("code", c.code);
     if (error) setError(error.message);
     else load();
   };
+  const now = () => new Date().toISOString();
 
-  // money that came without the right words in the transfer, or in cash
-  const settle = async (c: Card, paid: boolean) => {
-    if (!window.confirm(paid ? `Xác nhận ${c.groom} & ${c.bride} đã trả tiền? Thiệp mở ngay.` : `Bỏ đánh dấu đã trả tiền của ${c.groom} & ${c.bride}?`)) return;
-    const change = paid ? { paid_at: new Date().toISOString(), closed_at: null, active_at: new Date().toISOString() } : { paid_at: null };
-    const { error } = await supabase.from("free_invitations").update(change).eq("code", c.code);
-    if (error) setError(error.message);
-    else load();
+  const turn = (c: Card, off: boolean) => {
+    if (off && !window.confirm(`Hủy link thiệp ${names(c)}? Khách sẽ không mở được nữa. Bạn mở lại được bất cứ lúc nào.`)) return;
+    change(c, off ? { hidden: true } : { hidden: false, closed_at: null, active_at: now() });
   };
-
+  // money that came without the code in the transfer, or in cash
+  const settle = (c: Card, paid: boolean) => {
+    if (!window.confirm(paid ? `Xác nhận ${names(c)} đã trả tiền? Thiệp mở ngay.` : `Bỏ đánh dấu đã trả tiền của ${names(c)}?`)) return;
+    change(c, paid ? { paid_at: now(), closed_at: null, active_at: now() } : { paid_at: null });
+  };
   // The couple cannot get in any more and asks for help.
   const newLink = async (c: Card) => {
-    if (!window.confirm(`Cấp link quản lý mới cho ${c.groom} & ${c.bride}? Link quản lý cũ hết hiệu lực. Chỉ gửi cho đúng cô dâu chú rể.`)) return;
+    if (!window.confirm(`Cấp link quản lý mới cho ${names(c)}? Link quản lý cũ hết hiệu lực. Chỉ gửi cho đúng cô dâu chú rể.`)) return;
     const { data, error } = await supabase.rpc("free_new_link", { p_code: c.code });
     if (error) setError(error.message);
     else window.prompt("Link quản lý mới, sao chép và gửi cho khách:", `${SITE}/?sua=${c.code}#${data}`);
@@ -103,74 +73,60 @@ const FreePage = () => {
     if (error) setError(error.message);
     else window.prompt(`Mật khẩu mới của số ${c.phone}, sao chép và gửi cho khách:`, data as string);
   };
-  const paid = cards?.filter((c) => c.paid_at) ?? [];
 
-  const shown = cards?.filter((c) => !only || stateOf(c) === only) ?? [];
-  const { shown: here, pager } = usePages(shown, 10, only);
+  const count = (s: State) => found.filter((c) => stateOf(c) === s).length;
   return (
     <section>
-      <Head title="Thiệp khách tự làm" />
-      {cards && (
-        <Stats
-          items={[
-            { label: "Tổng số thiệp", value: cards.length },
-            { label: "Đang xem thử", value: cards.filter((c) => !c.paid_at && c.trial_ends && new Date(c.trial_ends) > new Date() && stateOf(c) !== "off").length },
-            { label: "Đã trả tiền", value: paid.length },
-            { label: "Tiền đã nhận", value: money(cards.reduce((n, c) => n + (c.got ?? 0), 0)) },
-          ]}
-        />
-      )}
-      <p className="muted small">
-        Thiệp còn tên hoặc ngày cưới mẫu tự hủy sau 7 ngày, xóa hẳn sau 30 ngày nữa. Thiệp điền đủ mà 90 ngày không ai mở
-        cũng tự hủy, nhưng không bị xóa: cô dâu chú rể mở link quản lý là dùng lại được.
-      </p>
+      <Head title="Thiệp khách" />
+      <input
+        className="search"
+        type="search"
+        aria-label="Tìm thiệp"
+        placeholder="Tìm tên, số điện thoại, mã TC, link thiệp"
+        value={q}
+        onChange={(e) => {
+          setQ(e.target.value);
+          // what is looked for may be under any filter
+          setOnly("");
+        }}
+      />
       <div className="chips">
         <button aria-pressed={!only} onClick={() => setOnly("")}>
-          Tất cả
+          Tất cả <b>{found.length}</b>
         </button>
-        {(Object.keys(LABEL) as State[]).map((s) => (
-          <button key={s} aria-pressed={only === s} onClick={() => setOnly(s)}>
-            {LABEL[s]} <b>{count[s]}</b>
+        {only in EXTRA && (
+          <button aria-pressed onClick={() => setOnly("")}>
+            {EXTRA[only as keyof typeof EXTRA].label} <b>{shown.length}</b>
           </button>
-        ))}
+        )}
+        {(Object.keys(STATE) as State[])
+          .filter((s) => s !== "gift" || only === s || count(s))
+          .map((s) => (
+            <button key={s} aria-pressed={only === s} onClick={() => setOnly(s)}>
+              {STATE[s].label} <b>{count(s)}</b>
+            </button>
+          ))}
       </div>
       {error && <p className="error">{error}</p>}
       {!cards && !error && <p className="muted">Đang tải…</p>}
       <div className="list">
         {here.map((c) => {
           const state = stateOf(c);
+          const more = open === c.code;
           return (
-            <article key={c.code} className="card item">
+            <article key={c.code} className="card item guest">
               <Thumb id={c.template_id} />
               <div>
-                <h3>
-                  {c.groom} &amp; {c.bride}
-                </h3>
-                <p className="muted small">
-                  <span className={`badge ${BADGE[state]}`}>{LABEL[state]}</span> · Khách mở {c.views} lần · {c.rsvps} phản hồi
+                <h3>{names(c)}</h3>
+                <p className="small">
+                  <span className={`badge ${STATE[state].badge}`}>{STATE[state].label}</span>
+                  {c.unfinished && state !== "off" && <span className="muted"> Còn thông tin mẫu</span>}
                 </p>
+                <p className="small">{until(c, state)}</p>
+                {isShort(c) && <p className="small warn">Mới chuyển {money(c.got)}, chưa đủ</p>}
                 <p className="muted small">
-                  Tạo {day(c.created_at)} · Cưới {day(c.wedding)} ·{" "}
-                  {TEMPLATES.find((t) => t.id === c.template_id)?.name ?? c.template_id}
+                  Cưới {day(c.wedding)} · Khách mở {c.views} lần · {c.rsvps} phản hồi
                 </p>
-                <p className="small">{reason(c)}</p>
-                {(c.phone || c.social) && (
-                  <p className="small">Đăng nhập bằng {[c.phone && `số ${c.phone}`, c.social && (c.social === "zalo" ? "Zalo" : "Google")].filter(Boolean).join(", ")}</p>
-                )}
-                {c.paid_at ? (
-                  <p className="small">
-                    <b>Đã trả tiền</b> ngày {day(c.paid_at)}
-                    {c.got ? `, ${money(c.got)}` : ", shop tự đánh dấu"}
-                  </p>
-                ) : (
-                  c.trial_ends && (
-                    <p className="small">
-                      {new Date(c.trial_ends) < new Date() ? "Hết dùng thử" : "Dùng thử đến"} {day(c.trial_ends)} · Mã {c.pay_code}
-                      {c.got > 0 && ` · Mới nhận ${money(c.got)}`}
-                    </p>
-                  )
-                )}
-                {c.same_ip > 2 && <p className="small warn">Cùng mạng tạo {c.same_ip} thiệp trong ngày đó</p>}
               </div>
               <div className="actions">
                 {state !== "off" && c.published && (
@@ -178,22 +134,57 @@ const FreePage = () => {
                     Mở thiệp
                   </a>
                 )}
-                {!c.paid_at && c.trial_ends && <button onClick={() => settle(c, true)}>Đã trả tiền</button>}
-                {c.paid_at && !c.got && <button onClick={() => settle(c, false)}>Bỏ đánh dấu</button>}
-                {c.phone && <button onClick={() => newPass(c)}>Đặt lại mật khẩu</button>}
-                {!c.hidden && c.published && <button onClick={() => newLink(c)}>Cấp link quản lý</button>}
-                {c.hidden || c.closed_at ? (
-                  <button onClick={() => turn(c, false)}>Mở lại</button>
-                ) : (
-                  <button className="danger" onClick={() => turn(c, true)}>
-                    Hủy link
-                  </button>
-                )}
+                <button aria-expanded={more} onClick={() => setOpen(more ? "" : c.code)}>
+                  {more ? "Thu gọn" : "Thêm"}
+                </button>
               </div>
+              {more && (
+                <div className="more">
+                  <dl className="small">
+                    <div>
+                      <dt>Mã chuyển khoản</dt>
+                      <dd>{c.pay_code}</dd>
+                    </div>
+                    <div>
+                      <dt>Thanh toán</dt>
+                      <dd>{c.paid_at ? `${c.got ? money(c.got) : "Shop tự đánh dấu"}, ngày ${day(c.paid_at)}` : c.got ? money(c.got) : "Chưa có"}</dd>
+                    </div>
+                    <div>
+                      <dt>Đăng nhập</dt>
+                      <dd>{[c.phone, c.social && (c.social === "zalo" ? "Zalo" : "Google")].filter(Boolean).join(", ") || "Chưa có"}</dd>
+                    </div>
+                    <div>
+                      <dt>Tạo</dt>
+                      <dd>
+                        {day(c.created_at)}, {TEMPLATES.find((t) => t.id === c.template_id)?.name ?? c.template_id}
+                      </dd>
+                    </div>
+                  </dl>
+                  {c.same_ip > 2 && <p className="small warn">Cùng mạng tạo {c.same_ip} thiệp trong ngày đó</p>}
+                  {c.due && c.published && state !== "off" && <p className="muted small">Tự đóng ngày {day(c.due)} nếu không ai dùng</p>}
+                  <div className="row">
+                    {!c.paid_at && c.trial_ends && (
+                      <button className="primary" onClick={() => settle(c, true)}>
+                        Đã trả tiền
+                      </button>
+                    )}
+                    {c.paid_at && !c.got && <button onClick={() => settle(c, false)}>Bỏ đánh dấu đã trả</button>}
+                    {!c.hidden && c.published && <button onClick={() => newLink(c)}>Cấp link quản lý</button>}
+                    {c.phone && <button onClick={() => newPass(c)}>Đặt lại mật khẩu</button>}
+                    {c.hidden || c.closed_at ? (
+                      <button onClick={() => turn(c, false)}>Mở lại thiệp</button>
+                    ) : (
+                      <button className="danger" onClick={() => turn(c, true)}>
+                        Hủy link
+                      </button>
+                    )}
+                  </div>
+                </div>
+              )}
             </article>
           );
         })}
-        {cards && !shown.length && <p className="muted">Không có thiệp nào.</p>}
+        {cards && !shown.length && <p className="muted">{q ? "Không tìm thấy thiệp nào." : "Chưa có thiệp nào."}</p>}
       </div>
       {pager}
     </section>

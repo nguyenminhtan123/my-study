@@ -24,6 +24,7 @@ create table if not exists public.free_invitations (
   updated_at   timestamptz not null default now()
 );
 create index if not exists free_invitations_created_idx on public.free_invitations (created_at);
+create index if not exists free_invitations_ip_idx on public.free_invitations (ip_hash);
 alter table public.free_invitations
   add column if not exists views     int not null default 0,              -- opened by guests
   add column if not exists seen_at   timestamptz,                         -- last opened, by anyone
@@ -61,6 +62,8 @@ create table if not exists public.free_payments (
   at       timestamptz not null default now()
 );
 create index if not exists free_payments_code_idx on public.free_payments (code);
+-- looked at by the shop: not about any card
+alter table public.free_payments add column if not exists skipped boolean not null default false;
 
 -- Made when a couple pays, to find their card again on another phone. The number is not checked by SMS (it costs
 -- money): it is a name to log in with. Gone together with the last card.
@@ -151,8 +154,11 @@ create policy free_files_admin on public.free_files for all to authenticated
   using (public.is_admin()) with check (public.is_admin());
 
 drop policy if exists free_plan_admin on public.free_plan;
-create policy free_plan_admin on public.free_plan for all to authenticated
-  using (public.is_admin()) with check (public.is_admin());
+create policy free_plan_admin on public.free_plan for select to authenticated using (public.is_admin());
+-- The account that receives the money cannot be changed from the web, not even by the admin: whoever steals that
+-- password must not be able to send the money elsewhere. Only the SQL Editor can.
+revoke all on public.free_plan from anon, authenticated;
+grant select on public.free_plan to authenticated;
 drop policy if exists free_payments_admin on public.free_payments;
 create policy free_payments_admin on public.free_payments for select to authenticated using (public.is_admin());
 
@@ -596,6 +602,35 @@ begin
 end;
 $$;
 
+-- For the shop: a transfer with a wrong code. Gives it to a card, takes it back (p_code null), or sets it aside (p_skip).
+-- One that came with a card's own code stays with that card.
+create or replace function public.free_sort_payment(p_id text, p_code text, p_skip boolean) returns text
+language plpgsql security definer set search_path = public as $$
+declare
+  pay     free_payments;
+  v_price int := (select price from free_plan);
+  v_sum   bigint;
+begin
+  if not is_admin() then raise exception 'not_found'; end if;
+  select * into pay from free_payments where id = p_id for update;
+  if not found or exists (select 1 from free_invitations where code = pay.code and pay_code = pay.pay_code) then
+    raise exception 'not_found';
+  end if;
+  if p_code is not null and not exists (select 1 from free_invitations where code = p_code) then raise exception 'not_found'; end if;
+  -- the card it was given to by mistake is unpaid again, if it was paid by this money
+  select sum(amount) into v_sum from free_payments where code = pay.code;
+  if pay.code is distinct from p_code and v_sum >= v_price and v_sum - pay.amount < v_price then
+    update free_invitations set paid_at = null where code = pay.code;
+  end if;
+  update free_payments set code = p_code, skipped = p_skip and p_code is null where id = p_id;
+  if p_code is null then return 'none'; end if;
+  update free_invitations
+  set paid_at = coalesce(paid_at, now()), active_at = now(), closed_at = null
+  where code = p_code and (select sum(amount) from free_payments where code = p_code) >= v_price;
+  return case when found then 'paid' else 'part' end;
+end;
+$$;
+
 -- Deletes the card and its RSVPs. Returns its files, for the web to delete.
 create or replace function public.free_delete(p_code text, p_key text) returns setof text
 language plpgsql security definer set search_path = public as $$
@@ -684,7 +719,7 @@ begin
     (select min(day) from free_visits), (select min(at at time zone 'Asia/Ho_Chi_Minh')::date from free_payments), today));
   return (
     with m as (
-      select (at at time zone 'Asia/Ho_Chi_Minh')::date d, sum(amount) money from free_payments group by 1
+      select (at at time zone 'Asia/Ho_Chi_Minh')::date d, sum(amount) money from free_payments where not skipped group by 1
     ), p as (
       select (paid_at at time zone 'Asia/Ho_Chi_Minh')::date d, count(*) paid from free_invitations where paid_at is not null group by 1
     ), v as (
@@ -716,7 +751,7 @@ begin
       'same_ip', (select count(*) from free_invitations o where o.ip_hash = i.ip_hash)
     ) order by i.created_at desc), '[]'::jsonb)
     from free_invitations i
-    where i.created_at >= coalesce((select created_at from free_invitations order by created_at desc offset 500 limit 1), '-infinity'));
+    where i.created_at >= coalesce((select created_at from free_invitations order by created_at desc offset 3000 limit 1), '-infinity'));
 end;
 $$;
 
@@ -789,7 +824,7 @@ begin
     'free_save(text, text, text, jsonb)', 'free_get(text)', 'free_manage(text, text)',
     'free_delete(text, text)', 'free_rsvp(text, text, boolean, int, text, text, boolean)',
     'free_pay_state(text, text)', 'free_paid(text, text, int, text)',
-    'free_account(text, text, text, text)', 'free_login(text, text)', 'free_social(text, text, text, text)', 'free_new_link(text)', 'free_new_pass(text)',
+    'free_account(text, text, text, text)', 'free_login(text, text)', 'free_social(text, text, text, text)', 'free_new_link(text)', 'free_new_pass(text)', 'free_sort_payment(text, text, boolean)',
     'free_hit(text, text, text, text, text, text, boolean, boolean)', 'free_visits_report(int)', 'free_report(int)',
     'free_open(text, boolean)', 'free_clean()', 'free_list()',
     'free_can_upload(text)', 'free_can_delete(text)'
