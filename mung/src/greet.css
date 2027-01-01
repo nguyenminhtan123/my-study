@@ -1,4 +1,4 @@
-/* Greeting cards (/thiep-mung). Sizes inside a card follow the card's own width (cqw), so the small ones in the list
+/* Greeting cards. Sizes inside a card follow the card's own width (cqw), so the small ones in the list
    and the large one being read are the same drawing. */
 .g-list h1,
 .g-maker h1 {

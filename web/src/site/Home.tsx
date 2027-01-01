@@ -203,7 +203,7 @@ const HomePage = () => {
         <p>Thiệp Cưới Nhà Tee</p>
         <p>
           <a href="#mau">Mẫu thiệp</a>
-          <Link href="/thiep-mung">Thiệp mừng</Link>
+          <a href="https://thiepmungnhatee.pages.dev">Thiệp mừng</a>
           <a href="#hoi-dap">Hỏi đáp</a>
         </p>
       </footer>

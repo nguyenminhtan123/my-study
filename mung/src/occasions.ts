@@ -8,7 +8,7 @@ import artMoon from "./art/trung-thu.webp";
 import artLove from "./art/valentine.webp";
 
 export type Occasion = {
-  /** the address (/thiep-mung/<id>) and the name of the pictures: src/greet/art, public/mung */
+  /** the address (/<id>) and the name of the pictures: src/art, public/anh */
   id: string;
   /** as in "Thiệp <name>" */
   name: string;
@@ -142,6 +142,5 @@ export const OCCASIONS: Occasion[] = [
   },
 ];
 
-export const GREET = "/thiep-mung";
-export const pathOf = (o: Occasion) => `${GREET}/${o.id}`;
+export const pathOf = (o: Occasion) => `/${o.id}`;
 export const occasionAt = (pathname: string) => OCCASIONS.find((o) => pathOf(o) === pathname.replace(/\/$/, ""));

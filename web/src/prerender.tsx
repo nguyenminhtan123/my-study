@@ -4,8 +4,6 @@ import { renderToStaticMarkup } from "react-dom/server";
 
 import HomePage from "./site/Home";
 import TemplatePage, { titleOf } from "./site/TemplatePage";
-import { GreetList, GreetMaker, LIST_TITLE, titleOf as greetTitle } from "./greet/Greet";
-import { GREET, OCCASIONS, pathOf } from "./greet/occasions";
 import { PAID, TERMS } from "./plan";
 import { PAGES } from "./site/templates";
 
@@ -23,22 +21,6 @@ export const pages = [
     about: t.about,
     image: `/thumbs/${t.id}.jpg`,
     html: renderToStaticMarkup(<TemplatePage template={t} />),
-  })),
-  {
-    path: GREET,
-    title: `${LIST_TITLE} · Tự làm online miễn phí`,
-    about: `Thiệp ${OCCASIONS.map((o) => o.name).join(", ")}: viết lời chúc rồi gửi đường link qua Zalo, Messenger. Miễn phí, không cần đăng nhập.`,
-    image: "/mung/sinh-nhat.jpg",
-    html: renderToStaticMarkup(<GreetList />),
-  },
-  ...OCCASIONS.map((o) => ({
-    path: pathOf(o),
-    title: greetTitle(o),
-    about: `Viết lời chúc ${o.name}, ghi tên người nhận rồi gửi thiệp bằng một đường link. Miễn phí, không cần đăng nhập.`,
-    image: `/mung/${o.id}.jpg`,
-    // the link of a finished card is this same page: what a chat app shows is for the one who receives it
-    share: { title: o.title, about: `Một tấm thiệp ${o.name} dành cho bạn. Chạm để mở.` },
-    html: renderToStaticMarkup(<GreetMaker occasion={o} />),
   })),
 ];
 export const thumbs = PAGES.map((t) => t.id);

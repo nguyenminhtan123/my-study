@@ -1,7 +1,7 @@
 // Visit counting (api/hit.js; read in the admin web → Báo cáo): kind of page, country, device, browser, where
 // the visitor came from. No cookies. The addresses here can hold a guest's name, a card's code or its edit key, so
 // only the kind of page is sent, never the address itself.
-const pageOf = ({ pathname, searchParams, hash }: URL) => {
+const pageOf = ({ pathname, searchParams }: URL) => {
   const slide = pathname.match(/^\/slide\/(t\d\d)?/);
   if (slide) return slide[1] ? `/slide-mau/${slide[1]}` : "/slide";
   if (pathname.startsWith("/t/") || searchParams.has("thiep")) return "/thiep";
@@ -11,8 +11,6 @@ const pageOf = ({ pathname, searchParams, hash }: URL) => {
   if (look) return /^t\d\d$/.test(look) ? `/thu/${look}` : "/thu";
   const template = searchParams.get("mau");
   if (template) return /^t\d\d$/.test(template) ? `/tao/${template}` : "/tao";
-  // a greeting card being read, not written: its words are after the "#"
-  if (pathname.startsWith("/thiep-mung/") && hash.length > 1) return "/thiep-mung/xem";
   return pathname;
 };
 

@@ -261,8 +261,9 @@ Trang public để ai cũng tự làm thiệp từ các mẫu có sẵn, không 
   không còn hiện mã QR giả trên thiệp thật (chỉ hiện ở bản xem mẫu).
 - [ ] Chạy `free.sql` trên Supabase và deploy (chờ chủ repo).
 
-### Thiệp mừng các dịp lễ (`/thiep-mung`)
+## Web thiệp mừng các dịp lễ (`mung/`)
 
-Trang riêng trên web (không có trong Mini App) để làm thiệp sinh nhật, 8/3, 20/10, 20/11, Noel, Tết, Valentine, Trung thu. Chi tiết ở `web/README.md`.
+Web riêng, địa chỉ riêng để marketing, miễn phí: thiệp sinh nhật, 8/3, 20/10, 20/11, Noel, Tết, Valentine, Trung thu. Không có trong
+Mini App. Chủ repo chốt dùng tên miễn phí `thiepmungnhatee.pages.dev`. Chi tiết ở `mung/README.md`.
 
-- [ ] Chủ repo duyệt giao diện rồi deploy.
+- [ ] Deploy `mung/` trước, rồi mới deploy `web/` (menu của `web/` có link sang).

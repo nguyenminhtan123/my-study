@@ -1,15 +1,20 @@
+import "@fontsource/be-vietnam-pro/latin-400.css";
+import "@fontsource/be-vietnam-pro/vietnamese-400.css";
+import "@fontsource/be-vietnam-pro/latin-600.css";
+import "@fontsource/be-vietnam-pro/vietnamese-600.css";
 import "@fontsource/dancing-script/latin-700.css";
 import "@fontsource/dancing-script/vietnamese-700.css";
 import "@fontsource/lora/latin-400.css";
 import "@fontsource/lora/vietnamese-400.css";
+import "./site.css";
 import "./greet.css";
 
 import { CSSProperties, useEffect, useRef, useState } from "react";
 
-import { CopyButton, Header, Link } from "../site/ui";
 import Card, { Cover } from "./Card";
 import { Letter, MAX, pack, unpack } from "./letter";
-import { GREET, OCCASIONS, Occasion, occasionAt, pathOf } from "./occasions";
+import { OCCASIONS, Occasion, occasionAt, pathOf } from "./occasions";
+import { CopyButton, Foot, Header, Link } from "./ui";
 
 export const LIST_TITLE = "Thiệp chúc mừng sinh nhật và các dịp lễ";
 export const titleOf = (o: Occasion) => `Tự làm thiệp ${o.name} online miễn phí`;
@@ -36,21 +41,11 @@ const Grid = ({ list }: { list: Occasion[] }) => (
   </ul>
 );
 
-const Foot = () => (
-  <footer className="foot">
-    <p>Thiệp Cưới Nhà Tee</p>
-    <p>
-      <Link href={GREET}>Thiệp mừng</Link>
-      <Link href="/">Thiệp cưới</Link>
-    </p>
-  </footer>
-);
-
 export const GreetList = () => {
   useTitle(LIST_TITLE);
   return (
     <>
-      <Header nav />
+      <Header />
       <main>
         <section className="band g-list">
           <h1>{LIST_TITLE}</h1>
@@ -86,7 +81,7 @@ export const GreetMaker = ({ occasion: o }: { occasion: Occasion }) => {
 
   return (
     <>
-      <Header nav />
+      <Header />
       <main>
         <section className="band g-maker">
           <h1>Thiệp {o.name}</h1>
@@ -165,12 +160,12 @@ export const GreetView = ({ occasion: o, letter }: { occasion: Occasion; letter:
         </div>
       )}
       <Card occasion={o} letter={letter} open={open} onToggle={() => setOpen(!open)} />
-      <p className="g-hint">{open ? <a href={GREET}>Làm một tấm thiệp để gửi lại</a> : "Chạm vào thiệp để mở"}</p>
+      <p className="g-hint">{open ? <a href="/">Làm một tấm thiệp để gửi lại</a> : "Chạm vào thiệp để mở"}</p>
     </main>
   );
 };
 
-/** "/thiep-mung": the occasions · "/thiep-mung/<occasion>": write one · the same with "#<letter>": read one */
+/** "/": the occasions · "/<occasion>": write one · the same with "#<letter>": read one */
 const Greet = ({ pathname, hash }: { pathname: string; hash: string }) => {
   const o = occasionAt(pathname);
   if (!o) return <GreetList />;

@@ -66,8 +66,8 @@ for (const p of pages) {
     <meta property="og:site_name" content="Thiệp Cưới Nhà Tee" />
     <meta property="og:locale" content="vi_VN" />
     <meta property="og:url" content="${url}" />
-    <meta property="og:title" content="${esc(p.share?.title ?? p.title)}" />
-    <meta property="og:description" content="${esc(p.share?.about ?? p.about)}" />
+    <meta property="og:title" content="${esc(p.title)}" />
+    <meta property="og:description" content="${esc(p.about)}" />
     <meta property="og:image" content="${SITE}${p.image}" />
     ${css}
     ${parts("src/site/main.tsx").filter((f) => f.endsWith(".js")).map((f) => `<link rel="modulepreload" crossorigin href="/assets/${f}" />`).join("\n    ")}`;
@@ -79,10 +79,7 @@ for (const p of pages) {
   if (/[?&](thiep|xem|thu|mau|sua|vao)=/.test(q)) document.getElementById("app").textContent = "";
   if (/[?&](thiep|xem)=/.test(q)) document.querySelectorAll("link[rel=stylesheet]").forEach(function (l) { l.remove(); });
 })(location.search);</script>`
-      : p.share
-        ? // a card being read must not show the form first
-          `<script>if (location.hash.length > 1) document.getElementById("app").textContent = "";</script>`
-        : "";
+      : "";
   const dressed = shell.replace(/<!--head-->[\s\S]*?<!--\/head-->/, () => head);
   // Cloudflare: "/?thu=", "/?mau=", "/?sua=" (functions/) without the gallery
   if (p.path === "/") writeFileSync("dist/app.html", dressed);
