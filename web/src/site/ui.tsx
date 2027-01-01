@@ -45,7 +45,6 @@ export const Header = ({ children, nav }: { children?: React.ReactNode; nav?: bo
     </Link>
     {nav && (
       <nav aria-label="Trong trang">
-        <a href="/#slide">Slide cưới</a>
         {PAID && <a href="/#gia">Giá</a>}
         <a href="/#hoi-dap">Hỏi đáp</a>
         <Link href={loggedIn() ? "/?vao=toi" : "/?vao=1"} className="in">
@@ -60,7 +59,7 @@ export const Header = ({ children, nav }: { children?: React.ReactNode; nav?: bo
   </header>
 );
 
-export const CopyButton = ({ text, label = "Sao chép" }: { text: string; label?: string }) => {
+export const CopyButton = ({ text, label = "Sao chép", main }: { text: string; label?: string; main?: boolean }) => {
   const [done, setDone] = useState(false);
   useEffect(() => {
     if (!done) return undefined;
@@ -74,7 +73,7 @@ export const CopyButton = ({ text, label = "Sao chép" }: { text: string; label?
       () => window.prompt("Sao chép đường link này:", text),
     );
   return (
-    <button type="button" className="btn small" onClick={copy}>
+    <button type="button" className={main ? "btn main" : "btn small"} onClick={copy}>
       <span aria-live="polite">{done ? "Đã chép" : label}</span>
     </button>
   );

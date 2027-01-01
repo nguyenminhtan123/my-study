@@ -3,20 +3,8 @@ import { ChangeEvent, InputHTMLAttributes, ReactNode, useRef, useState } from "r
 import { GiftSide } from "@/core/types";
 
 import { PHOTO_LABELS, SONGS } from "../../../admin/src/catalog";
-import {
-  Form,
-  Gift,
-  MAX_ALBUM,
-  Pic,
-  SAMPLE,
-  blanksOf,
-  readPics,
-  sampleDate,
-  slotsOf,
-  templateName,
-  timelineOf,
-} from "./form";
-import { TERMS } from "../plan";
+import { Form, Gift, MAX_ALBUM, Pic, SAMPLE, readPics, sampleDate, slotsOf, templateName, timelineOf } from "./form";
+import { TERMS_SHORT } from "../plan";
 import Preview, { View } from "./Preview";
 import { Strip } from "./Strip";
 import { usePublish } from "./draft";
@@ -61,6 +49,30 @@ const Section = ({ id, title, note, children }: { id?: string; title: string; no
     {children}
   </section>
 );
+
+/** Left folded: most couples never need it. `note` says how it stands. What is inside is drawn from the first opening. */
+const Fold = ({
+  title,
+  note,
+  open = false,
+  children,
+}: {
+  title: string;
+  note: string;
+  open?: boolean;
+  children: ReactNode;
+}) => {
+  const [seen, setSeen] = useState(open);
+  return (
+    <details className="fold" open={open} onToggle={(e) => e.currentTarget.open && setSeen(true)}>
+      <summary>
+        {title}
+        <small>{note}</small>
+      </summary>
+      {seen && <div>{children}</div>}
+    </details>
+  );
+};
 
 /** "2027-05-16" -> "16/05/2027" */
 const dayText = (iso: string) => iso.split("-").reverse().join("/");
@@ -110,7 +122,11 @@ const Editor = ({
   const setStep = (i: number, patch: { time?: string; label?: string }) =>
     change({ timeline: timelineOf(form).map((s, j) => (j === i ? { ...s, ...patch } : s)) });
 
-  const photoButton = (label: string, pic: Pic | undefined | null, onFile: (e: ChangeEvent<HTMLInputElement>) => void) => (
+  const photoButton = (
+    label: string,
+    pic: Pic | undefined | null,
+    onFile: (e: ChangeEvent<HTMLInputElement>) => void,
+  ) => (
     <label className="photo">
       {pic ? <img src={pic.src} alt="" /> : <i aria-hidden="true">+</i>}
       <span>{label}</span>
@@ -127,17 +143,23 @@ const Editor = ({
   return (
     <div className="editor">
       <fieldset className="form" disabled={!!busy}>
-        <Section title="Mẫu thiệp" note={`Đang dùng: ${templateName(form.templateId)}`}>
-          <Strip value={form.templateId} onPick={(templateId) => change({ templateId })} />
-        </Section>
-
-        <Section id="part-couple" title="Hai bạn và gia đình" note="Mục nào để trống, thiệp dùng dữ liệu mẫu đang hiện mờ trong ô.">
+        <Section id="part-couple" title="Hai bạn và gia đình" note="Ô để trống sẽ dùng chữ mẫu đang hiện mờ.">
           <div className="two pairs">
             <Field label="Tên chú rể">
-              <Input value={form.groom} onText={(groom) => change({ groom })} placeholder={SAMPLE.groom} maxLength={24} />
+              <Input
+                value={form.groom}
+                onText={(groom) => change({ groom })}
+                placeholder={SAMPLE.groom}
+                maxLength={24}
+              />
             </Field>
             <Field label="Tên cô dâu">
-              <Input value={form.bride} onText={(bride) => change({ bride })} placeholder={SAMPLE.bride} maxLength={24} />
+              <Input
+                value={form.bride}
+                onText={(bride) => change({ bride })}
+                placeholder={SAMPLE.bride}
+                maxLength={24}
+              />
             </Field>
             {SIDES.map(({ side, house }) => (
               <Field key={side} label={house} wide hint="Mỗi người một dòng">
@@ -178,39 +200,13 @@ const Editor = ({
               />
             </Field>
           </div>
-          <h3>Lịch trình</h3>
-          <div className="steps">
-            {timelineOf(form).map((s, i) => (
-              <div key={i}>
-                <Input type="time" aria-label={`Giờ mục ${i + 1}`} value={s.time} onText={(time) => setStep(i, { time })} />
-                <Input
-                  aria-label={`Nội dung mục ${i + 1}`}
-                  value={s.label}
-                  maxLength={30}
-                  onText={(v) => setStep(i, { label: v.toUpperCase() })}
-                />
-              </div>
-            ))}
-          </div>
         </Section>
 
         <Section
           id="part-photos"
           title="Ảnh cưới"
-          note="Chưa có ảnh thì thiệp và slide dùng ảnh mẫu. Có ảnh của hai bạn thì chỉ dùng ảnh đó, một ảnh cũng đủ."
+          note={`Tối đa ${MAX_ALBUM} ảnh, ảnh đầu tiên làm ảnh bìa. Chưa có ảnh thì thiệp dùng ảnh mẫu.`}
         >
-          <div className="photos">
-            {slotsOf(form.templateId).map((key) => (
-              <div key={key}>
-                {photoButton(PHOTO_LABELS[key] ?? "Ảnh", form.slots[key], (e) =>
-                  addPhotos(e, (pic) => change({ slots: { ...latest.current.slots, [key]: pic } })),
-                )}
-              </div>
-            ))}
-          </div>
-          <h3>
-            Album ({form.album.length}/{MAX_ALBUM})
-          </h3>
           <div className="photos">
             {form.album.map((pic, i) => (
               <figure key={pic.id}>
@@ -241,7 +237,7 @@ const Editor = ({
             {form.album.length < MAX_ALBUM && (
               <label className="photo">
                 <i aria-hidden="true">+</i>
-                <span>Thêm nhiều ảnh</span>
+                <span>{form.album.length ? "Thêm ảnh" : "Chọn ảnh"}</span>
                 <input
                   type="file"
                   accept="image/*"
@@ -258,9 +254,39 @@ const Editor = ({
           </div>
         </Section>
 
-        <Section title="Mừng cưới" note="Không bắt buộc. Để trống thì thiệp hiện một lời cảm ơn thay cho số tài khoản.">
-          <details open={hadGift}>
-            <summary>Số tài khoản và mã QR</summary>
+        <div className="folds">
+          <Fold title="Ảnh ở từng vị trí" note={Object.keys(form.slots).length ? "Đã chọn riêng" : "Tự sắp xếp"}>
+            <div className="photos">
+              {slotsOf(form.templateId).map((key) => (
+                <div key={key}>
+                  {photoButton(PHOTO_LABELS[key] ?? "Ảnh", form.slots[key], (e) =>
+                    addPhotos(e, (pic) => change({ slots: { ...latest.current.slots, [key]: pic } })),
+                  )}
+                </div>
+              ))}
+            </div>
+          </Fold>
+          <Fold title="Lịch trình" note={form.timeline ? "Đã chỉnh sửa" : "Tính theo giờ làm lễ"}>
+            <div className="steps">
+              {timelineOf(form).map((s, i) => (
+                <div key={i}>
+                  <Input
+                    type="time"
+                    aria-label={`Giờ mục ${i + 1}`}
+                    value={s.time}
+                    onText={(time) => setStep(i, { time })}
+                  />
+                  <Input
+                    aria-label={`Nội dung mục ${i + 1}`}
+                    value={s.label}
+                    maxLength={30}
+                    onText={(v) => setStep(i, { label: v.toUpperCase() })}
+                  />
+                </div>
+              ))}
+            </div>
+          </Fold>
+          <Fold title="Mừng cưới" note={hadGift ? "Đã có số tài khoản" : "Không bắt buộc"} open={hadGift}>
             <div className="two">
               {SIDES.map(({ side, who }) => (
                 <div key={side} className="gift">
@@ -296,20 +322,22 @@ const Editor = ({
                 </div>
               ))}
             </div>
-          </details>
-        </Section>
-
-        <Section title="Nhạc nền">
-          <Field label="Bài hát">
-            <select value={form.music} onChange={(e) => change({ music: e.target.value })}>
-              {SONGS.map((s) => (
-                <option key={s.id} value={s.id}>
-                  {s.name}
-                </option>
-              ))}
-            </select>
-          </Field>
-        </Section>
+          </Fold>
+          <Fold title="Nhạc nền" note={SONGS.find((x) => x.id === form.music)?.name ?? "Không có"}>
+            <Field label="Bài hát">
+              <select value={form.music} onChange={(e) => change({ music: e.target.value })}>
+                {SONGS.map((s) => (
+                  <option key={s.id} value={s.id}>
+                    {s.name}
+                  </option>
+                ))}
+              </select>
+            </Field>
+          </Fold>
+          <Fold title="Đổi mẫu thiệp" note={templateName(form.templateId)}>
+            <Strip value={form.templateId} onPick={(templateId) => change({ templateId })} />
+          </Fold>
+        </div>
       </fieldset>
 
       {wide && (
@@ -320,7 +348,7 @@ const Editor = ({
 
       <div className="actions">
         <p role="status" className={error ? "error" : "note"}>
-          {error || busy || (!onCancel && TERMS) || (blanksOf(form).length ? "Có thể tạo ngay: mục để trống dùng dữ liệu mẫu." : "")}
+          {error || busy || (!onCancel && TERMS_SHORT)}
         </p>
         {onCancel && (
           <button type="button" className="btn" onClick={onCancel} disabled={!!busy}>

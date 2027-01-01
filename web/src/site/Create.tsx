@@ -14,7 +14,7 @@ const CreatePage = ({ templateId }: { templateId: string }) => {
       <Editor
         form={draft.form}
         card={draft.card}
-        action="Tạo link thiệp"
+        action="Tạo thiệp"
         onChange={(form, card) => {
           change(form, card);
           if (form.templateId !== draft.form.templateId) history.replaceState(null, "", `/?mau=${form.templateId}`);

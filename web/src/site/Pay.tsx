@@ -24,7 +24,7 @@ export interface PayInfo {
 }
 
 /** "còn 5 ngày", "còn 3 giờ" */
-const left = (iso: string) => {
+export const left = (iso: string) => {
   const hours = Math.max(1, Math.ceil((new Date(iso).getTime() - Date.now()) / 3600_000));
   return hours > 24 ? `${Math.ceil(hours / 24)} ngày` : `${hours} giờ`;
 };
@@ -153,15 +153,16 @@ const PaySheet = ({ card, pay, name, onPhone, onPaid, onClose }: {
   );
 };
 
-/** On the couple's page: how long the free days last, and the way to keep the card. */
-const Pay = ({ card, pay, phone, social, back, closes, onPhone, onPaid }: {
+/** On the couple's page: the button that turns the card on, and what it opens. */
+const Pay = ({ card, pay, main, phone, social, back, onPhone, onPaid }: {
   card: CardKey;
   pay: PayInfo;
+  /** it is the next thing to do */
+  main: boolean;
   /** the account the card is in, "" when none */
   phone: string;
   social: "" | keyof typeof SOCIAL_NAME;
   back: string;
-  closes: string;
   onPhone: (phone: string) => void;
   onPaid: () => void;
 }) => {
@@ -172,33 +173,17 @@ const Pay = ({ card, pay, phone, social, back, closes, onPhone, onPaid }: {
     if (back) history.replaceState(null, "", `/?sua=${card.code}#${card.key}`);
   }, []);
   const [editing, setEditing] = useState(back === "loi");
-  const [thanks, setThanks] = useState(false);
-  if (pay.paid_at || !pay.trial_ends) {
-    return thanks ? (
-      <div className="sample" role="status">
-        <p>
-          <b>Đã nhận thanh toán, cảm ơn hai bạn.</b> Thiệp và slide mở đến ngày {closes}.
-        </p>
-      </div>
-    ) : null;
-  }
   return (
-    <div className={pay.locked ? "sample due locked" : "sample due"}>
-      <p>
-        <b>{pay.locked ? "Thiệp đã hết thời gian xem thử." : `Bản xem thử, còn ${left(pay.trial_ends)}.`}</b>{" "}
-        {pay.locked
-          ? `Thiệp đang tạm khóa với khách mời, thông tin và ảnh được giữ nguyên. Thiệp hoạt động trở lại ngay sau khi thanh toán ${money(pay.price)}.`
-          : `Khách mời mở link sẽ thấy thông báo "Bản xem thử". Thanh toán ${money(pay.price)} một lần để gỡ thông báo, mở phần mừng cưới, xác nhận tham dự, tải video slide và duy trì thiệp đến ngày ${closes}.`}
-      </p>
+    <>
       <button
         type="button"
-        className="btn main"
+        className={main ? "btn main" : "btn"}
         onClick={() => {
           visit("/thanh-toan");
           setOpen(true);
         }}
       >
-        Thanh toán {money(pay.price)}
+        Kích hoạt {money(pay.price)}
       </button>
       {open && (!name || editing) && (
         <AccountSheet
@@ -226,12 +211,11 @@ const Pay = ({ card, pay, phone, social, back, closes, onPhone, onPaid }: {
           onPaid={() => {
             visit("/thanh-toan-xong");
             setOpen(false);
-            setThanks(true);
             onPaid();
           }}
         />
       )}
-    </div>
+    </>
   );
 };
 
