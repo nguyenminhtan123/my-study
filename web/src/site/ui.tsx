@@ -50,7 +50,6 @@ export const Header = ({ children, nav, own }: {
     </Link>
     {nav && (
       <nav aria-label="Trong trang">
-        <a href="https://thiepmungnhatee.pages.dev">Thiệp mừng</a>
         {PAID && <a href="/#gia">Giá</a>}
         <a href="/#hoi-dap">Hỏi đáp</a>
         <Link href={loggedIn() ? "/?vao=toi" : "/?vao=1"} className="in">

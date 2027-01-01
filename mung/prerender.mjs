@@ -3,7 +3,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 
 import { pages } from "./dist-ssr/prerender.js";
 
-// a new domain: change it here and in web/src/site (ui.tsx, Home.tsx)
+// a new domain: change it here
 const SITE = "https://thiepmungnhatee.pages.dev";
 const esc = (s) => s.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
 const shell = readFileSync("dist/index.html", "utf8");

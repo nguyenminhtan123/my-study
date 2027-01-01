@@ -267,4 +267,4 @@ Web riêng, địa chỉ riêng để marketing, miễn phí: thiệp sinh nhậ
 Mini App. Chủ repo chốt dùng tên miễn phí `thiepmungnhatee.pages.dev`. Chi tiết ở `mung/README.md`.
 
 - [x] `mung/` đã lên mạng 01/01/2027.
-- [ ] Deploy `web/` để menu thiệp cưới có link sang.
+- Nhánh chính riêng: `main-mung`. Thiệp cưới giữ nguyên ở `main`, chưa có link sang web này.

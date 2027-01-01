@@ -2,18 +2,20 @@
 
 https://thiepmungnhatee.pages.dev: chọn dịp, viết lời chúc, gửi link. Miễn phí, không đăng nhập. Dùng chung logo và bộ đếm lượt với `web/`.
 
+Nhánh chính: `main-mung`, tách khỏi thiệp cưới (`main`).
+
 - `/`: chọn dịp; `/<dịp>`: viết thiệp; `/<dịp>#<nội dung>`: người nhận mở thiệp.
 - Tên và lời chúc nằm ngay trong link, sau dấu `#` (`src/letter.ts`): không lưu ở đâu, máy chủ không nhận được. Vì vậy thiệp không hết
   hạn, nhưng không sửa được sau khi gửi và chưa có ảnh riêng của khách. **Link đã gửi gắn với địa chỉ web**: đổi tên miền thì phải giữ tên cũ để chuyển hướng.
 - Thêm một dịp: thêm một mục trong `src/occasions.ts`, tranh 3:4 vào `src/art/<dịp>.webp` (một phần ba trên để trống cho chữ) và ảnh
   ngang cho khung xem trước của Zalo vào `public/anh/<dịp>.jpg`. Trang và sitemap tự có theo.
 - Lượt truy cập: trang admin → **Báo cáo**, các trang `/thiep-mung...`; số tổng ở đó cộng cả web này lẫn web thiệp cưới.
-- Đổi tên miền: sửa `SITE` trong `prerender.mjs` và link trong `web/src/site/ui.tsx`, `web/src/site/Home.tsx`.
+- Đổi tên miền: sửa `SITE` trong `prerender.mjs`.
 
 ## Chạy và deploy
 
 `npm install && npm run dev`. Cloudflare Pages: project `thiepmungnhatee`, thư mục gốc `mung`, build `npm run build`, thư mục ra `dist`, biến
 `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` (chỉ để đếm lượt), `NODE_VERSION=22`.
 
-Project đã tắt tự deploy: đẩy lên `main` không làm web đổi. Muốn cập nhật (khi chủ repo nói): Cloudflare → project → **Create deployment** từ nhánh
-`main`, hoặc gọi API `POST /pages/projects/thiepmungnhatee/deployments` với `branch=main`.
+Project đã tắt tự deploy: đẩy lên `main-mung` không làm web đổi. Muốn cập nhật (khi chủ repo nói): Cloudflare → project → **Create deployment** từ nhánh
+`main-mung`, hoặc gọi API `POST /pages/projects/thiepmungnhatee/deployments` với `branch=main-mung`.
