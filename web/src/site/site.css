@@ -318,6 +318,11 @@ small {
 .gallery:not(.all) article:nth-child(n + 9) {
   display: none;
 }
+@media (max-width: 759px) {
+  .gallery:not(.all) article:nth-child(n + 7) {
+    display: none;
+  }
+}
 
 /* what the card does, one tile each, each with a piece of a real card */
 .bento {
@@ -382,13 +387,20 @@ small {
   border: 0;
   border-radius: 0;
 }
-.more {
-  display: grid;
-  gap: 24px;
-  padding: 20px 6px 0;
+/* phones: one row to swipe, the next one peeking in */
+.tiles {
+  display: flex;
+  gap: 12px;
+  margin: 0 -20px;
+  padding: 0 20px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-padding: 20px;
+  scrollbar-width: none;
 }
-.more p {
-  color: var(--soft);
+.tiles .tile {
+  flex: 0 0 min(78%, 320px);
+  scroll-snap-align: start;
 }
 
 .price {
@@ -417,9 +429,6 @@ small {
 }
 .price .btn:hover {
   background: var(--red-deep);
-}
-.price .terms {
-  color: var(--ink);
 }
 .has li {
   padding: 13px 0;
@@ -778,6 +787,37 @@ summary::-webkit-details-marker {
 [open] > summary::before {
   content: "\2212";
 }
+.fold {
+  border-bottom: 1px solid var(--line);
+}
+.fold > summary {
+  flex-wrap: wrap;
+  gap: 2px 14px;
+  min-height: 64px;
+  margin: 0;
+  padding: 10px 0;
+  color: var(--ink);
+  font-size: 17px;
+}
+.fold > summary::before {
+  order: 2;
+  width: auto;
+  color: var(--red);
+  font-weight: 400;
+}
+.fold > summary small {
+  flex: 1;
+  color: var(--soft);
+  font-weight: 400;
+  text-align: right;
+}
+.fold > div {
+  padding: 0 0 26px;
+}
+.fold .photos,
+.fold .strip {
+  margin-top: 0;
+}
 .gift {
   display: grid;
   gap: 12px;
@@ -819,22 +859,6 @@ summary::-webkit-details-marker {
 .actions .btn {
   flex: 1;
 }
-.phone iframe {
-  display: block;
-  width: 390px;
-  height: 100%;
-  border: 0;
-  border-radius: 30px;
-  background: var(--card);
-}
-.phone {
-  position: sticky;
-  top: 16px;
-  height: min(844px, calc(100vh - 170px));
-  padding: 8px;
-  border-radius: 38px;
-  background: var(--frame);
-}
 
 /* ---------- quick look: names and photos in, card and slideshow out ---------- */
 .q-fields {
@@ -842,6 +866,7 @@ summary::-webkit-details-marker {
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 12px;
 }
+.start span,
 .q-fields span {
   display: block;
   text-align: left;
@@ -870,22 +895,16 @@ summary::-webkit-details-marker {
   width: 100%;
   max-width: 400px;
 }
-/* the photo button and the main one share a row */
+/* the two names share a row */
 @media (max-width: 559px) {
   .start {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .start .q-fields {
-    display: contents;
-  }
   .start .btn {
-    padding: 0 6px;
+    grid-column: 1 / -1;
   }
   .hero h1 {
     font-size: clamp(22px, 6.4vw, 32px);
-  }
-  .start .error {
-    grid-column: 1 / -1;
   }
 }
 .hide {
@@ -999,8 +1018,17 @@ summary::-webkit-details-marker {
   display: none;
 }
 .quick footer .btn {
-  flex: 1 0 auto;
+  flex: 1.6 0 auto;
   padding: 0 12px;
+}
+.q-slide > .btn {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  background: var(--card);
+}
+.q-slide:fullscreen > .btn {
+  display: none;
 }
 .seg {
   display: flex;
@@ -1046,8 +1074,10 @@ summary::-webkit-details-marker {
 .linkbox a {
   flex: 1;
   min-width: 0;
-  overflow-wrap: anywhere;
+  overflow: hidden;
   font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .row {
   display: flex;
@@ -1165,6 +1195,69 @@ summary::-webkit-details-marker {
   justify-content: center;
   gap: 0 6px;
 }
+.pay dl {
+  display: grid;
+  grid-template-columns: auto auto;
+  align-items: center;
+  gap: 0 16px;
+  margin: 0;
+  text-align: left;
+}
+.pay dt {
+  color: var(--soft);
+}
+.pay dd {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0;
+  font-weight: 600;
+}
+.copy {
+  width: 44px;
+  height: 44px;
+  padding: 11px;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--red);
+  cursor: pointer;
+}
+.copy:hover {
+  background: var(--blush);
+}
+.copy svg {
+  display: block;
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.who.note {
+  margin-top: -6px;
+}
+.cross {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--red-deep);
+  font: 400 28px/1 var(--sans);
+  cursor: pointer;
+}
+.cross:hover {
+  background: var(--blush);
+}
+.pay h2 {
+  padding: 0 28px;
+}
 .who button {
   min-height: 44px;
   padding: 0 8px;
@@ -1174,52 +1267,113 @@ summary::-webkit-details-marker {
   text-decoration: underline;
   cursor: pointer;
 }
-/* the couple's own page: a box for each thing to do */
-.manage .part {
-  margin-top: 16px;
-  padding: 26px 22px 28px;
-  border: 0;
+/* the couple's own page: the card itself, then what is left to do, in order */
+.mine-top {
+  display: grid;
+  grid-template-columns: 104px minmax(0, 1fr);
+  gap: 18px;
+  align-items: center;
+}
+.mine-top img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 9 / 15;
+  border: 4px solid var(--frame);
+  border-radius: 18px;
+  object-fit: cover;
+  object-position: 50% 0;
+}
+.mine-top .lead {
+  margin-top: 6px;
+}
+.mine-top .row {
+  gap: 8px;
+}
+.mine-top .btn {
+  padding: 0 14px;
+}
+.todo {
+  margin: 26px 0 0;
+  padding: 6px 20px;
   border-radius: 24px;
   background: var(--tile);
+  list-style: none;
 }
-.manage .part .btn:not(.main) {
+.todo > li {
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr);
+  gap: 14px;
+  padding: 20px 0;
+  border-top: 1px solid #ffc4cc;
+}
+.todo > li:first-child {
+  border: 0;
+}
+/* everything is done but sending it: no numbers */
+.todo > li:only-child {
+  display: block;
+}
+.todo > li:only-child > i {
+  display: none;
+}
+.todo i {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
   background: var(--card);
+  color: var(--red-deep);
+  font-style: normal;
+  font-weight: 700;
 }
-.manage .part .btn:not(.main):hover {
-  background: var(--peach);
+.todo .now > i {
+  background: var(--red);
+  color: #fff8f8;
+}
+.todo h2 {
+  font-size: 19px;
+  line-height: 34px;
+}
+.todo .done h2 {
+  color: var(--soft);
+  font-weight: 500;
+}
+.todo p {
+  margin-bottom: 14px;
+  color: var(--soft);
+}
+.todo li li {
+  border: 0;
+}
+.todo summary {
+  margin-top: 10px;
+}
+.manage .part {
+  padding: 30px 0 0;
+  border: 0;
+}
+.keep {
+  margin-top: 30px;
+  padding: 6px 0;
+  border-block: 1px solid var(--line);
+}
+.todo .btn:not(.main),
+.manage .guests li {
+  background: var(--card);
 }
 .manage .linkbox .btn:not(.main),
 .manage .guests .btn:not(.main) {
   background: #ffd2d8;
 }
-.manage .guests li {
-  background: var(--card);
-}
 .keep p {
   margin: 8px 0 14px;
 }
-.sample {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 12px;
-  margin-top: 18px;
-  padding: 14px 16px;
-  border-radius: 16px;
-  background: var(--blush);
-}
-.sample p {
-  flex: 1 1 260px;
-}
-.sample .btn:not(.main),
 .mine .btn:not(.main) {
   background: var(--card);
 }
 .mine .row .btn:not(.main) {
   background: #ffd2d8;
-}
-.sample.locked {
-  background: #ffc4cc;
 }
 
 /* paying: the QR first, the same to copy by hand under it */
@@ -1243,51 +1397,13 @@ summary::-webkit-details-marker {
   margin: 0;
 }
 .pay-qr {
-  width: min(260px, 72vw);
-  aspect-ratio: 720 / 866;
+  width: min(300px, 78vw);
+  aspect-ratio: 1.07;
 }
 .pay-qr img {
   width: 100%;
   border: 1px solid var(--line);
   border-radius: 14px;
-}
-.pay dl {
-  width: 100%;
-  margin: 0;
-  text-align: left;
-}
-.pay dl > div {
-  display: grid;
-  grid-template-columns: 1fr auto;
-  align-items: center;
-  gap: 0 12px;
-  padding: 10px 0;
-  border-top: 1px solid var(--line);
-}
-.pay dt {
-  grid-column: 1;
-  color: var(--soft);
-  font-size: 14px;
-}
-.pay dd {
-  grid-column: 1;
-  margin: 0;
-  font-size: 18px;
-  font-weight: 600;
-  overflow-wrap: anywhere;
-}
-.pay dd small {
-  display: block;
-  font-weight: 400;
-}
-.pay dl .btn {
-  grid-area: 1 / 2 / 3;
-}
-.pay-wait {
-  width: 100%;
-  padding: 12px 14px;
-  border-radius: 14px;
-  background: var(--blush);
 }
 .manage .field {
   margin-top: 14px;
@@ -1310,6 +1426,15 @@ summary::-webkit-details-marker {
 }
 
 /* short fields sit side by side on phones too, long ones take the full row */
+@media (max-width: 559px) {
+  .linkbox {
+    flex-wrap: wrap;
+    padding: 12px;
+  }
+  .linkbox > * {
+    flex: 1 1 100%;
+  }
+}
 @media (min-width: 350px) and (max-width: 559px) {
   .two.pairs {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1339,35 +1464,24 @@ summary::-webkit-details-marker {
 }
 @media (min-width: 560px) {
   .start {
-    grid-template-columns: minmax(0, 1fr) auto;
-    max-width: 720px;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+    gap: 8px;
+    max-width: 660px;
     padding: 8px;
     border-radius: 999px;
     background: var(--tile);
   }
-  .start .q-fields {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
-    gap: 8px;
-  }
-  .start .q-fields .btn {
-    grid-column: auto;
-    background: var(--card);
-  }
-  .start .q-fields span {
+  .start span {
     position: absolute;
     width: 1px;
     height: 1px;
     overflow: hidden;
     clip-path: inset(50%);
   }
-  .start input:not([type="file"]) {
+  .start input {
     padding: 0 20px;
     border-color: transparent;
     border-radius: 999px;
-  }
-  .start .error {
-    grid-column: 1 / -1;
-    padding: 0 16px 6px;
   }
   .phones {
     --w: clamp(176px, calc((100svh - 316px) / 2.15), 260px);
@@ -1407,13 +1521,7 @@ summary::-webkit-details-marker {
     margin: 40px 0 34px;
   }
   .bento {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 20px;
-  }
-  .bento > h2,
-  .bento > .stage,
-  .more {
-    grid-column: 1 / -1;
   }
   .bento > h2 {
     margin-bottom: 24px;
@@ -1434,13 +1542,12 @@ summary::-webkit-details-marker {
   .tile.stage .btn {
     grid-area: 1 / 2 / 3;
   }
-  .more {
-    grid-template-columns: inherit;
+  .tiles {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 20px;
-    padding-top: 24px;
-  }
-  .more li {
-    padding: 0 30px;
+    margin: 0;
+    padding: 0;
   }
   .price {
     grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
@@ -1542,7 +1649,74 @@ summary::-webkit-details-marker {
     font-size: 14px;
   }
 }
+/* ---------- computers: the card itself at the side, everything else beside it ---------- */
+@media (min-width: 760px) {
+  /* a window over the page, not a screen of its own */
+  .sheet:has(.pay) {
+    max-height: calc(100dvh - 32px);
+    border-radius: 28px;
+  }
+  .sheet:has(.pay)::backdrop {
+    background: rgba(90, 20, 28, 0.42);
+  }
+  .pay {
+    padding: 34px 36px;
+  }
+  .manage.login {
+    max-width: 520px;
+    margin: 32px auto 72px;
+    padding: 40px 48px 44px;
+    border-radius: 28px;
+    background: var(--tile);
+  }
+}
 @media (min-width: 960px) {
+  .side .q-card {
+    overflow: hidden;
+    border: 6px solid var(--frame);
+    border-radius: 34px;
+  }
+  .side .q-slide iframe {
+    border-radius: 18px;
+  }
+  .side {
+    position: sticky;
+    top: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    /* whole on the first screen too, under the header */
+    height: calc(100vh - 104px);
+    max-height: 900px;
+  }
+  .side iframe {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border: 0;
+    background: var(--card);
+  }
+  .side .q-card {
+    flex: 1;
+    align-self: center;
+    width: min(100%, calc((100vh - 180px) * 0.5));
+    min-height: 0;
+    max-width: 400px;
+  }
+  .side .q-slide {
+    flex: none;
+  }
+  .side .q-slide iframe {
+    height: auto;
+    aspect-ratio: 4 / 3;
+  }
+  .side .seg {
+    flex: none;
+    align-self: center;
+    width: 240px;
+  }
+
+  /* the quick look: names and templates on top, the slideshow large, the card beside it */
   .quick {
     grid-template: "top top" auto "strip look" auto "slide look" minmax(0, 1fr) "bar look" auto / minmax(0, 1fr) auto;
     column-gap: 40px;
@@ -1594,6 +1768,9 @@ summary::-webkit-details-marker {
     border: 6px solid var(--frame);
     border-radius: 34px;
   }
+  .quick main > .q-slide {
+    position: relative;
+  }
   .quick .q-slide {
     grid-area: slide;
     min-height: 0;
@@ -1627,11 +1804,144 @@ summary::-webkit-details-marker {
     flex: none;
     padding: 0 22px;
   }
+
+  /* the form: what to fill in, and the card with its buttons kept in sight */
   .editor {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 406px;
-    gap: 56px;
+    grid-template-columns: minmax(0, 1fr) 440px;
+    gap: 64px;
     align-items: start;
+    padding-bottom: 72px;
+  }
+  .editor .actions {
+    position: static;
+    padding: 0;
+    border: 0;
+    background: none;
+  }
+  .editor .actions p {
+    flex: 1 0 100%;
+    text-align: center;
+  }
+  .editor .actions .btn {
+    flex: 1;
+  }
+  .editor .strip {
+    flex-wrap: wrap;
+    margin: 0;
+    padding: 4px 4px 0;
+    overflow: visible;
+  }
+  .photo.first {
+    grid-column: 1 / -1;
+    justify-items: center;
+    align-content: center;
+    min-height: 150px;
+    border: 2px dashed var(--frame);
+    border-radius: 18px;
+    background: var(--tile);
+    font-size: 15px;
+  }
+  .photo.first input {
+    height: 100%;
+  }
+  .photo.first i {
+    width: auto;
+    aspect-ratio: auto;
+    background: none;
+  }
+
+  /* the couple's own page */
+  .manage.desk {
+    display: grid;
+    grid-template-columns: 350px minmax(0, 1fr);
+    gap: 0 64px;
+    align-items: start;
+    max-width: 1200px;
+  }
+  .manage.desk > * {
+    grid-column: 2;
+  }
+  .manage.desk > .side {
+    grid-area: 1 / 1 / span 20;
+  }
+  .desk .side .row {
+    flex-wrap: nowrap;
+    margin: 0;
+  }
+  .desk .side .btn {
+    flex: 1;
+  }
+  .desk .mine-top {
+    display: block;
+    padding-top: 12px;
+  }
+  .desk .todo {
+    padding: 8px 28px;
+  }
+  /* what it is on the left, the button for it on the right */
+  .desk .todo > li > div {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0 28px;
+    align-items: center;
+  }
+  .desk .todo > li > div > * {
+    grid-column: 1 / -1;
+  }
+  .desk .todo > li > div > :is(h2, p) {
+    grid-column: 1;
+    margin: 0;
+  }
+  .desk .todo > li > div > .btn {
+    grid-area: 1 / 2 / 3;
+  }
+  .desk .part {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0 28px;
+    align-items: center;
+    padding-top: 40px;
+  }
+  .desk .part > * {
+    grid-column: 1;
+  }
+  .desk .part > :is(.btn, .row) {
+    grid-area: 1 / 2 / 3;
+    margin: 0;
+  }
+  .desk .part > table {
+    grid-column: 1 / -1;
+  }
+  .desk table {
+    width: 100%;
+    margin-top: 18px;
+    border-collapse: collapse;
+    text-align: left;
+  }
+  .desk :is(th, td) {
+    padding: 13px 20px 13px 0;
+    border-bottom: 1px solid var(--line);
+    vertical-align: top;
+    overflow-wrap: anywhere;
+  }
+  .desk :is(th, td):nth-child(-n + 3) {
+    white-space: nowrap;
+  }
+  .desk th:first-child {
+    min-width: 130px;
+    white-space: normal !important;
+  }
+  .desk thead th {
+    color: var(--soft);
+    font-size: 14px;
+    font-weight: 500;
+  }
+  .desk .row.end {
+    justify-content: flex-end;
+  }
+  .desk .home {
+    display: none;
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -1643,9 +1953,3 @@ summary::-webkit-details-marker {
   }
 }
 
-/* the one thing left to do on the couple's page: like the price on the first page */
-.sample.due {
-  padding: 22px 22px 24px;
-  border-radius: 24px;
-  background: var(--pink);
-}

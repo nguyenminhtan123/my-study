@@ -1,14 +1,15 @@
-import { useEffect, useState } from "react";
+import { ReactNode, useEffect, useState } from "react";
 
 import { explain, removeFiles, rpc } from "../api";
 import Editor from "./Editor";
 import { Form, blanksOf, filled, formFromCard } from "./form";
 import { forgetMine } from "../slide/mine";
-import Pay, { PayInfo } from "./Pay";
+import Pay, { PayInfo, left } from "./Pay";
 import { SOCIAL_NAME, spaced } from "./Account";
 import { CardKey, forgetCard, logOut, loggedIn, markSaved, rememberCard, saveToAccount } from "./store";
 import { money } from "../plan";
-import { CopyButton, Header, Link, Sheet, go } from "./ui";
+import { Phone } from "./Preview";
+import { CopyButton, Header, Link, Sheet, go, thumbOf, useWide } from "./ui";
 
 interface Rsvp {
   name: string;
@@ -45,6 +46,20 @@ const namesOf = (f: Form) => {
   return `${groom} & ${bride}`;
 };
 
+/** One thing to do before the card goes out. The first one not done yet has the red button. */
+const Step = ({ n, title, done, now, children }: { n: number; title: string; done?: boolean; now?: boolean; children?: ReactNode }) => (
+  <li className={done ? "done" : now ? "now" : undefined} aria-current={now ? "step" : undefined}>
+    <i aria-hidden="true">{done ? "✓" : n}</i>
+    <div>
+      <h2>
+        {title}
+        {done && <span className="hide"> (đã xong)</span>}
+      </h2>
+      {children}
+    </div>
+  </li>
+);
+
 const ManagePage = ({ card, back }: { card: CardKey; /** from Google or Zalo: "qr" when the card is in the account, "loi" when it failed */ back: string }) => {
   const [form, setForm] = useState<Form | null>(null);
   const [draft, setDraft] = useState<Form | null>(null);
@@ -61,6 +76,8 @@ const ManagePage = ({ card, back }: { card: CardKey; /** from Google or Zalo: "q
   /** "pay now" pressed there: opens the payment again each time */
   const [payNow, setPayNow] = useState(0);
   const [guests, setGuests] = useState("");
+  const [thanks, setThanks] = useState(false);
+  const wide = useWide();
 
   const load = () =>
     rpc<{ template_id: string; data: Parameters<typeof formFromCard>[1]; expires_at: string; due?: string | null; views?: number; phone?: string | null; social?: keyof typeof SOCIAL_NAME | "" | null; pay?: PayInfo | null; rsvps: Rsvp[] }>(
@@ -100,7 +117,7 @@ const ManagePage = ({ card, back }: { card: CardKey; /** from Google or Zalo: "q
   if (!form) {
     return (
       <>
-        <Header />
+        <Header own />
         <main className="manage">
           <p className={error ? "error" : "note"}>{error || "Đang mở thiệp…"}</p>
           {error && (
@@ -149,13 +166,15 @@ const ManagePage = ({ card, back }: { card: CardKey; /** from Google or Zalo: "q
   const people = coming.reduce((n, r) => n + r.party, 0);
 
   const trial = !!pay?.trial_ends && !pay.paid_at;
+  const next = blanks.length ? 1 : trial ? 2 : 3;
+  const missing = [...new Set(blanks.map((b) => (b.key.endsWith("Parents") ? "bố mẹ hai bên" : b.key.startsWith("venue") ? "địa điểm" : b.label)))];
   const guestLink = (text: string, label = "Sao chép") =>
     trial ? (
       <button type="button" className="btn small" onClick={() => setAsking(text)}>
         {label}
       </button>
     ) : (
-      <CopyButton text={text} label={label} />
+      <CopyButton text={text} label={label} main={text === link && next === 3} />
     );
 
   const remove = async () => {
@@ -180,22 +199,128 @@ const ManagePage = ({ card, back }: { card: CardKey; /** from Google or Zalo: "q
     URL.revokeObjectURL(a.href);
   };
 
+  const open = (
+    <div className="row">
+      <a className="btn" href={link} target="_blank" rel="noreferrer">
+        Xem thiệp
+      </a>
+      <button type="button" className="btn" onClick={() => setDraft(form)}>
+        Sửa thiệp
+      </button>
+    </div>
+  );
+  const save = (
+    <button type="button" className="btn" onClick={download}>
+      Tải danh sách (mở bằng Excel)
+    </button>
+  );
+
   return (
     <>
-      <Header />
-      <main className="manage">
-        <h1>Thiệp của {namesOf(form)}</h1>
-        <p className="lead">
-          {pay?.locked ? "Thiệp và slide đang tạm khóa" : trial ? "Thiệp và slide đã tạo xong, chưa kích hoạt" : "Thiệp và slide đã sẵn sàng"}
-          {views > 0 && `, khách đã mở ${views} lần`}.{!pay?.trial_ends && ` Thiệp tự đóng vào ngày ${closes}.`}
-        </p>
-        {pay && <Pay key={payNow} card={card} pay={pay} phone={phone} social={social} back={payNow ? "1" : back} closes={closes} onPhone={setPhone} onPaid={load} />}
+      <Header own />
+      <main className={wide ? "manage desk" : "manage"}>
+        {wide && (
+          <aside className="side">
+            <div className="q-card">
+              <Phone form={form} view="card" quick />
+            </div>
+            {open}
+          </aside>
+        )}
+        <div className="mine-top">
+          {!wide && <img src={thumbOf(form.templateId)} alt="" width="390" height="693" />}
+          <div>
+            <h1>{namesOf(form)}</h1>
+            <p className="lead" role="status">
+              {thanks && "Đã nhận thanh toán, cảm ơn hai bạn. "}
+              {pay?.locked
+                ? "Đã hết thời gian xem thử, khách tạm thời chưa mở được thiệp. Thông tin và ảnh vẫn được giữ nguyên."
+                : trial
+                  ? `Bản xem thử, còn ${left(pay!.trial_ends!)}.`
+                  : `Hoạt động đến ngày ${closes}.`}
+              {views > 0 && ` Khách đã mở ${views} lần.`}
+            </p>
+            {!wide && open}
+          </div>
+        </div>
+
+        <ol className="todo">
+          {(blanks.length > 0 || trial) && (
+            <>
+              <Step n={1} title="Điền thông tin" done={!blanks.length} now={next === 1}>
+                {blanks.length > 0 && (
+                  <>
+                    <p>
+                      Còn thiếu: {missing.join(", ")}.{due && ` Vui lòng điền tên và ngày cưới trước ngày ${due} để giữ thiệp.`}
+                    </p>
+                    <button type="button" className="btn main" onClick={() => setDraft(form)}>
+                      Điền tiếp
+                    </button>
+                  </>
+                )}
+              </Step>
+              {pay?.trial_ends && (
+                <Step n={2} title="Kích hoạt thiệp" done={!trial} now={next === 2}>
+                  {trial && (
+                    <>
+                      <p>
+                        Thanh toán một lần {money(pay.price)} để mở đầy đủ thiệp cho khách.
+                      </p>
+                      <Pay
+                        key={payNow}
+                        card={card}
+                        pay={pay}
+                        main={next === 2}
+                        phone={phone}
+                        social={social}
+                        back={payNow ? "1" : back}
+                        onPhone={setPhone}
+                        onPaid={() => {
+                          setThanks(true);
+                          load();
+                        }}
+                      />
+                    </>
+                  )}
+                </Step>
+              )}
+            </>
+          )}
+          <Step n={pay?.trial_ends ? 3 : 2} title="Gửi khách mời" now={next === 3}>
+            <p>Gửi link này qua Zalo, Messenger hoặc tin nhắn.</p>
+            <div className="linkbox">
+              <a href={link} target="_blank" rel="noreferrer">
+                {link.replace(/^https?:\/\//, "")}
+              </a>
+              {guestLink(link, "Sao chép link")}
+            </div>
+            <details>
+              <summary>Ghi tên từng khách trên thiệp</summary>
+              <label className="field">
+                <span>Tên khách, mỗi người một dòng</span>
+                <textarea rows={3} value={guests} onChange={(e) => setGuests(e.target.value)} placeholder={"Anh Tuấn và gia đình\nEm Hiền"} />
+                <small>Mỗi khách có một link riêng. Danh sách này không được lưu lại.</small>
+              </label>
+              {names.length > 0 && (
+                <ul className="guests">
+                  {names.map((n, i) => (
+                    <li key={`${n}-${i}`}>
+                      <span>{n}</span>
+                      {guestLink(`${link}?khach=${encodeURIComponent(n)}`, "Chép link")}
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </details>
+          </Step>
+        </ol>
+
         {asking && pay && (
-          <Sheet label="Kích hoạt thiệp" onClose={() => setAsking("")}>
+          <Sheet label="Kích hoạt thiệp" onClose={() => setAsking("")} cross>
             <div className="pay">
               <h2>Kích hoạt trước khi gửi khách</h2>
               <p className="lead">
-                Thiệp chưa kích hoạt. Khách mời mở link sẽ thấy thông báo "Bản xem thử", chưa gửi được mừng cưới và xác nhận tham dự.
+                Chưa kích hoạt, khách mở link chỉ thấy bản xem thử.
               </p>
               <button
                 type="button"
@@ -208,58 +333,70 @@ const ManagePage = ({ card, back }: { card: CardKey; /** from Google or Zalo: "q
                 Kích hoạt {money(pay.price)}
               </button>
               <CopyButton text={asking} label="Sao chép link xem thử" />
-              <button type="button" className="btn" onClick={() => setAsking("")}>
-                Để sau
-              </button>
             </div>
           </Sheet>
         )}
-        {blanks.length > 0 && (
-          <div className="sample">
-            <p>
-              <b>Đang dùng dữ liệu mẫu:</b> {blanks.map((b) => b.label).join(", ")}. Vui lòng thay bằng thông tin thật trước khi
-              gửi khách.{due && ` Nếu tên và ngày cưới vẫn chưa điền thật, link tự hủy vào ngày ${due}.`}
-            </p>
-            <button type="button" className="btn small" onClick={() => setDraft(form)}>
-              Điền thông tin
-            </button>
-          </div>
-        )}
-
         <section className="part">
-          <h2>Link gửi khách mời</h2>
-          <div className="linkbox">
-            <a href={link} target="_blank" rel="noreferrer">
-              {link}
-            </a>
-            {guestLink(link)}
-          </div>
-          <div className="row">
-            <a className="btn" href={link} target="_blank" rel="noreferrer">
-              Mở thiệp
-            </a>
-            <button type="button" className="btn" onClick={() => setDraft(form)}>
-              Sửa thiệp
-            </button>
-          </div>
+          <h2>Khách trả lời</h2>
+          {rsvps.length === 0 ? (
+            <p className="lead">Chưa có ai trả lời. Xác nhận tham dự và lời chúc của khách sẽ hiện ở đây.</p>
+          ) : (
+            <>
+              <p className="lead">
+                {coming.length} khách sẽ đến ({people} người), {rsvps.length - coming.length} khách không đến được.
+              </p>
+              {wide && (
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Khách mời</th>
+                      <th>Tham dự</th>
+                      <th>Khách của</th>
+                      <th>Lời chúc</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {rsvps.map((r, i) => (
+                      <tr key={i}>
+                        <th scope="row">{r.name}</th>
+                        <td>{r.attending ? `${r.party} người` : "Không đến được"}</td>
+                        <td>{r.side && (r.side === "bride" ? "Cô dâu" : "Chú rể")}</td>
+                        <td>{r.message}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              )}
+              {!wide && <ul className="answers">
+                {rsvps.map((r, i) => (
+                  <li key={i}>
+                    <b>{r.name}</b>
+                    <span>
+                      {r.attending ? `Sẽ đến, ${r.party} người` : "Không đến được"}
+                      {r.side && ` · khách của ${r.side === "bride" ? "cô dâu" : "chú rể"}`}
+                    </span>
+                    {r.message && <p>{r.message}</p>}
+                  </li>
+                ))}
+              </ul>}
+              {save}
+            </>
+          )}
         </section>
 
         <section className="part">
           <h2>Slide cưới</h2>
-          <p className="lead">
-            Ảnh cưới của hai bạn chạy có nhạc suốt buổi tiệc, cùng kiểu với mẫu thiệp. Mở slide để thêm đến 200 ảnh và
-            nhiều bài nhạc, sau đó trình chiếu trực tiếp hoặc tải về video MP4.
-          </p>
+          <p className="lead">Thêm đến 200 ảnh và nhiều bài nhạc, trình chiếu tại tiệc hoặc tải về video MP4.</p>
           <div className="row">
-            <a className="btn main" href={slide} target="_blank" rel="noreferrer">
+            <a className="btn" href={slide} target="_blank" rel="noreferrer">
               Mở slide
             </a>
             <CopyButton text={slide} label="Sao chép link slide" />
           </div>
         </section>
 
-        <section className="part keep">
-          <h2>{phone || social ? "Mở lại trên thiết bị khác" : "Giữ lại link quản lý"}</h2>
+        <details className="keep">
+          <summary>Mở thiệp này trên thiết bị khác</summary>
           {phone || social ? (
             <>
               <p>
@@ -292,63 +429,13 @@ const ManagePage = ({ card, back }: { card: CardKey; /** from Google or Zalo: "q
             </p>
           )}
           <CopyButton text={editLink} label="Sao chép link quản lý" />
-        </section>
-
-        <section className="part">
-          <h2>Link ghi tên từng khách</h2>
-          <label className="field">
-            <span>Tên khách, mỗi người một dòng</span>
-            <textarea
-              rows={3}
-              value={guests}
-              onChange={(e) => setGuests(e.target.value)}
-              placeholder={"Anh Tuấn và gia đình\nEm Hiền"}
-            />
-            <small>Tên hiện ở phần kính mời trên thiệp. Danh sách này không được lưu lại.</small>
-          </label>
-          {names.length > 0 && (
-            <ul className="guests">
-              {names.map((n, i) => (
-                <li key={`${n}-${i}`}>
-                  <span>{n}</span>
-                  {guestLink(`${link}?khach=${encodeURIComponent(n)}`, "Chép link")}
-                </li>
-              ))}
-            </ul>
-          )}
-        </section>
-
-        <section className="part">
-          <h2>Khách trả lời</h2>
-          {rsvps.length === 0 ? (
-            <p className="lead">Chưa có ai trả lời. Khi khách xác nhận tham dự trên thiệp, câu trả lời hiện ở đây.</p>
-          ) : (
-            <>
-              <p className="lead">
-                {coming.length} khách sẽ đến ({people} người), {rsvps.length - coming.length} khách không đến được.
-              </p>
-              <ul className="answers">
-                {rsvps.map((r, i) => (
-                  <li key={i}>
-                    <b>{r.name}</b>
-                    <span>
-                      {r.attending ? `Sẽ đến, ${r.party} người` : "Không đến được"}
-                      {r.side && ` · khách của ${r.side === "bride" ? "cô dâu" : "chú rể"}`}
-                    </span>
-                    {r.message && <p>{r.message}</p>}
-                  </li>
-                ))}
-              </ul>
-              <button type="button" className="btn" onClick={download}>
-                Tải danh sách (mở bằng Excel)
-              </button>
-            </>
-          )}
-        </section>
+        </details>
 
         {error && <p className="error">{error}</p>}
         <div className="row end">
-          <Link href="/">Về trang mẫu thiệp</Link>
+          <Link href="/" className="home">
+            Về trang mẫu thiệp
+          </Link>
           {(phone || social) && (
             <button
               type="button"

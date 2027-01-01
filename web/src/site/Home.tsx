@@ -34,32 +34,21 @@ const TILES = [
   { img: place, title: "Chỉ đường đến tiệc cưới", text: "Khách mở bản đồ đến địa điểm chỉ với một lần chạm." },
 ];
 
-const MORE = [
-  { title: "Thiệp riêng cho từng khách mời", text: "Tên khách hiển thị trang trọng tại phần kính mời." },
-  { title: "Chỉnh sửa sau khi gửi", text: "Thông tin mới tự động cập nhật trên đường link đã gửi." },
-  { title: "Mừng cưới qua mã QR", text: "Hiển thị tài khoản của cô dâu, chú rể, hoặc ẩn nếu không cần." },
-];
-
 const FAQ = [
   ...(PAID
     ? [
         {
           q: "Xem thử miễn phí gồm những gì?",
-          a: `Hai bạn được tạo, chỉnh sửa và xem toàn bộ thiệp cùng slide. Người mở link sẽ thấy thông báo "Bản xem thử"; phần mừng cưới, xác nhận tham dự và tải video được mở sau khi kích hoạt. Link xem thử mở được ${TRIAL_DAYS} ngày và tối đa đến trước ngày cưới 1 ngày.`,
+          a: `Hai bạn được tạo, chỉnh sửa và xem toàn bộ thiệp cùng slide. Người mở link sẽ thấy thông báo "Bản xem thử"; phần mừng cưới, xác nhận tham dự và tải video được mở sau khi kích hoạt. Link xem thử mở được ${TRIAL_DAYS} ngày và tối đa đến trước ngày cưới 1 ngày; sau đó thiệp tạm khóa với khách mời, thông tin và ảnh được giữ nguyên.`,
         },
         {
-          q: "Khi nào cần thanh toán?",
-          a: "Trước khi gửi thiệp cho khách mời. Ngay sau khi thanh toán, thông báo xem thử được gỡ bỏ và mọi tính năng hoạt động trên đường link cũ, hai bạn không cần gửi lại link.",
+          q: "Thanh toán khi nào, bằng cách nào?",
+          a: `Thanh toán trước khi gửi khách mời: quét mã QR bằng ứng dụng ngân hàng hoặc MoMo, ${money(PRICE)} một lần cho mỗi thiệp. Thiệp tự động kích hoạt khi hệ thống nhận được tiền và giữ nguyên đường link cũ.`,
         },
-        {
-          q: "Thanh toán bằng hình thức nào?",
-          a: `Quét mã QR bằng ứng dụng ngân hàng hoặc MoMo, ${money(PRICE)} một lần cho mỗi thiệp. Hệ thống tự động kích hoạt ngay khi nhận được thanh toán, không cần gửi ảnh chuyển khoản.`,
-        },
-        { q: "Hết thời gian xem thử, thiệp có bị xóa không?", a: "Không. Thiệp tạm khóa với khách mời, toàn bộ thông tin và ảnh được giữ nguyên. Sau khi thanh toán, thiệp hoạt động trở lại trên đường link cũ." },
       ]
     : []),
   {
-    q: "Làm sao mở lại thiệp trên điện thoại khác?",
+    q: "Làm sao mở lại thiệp trên thiết bị khác?",
     a: PAID
       ? `${SOCIAL.length ? `Khi thanh toán, hai bạn chọn tài khoản ${SOCIAL.map((s) => SOCIAL_NAME[s]).join(", ")} hoặc đặt số điện thoại và mật khẩu.` : "Khi thanh toán, hai bạn đặt số điện thoại và mật khẩu."} Sau đó chọn Đăng nhập trên bất kỳ thiết bị nào để mở lại thiệp. Trong thời gian xem thử, thiệp được lưu trên trình duyệt đã tạo; để mở ở thiết bị khác, hai bạn dùng link quản lý.`
       : "Thiệp được lưu trên trình duyệt đã tạo. Để mở ở thiết bị khác, hai bạn dùng link quản lý.",
@@ -91,7 +80,7 @@ const HomePage = () => {
           <h1>
             Thiệp cưới online và slide{"\u00a0"}cưới, <span>{PAID ? `trọn gói ${money(PRICE)}` : "miễn phí"}</span>
           </h1>
-          <p>Nhập tên và thêm ảnh để xem ngay thiệp mời cùng slide trình chiếu của hai bạn.</p>
+          <p>Nhập tên để xem ngay thiệp mời và slide trình chiếu của hai bạn.</p>
           <QuickStart />
           <p className="terms">{TERMS || "Miễn phí."}</p>
           <div className="phones">
@@ -144,21 +133,15 @@ const HomePage = () => {
             </div>
             <img src={stage} alt="Slide ảnh cưới chiếu trên màn hình sân khấu tiệc cưới" loading="lazy" width="1600" height="947" />
           </article>
-          {TILES.map((t) => (
-            <article className="tile" key={t.title}>
-              <h3>{t.title}</h3>
-              <p>{t.text}</p>
-              <img src={t.img} alt="" loading="lazy" width="620" />
-            </article>
-          ))}
-          <ul className="more">
-            {MORE.map((m) => (
-              <li key={m.title}>
-                <h3>{m.title}</h3>
-                <p>{m.text}</p>
-              </li>
+          <div className="tiles">
+            {TILES.map((t) => (
+              <article className="tile" key={t.title}>
+                <h3>{t.title}</h3>
+                <p>{t.text}</p>
+                <img src={t.img} alt="" loading="lazy" width="620" />
+              </article>
             ))}
-          </ul>
+          </div>
         </section>
 
         {PAID && (
@@ -167,19 +150,17 @@ const HomePage = () => {
               <div>
                 <h2>Trọn gói thiệp và slide</h2>
                 <p className="sum">{money(PRICE)}</p>
-                <p>Chỉ bằng một ly cà phê. Thanh toán một lần, không phát sinh chi phí.</p>
+                <p>Chỉ bằng một ly cà phê. Xem thử miễn phí, thanh toán một lần khi gửi khách mời.</p>
                 <a className="btn" href="#mau">
                   Xem thử miễn phí
                 </a>
-                <p className="terms">
-                  Xem thử miễn phí, thanh toán khi gửi khách mời.
-                </p>
               </div>
               <ul className="has">
                 <li>Sử dụng toàn bộ {TEMPLATES.length} mẫu thiệp</li>
                 <li>Slide tối đa 200 ảnh, tải về video MP4</li>
-                <li>Không giới hạn số lượt gửi thiệp</li>
-                <li>Nhận xác nhận tham dự và lời chúc của khách</li>
+                <li>Tên riêng của từng khách mời trên thiệp</li>
+                <li>Mừng cưới qua mã QR của cô dâu, chú rể</li>
+                <li>Chỉnh sửa được sau khi gửi, không giới hạn lượt gửi</li>
                 <li>Thiệp hoạt động đến 30 ngày sau ngày cưới</li>
               </ul>
             </div>

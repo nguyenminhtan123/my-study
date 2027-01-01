@@ -65,7 +65,7 @@ export const explain = (e: unknown) => {
     bad_data: "Có thông tin chưa hợp lệ hoặc quá dài. Vui lòng kiểm tra lại các mục đã điền.",
     too_many: "Hệ thống đã đạt giới hạn tạo thiệp trong ngày. Vui lòng thử lại vào ngày mai, bản nháp vẫn được lưu.",
     too_fast: "Bạn vừa tạo nhiều thiệp liên tiếp. Vui lòng đợi 10 phút, bản nháp vẫn được lưu.",
-    too_many_blank: "Hôm nay đã có 5 thiệp chưa điền tên hoặc ngày cưới. Vui lòng điền đủ tên và ngày cưới rồi tạo link.",
+    too_many_blank: "Hôm nay đã có 5 thiệp chưa điền tên hoặc ngày cưới. Vui lòng điền đủ tên và ngày cưới rồi tạo lại.",
     robot: "Trình duyệt này đang chạy tự động nên không tạo được thiệp. Vui lòng mở trang bằng Chrome, Safari hoặc Zalo.",
     too_many_files: "Thiệp này đã tải lên quá nhiều ảnh, không thêm ảnh mới được nữa.",
     bad_phone: "Số điện thoại chưa đúng. Vui lòng nhập số di động Việt Nam gồm 10 số.",

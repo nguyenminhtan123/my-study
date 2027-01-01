@@ -148,7 +148,7 @@ const LoginPage = ({ said }: { said: string }) => {
   }, []);
   return (
     <>
-      <Header />
+      <Header own />
       <main className="manage login">
         <h1>Đăng nhập</h1>
         <p className="lead">Đăng nhập để mở lại thiệp trên mọi thiết bị. Chưa có tài khoản, hai bạn vẫn tạo thiệp được ngay.</p>

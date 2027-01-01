@@ -56,7 +56,7 @@ const MinePage = () => {
   };
   return (
     <>
-      <Header />
+      <Header own />
       <main className="manage mine">
         <h1>Thiệp của tôi</h1>
         {by && (

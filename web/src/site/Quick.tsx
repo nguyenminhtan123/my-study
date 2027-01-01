@@ -1,20 +1,31 @@
 import { ChangeEvent, useEffect, useRef, useState } from "react";
 
 import { useDraft, usePublish } from "./draft";
-import { Form, MAX_ALBUM, SAMPLE, blanksOf, readPics, templateName } from "./form";
+import { Form, MAX_ALBUM, SAMPLE, readPics, templateName } from "./form";
 import Preview, { Phone, View } from "./Preview";
 import { Strip } from "./Strip";
-import { PAID, TERMS } from "../plan";
+import { PAID, TERMS_SHORT } from "../plan";
 import { CardKey } from "./store";
-import { Header, Link, go, useWide } from "./ui";
+import { Header, go, useWide } from "./ui";
+
+const Name = ({ label, sample, value, last, onText }: { label: string; sample: string; value: string; last?: boolean; onText: (v: string) => void }) => (
+  <label>
+    <span>{label}</span>
+    <input value={value} maxLength={24} placeholder={sample} autoComplete="off" enterKeyHint={last ? "done" : "next"} onChange={(e) => onText(e.target.value)} />
+  </label>
+);
+const Names = ({ form, change }: { form: Form; change: (patch: Partial<Form>) => void }) => (
+  <>
+    <Name label="Tên chú rể" sample={SAMPLE.groom} value={form.groom} onText={(groom) => change({ groom })} />
+    <Name label="Tên cô dâu" sample={SAMPLE.bride} value={form.bride} last onText={(bride) => change({ bride })} />
+  </>
+);
 
 /** The two names and the photos: all it takes to see a card of one's own. */
-export const QuickFields = ({ form, onChange, onError, button }: {
+const QuickFields = ({ form, onChange, onError }: {
   form: Form;
   onChange: (form: Form) => void;
   onError: (text: string) => void;
-  /** the look of the photo button */
-  button: string;
 }) => {
   const latest = useRef(form);
   latest.current = form;
@@ -33,20 +44,13 @@ export const QuickFields = ({ form, onChange, onError, button }: {
     const bad = await readPics(files.slice(0, room), (pic) => change({ album: [...latest.current.album, pic] }));
     setReading(false);
     if (bad) onError(`Không đọc được ${bad} ảnh. Vui lòng dùng ảnh JPG hoặc PNG.`);
-    else if (files.length > room) onError(`Thiệp nhận ${MAX_ALBUM} ảnh. Slide thêm được đến 200 ảnh sau khi tạo link.`);
+    else if (files.length > room) onError(`Thiệp nhận ${MAX_ALBUM} ảnh. Slide thêm được đến 200 ảnh sau khi tạo thiệp.`);
   };
   const count = form.album.length + Object.keys(form.slots).length;
   return (
     <div className="q-fields">
-      <label>
-        <span>Tên chú rể</span>
-        <input value={form.groom} maxLength={24} placeholder={SAMPLE.groom} autoComplete="off" enterKeyHint="next" onChange={(e) => change({ groom: e.target.value })} />
-      </label>
-      <label>
-        <span>Tên cô dâu</span>
-        <input value={form.bride} maxLength={24} placeholder={SAMPLE.bride} autoComplete="off" enterKeyHint="done" onChange={(e) => change({ bride: e.target.value })} />
-      </label>
-      <label className={button}>
+      <Names form={form} change={change} />
+      <label className="btn">
         {reading ? "Đang thêm" : count ? `${count} ảnh` : "Thêm ảnh"}
         <input type="file" accept="image/*" multiple disabled={reading} onChange={add} aria-label="Thêm ảnh cưới, chọn nhiều ảnh một lần" />
       </label>
@@ -76,7 +80,7 @@ const Look = ({ form, card, onChange, onDone }: {
     <div className="quick">
       <Header>
         <fieldset disabled={!!busy}>
-          <QuickFields form={form} onChange={onChange} onError={setError} button="btn" />
+          <QuickFields form={form} onChange={onChange} onError={setError} />
         </fieldset>
       </Header>
       <Strip value={form.templateId} onPick={(templateId) => onChange({ ...form, templateId })} />
@@ -87,19 +91,18 @@ const Look = ({ form, card, onChange, onDone }: {
         </div>
         <div className="q-slide" data-off={!slide || undefined} aria-hidden={!slide} data-mark={PAID || undefined} ref={screen}>
           {(slide || ready) && <Preview form={form} view="slide" on={slide} />}
+          {wide && document.fullscreenEnabled && (
+            <button type="button" className="btn small" onClick={() => screen.current?.requestFullscreen().catch(() => undefined)}>
+              Phóng to
+            </button>
+          )}
         </div>
       </main>
       <footer>
         <p role="status" className={error ? "error" : "note"}>
-          {error || busy || TERMS || (wide && blanksOf(form).length ? "Mục chưa điền đang dùng dữ liệu mẫu, sửa lúc nào cũng được." : "")}
+          {error || busy || TERMS_SHORT}
         </p>
-        {wide ? (
-          document.fullscreenEnabled && (
-            <button type="button" className="btn" onClick={() => screen.current?.requestFullscreen().catch(() => undefined)}>
-              Phóng to slide
-            </button>
-          )
-        ) : (
+        {!wide && (
           <div className="seg" role="group" aria-label="Xem thiệp hay slide">
             {(["card", "slide"] as const).map((v) => (
               <button key={v} type="button" aria-pressed={view === v} onClick={() => setView(v)}>
@@ -108,11 +111,8 @@ const Look = ({ form, card, onChange, onDone }: {
             ))}
           </div>
         )}
-        <Link className="btn" href={`/?mau=${form.templateId}`}>
-          Điền thêm
-        </Link>
         <button type="button" className="btn main" onClick={submit} disabled={!!busy}>
-          Tạo link
+          Tạo thiệp
         </button>
       </footer>
     </div>
@@ -136,10 +136,10 @@ const QuickPage = ({ templateId }: { templateId: string }) => {
   );
 };
 
-/** On the home page: the same fields, then straight to the quick look. */
+/** On the home page: the names only, then straight to the quick look. */
 export const QuickStart = () => {
   const { draft, change, save } = useDraft();
-  const [error, setError] = useState("");
+  const form = draft?.form ?? EMPTY;
   return (
     <form
       className="start"
@@ -150,11 +150,10 @@ export const QuickStart = () => {
       }}
     >
       {/* drawn before the draft is read too: the page arrives ready-made */}
-      <QuickFields form={draft?.form ?? EMPTY} onChange={change} onError={setError} button="btn" />
+      <Names form={form} change={(patch) => change({ ...form, ...patch })} />
       <button type="submit" className="btn main">
         {PAID ? "Xem thử miễn phí" : "Xem thiệp và slide"}
       </button>
-      {error && <p role="alert" className="error">{error}</p>}
     </form>
   );
 };
