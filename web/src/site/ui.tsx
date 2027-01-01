@@ -51,6 +51,7 @@ export const Header = ({ children, nav, own }: {
     </Link>
     {nav && (
       <nav aria-label="Trong trang">
+        <a href="https://thiepmungnhatee.pages.dev">Thiệp mừng</a>
         {PAID && <a href="/#pricing">Giá</a>}
         <a href="/#faq">Hỏi đáp</a>
         <Link href={loggedIn() ? MY_CARDS : LOGIN} className="in">
