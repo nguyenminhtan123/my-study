@@ -3,21 +3,32 @@ import art2011 from "./art/20-11.webp";
 import art83 from "./art/8-3.webp";
 import artNoel from "./art/noel.webp";
 import artBirthday from "./art/sinh-nhat.webp";
-import artTet from "./art/tet.webp";
+import artGoat from "./art/tet-de.webp";
+import artTray from "./art/tet-mam.webp";
+import artFoil from "./art/tet-nhu.webp";
 import artMoon from "./art/trung-thu.webp";
 import artLove from "./art/valentine.webp";
 
+/** one cover to choose */
+export type Look = {
+  art: string;
+  /** the cover's colours: its paper, and a title that reads well on it */
+  paper: string;
+  ink: string;
+  /** a cover lettered in its own way (greet.css), with its own words */
+  kind?: string;
+  title?: string;
+  sub?: string;
+};
 export type Occasion = {
-  /** the address (/<id>) and the name of the pictures: src/art, public/anh */
+  /** the address (/<id>) and the name of the picture a shared link shows: public/anh */
   id: string;
   /** as in "Thiệp <name>" */
   name: string;
   /** on the cover */
   title: string;
-  art: string;
-  /** the cover's colours: its paper, and a title that reads well on it */
-  paper: string;
-  ink: string;
+  /** a link keeps the number of its cover: add new ones at the end, never reorder or remove */
+  looks: Look[];
   /** what falls when the card opens */
   fall: "confetti" | "petal" | "heart" | "snow";
   /** ready wishes, the first one is there from the start */
@@ -32,9 +43,7 @@ export const OCCASIONS: Occasion[] = [
     id: "sinh-nhat",
     name: "sinh nhật",
     title: "Chúc mừng sinh nhật",
-    art: artBirthday,
-    paper: "#fb9479",
-    ink: WINE,
+    looks: [{ art: artBirthday, paper: "#fb9479", ink: WINE }],
     fall: "confetti",
     wishes: [
       "Chúc mừng sinh nhật! Chúc bạn tuổi mới thật nhiều sức khỏe, nhiều niềm vui và mọi điều ước hôm nay đều thành sự thật.",
@@ -46,9 +55,7 @@ export const OCCASIONS: Occasion[] = [
     id: "8-3",
     name: "8/3",
     title: "Mừng ngày 8 tháng 3",
-    art: art83,
-    paper: "#fdd6bd",
-    ink: WINE,
+    looks: [{ art: art83, paper: "#fdd6bd", ink: WINE }],
     fall: "petal",
     wishes: [
       "Nhân ngày Quốc tế Phụ nữ, chúc bạn luôn xinh đẹp, tự tin và hạnh phúc theo cách của riêng mình.",
@@ -60,9 +67,7 @@ export const OCCASIONS: Occasion[] = [
     id: "20-10",
     name: "20/10",
     title: "Mừng ngày 20 tháng 10",
-    art: art2010,
-    paper: "#ffb59c",
-    ink: WINE,
+    looks: [{ art: art2010, paper: "#ffb59c", ink: WINE }],
     fall: "petal",
     wishes: [
       "Chúc mừng ngày Phụ nữ Việt Nam! Chúc bạn luôn rạng rỡ, khỏe mạnh và được yêu thương thật nhiều.",
@@ -74,9 +79,7 @@ export const OCCASIONS: Occasion[] = [
     id: "20-11",
     name: "20/11",
     title: "Tri ân thầy cô",
-    art: art2011,
-    paper: "#f27c62",
-    ink: WINE,
+    looks: [{ art: art2011, paper: "#f27c62", ink: WINE }],
     fall: "petal",
     wishes: [
       "Nhân ngày Nhà giáo Việt Nam 20/11, em kính chúc thầy cô luôn mạnh khỏe, hạnh phúc và giữ mãi ngọn lửa yêu nghề.",
@@ -88,9 +91,7 @@ export const OCCASIONS: Occasion[] = [
     id: "noel",
     name: "Noel",
     title: "Giáng sinh an lành",
-    art: artNoel,
-    paper: "#e02a26",
-    ink: LIGHT,
+    looks: [{ art: artNoel, paper: "#e02a26", ink: LIGHT }],
     fall: "snow",
     wishes: [
       "Chúc bạn một mùa Giáng sinh an lành, ấm áp bên gia đình và những người thân yêu.",
@@ -102,9 +103,11 @@ export const OCCASIONS: Occasion[] = [
     id: "tet",
     name: "Tết",
     title: "Chúc mừng năm mới",
-    art: artTet,
-    paper: "#ea3a30",
-    ink: LIGHT,
+    looks: [
+      { art: artGoat, paper: "#c0262a", ink: LIGHT, kind: "goat", title: "Chúc Mừng\nNăm Mới", sub: "ĐINH MÙI 2027" },
+      { art: artTray, paper: "#d31a1f", ink: LIGHT, kind: "tray", title: "Tết", sub: "Sum vầy, đủ đầy" },
+      { art: artFoil, paper: "#b81216", ink: LIGHT, kind: "foil", title: "Xuân\nĐinh Mùi", sub: "AN KHANG THỊNH VƯỢNG" },
+    ],
     fall: "petal",
     wishes: [
       "Năm mới chúc bạn và gia đình an khang thịnh vượng, vạn sự như ý, sức khỏe dồi dào.",
@@ -116,9 +119,7 @@ export const OCCASIONS: Occasion[] = [
     id: "valentine",
     name: "Valentine",
     title: "Gửi người thương",
-    art: artLove,
-    paper: "#f37e70",
-    ink: WINE,
+    looks: [{ art: artLove, paper: "#f37e70", ink: WINE }],
     fall: "heart",
     wishes: [
       "Cảm ơn vì đã đến và ở lại. Valentine này và những mùa sau nữa, mình vẫn bên nhau nhé.",
@@ -130,9 +131,7 @@ export const OCCASIONS: Occasion[] = [
     id: "trung-thu",
     name: "Trung thu",
     title: "Trung thu đoàn viên",
-    art: artMoon,
-    paper: "#d5502d",
-    ink: LIGHT,
+    looks: [{ art: artMoon, paper: "#d5502d", ink: LIGHT }],
     fall: "confetti",
     wishes: [
       "Chúc bạn và gia đình một mùa Trung thu đoàn viên, ấm áp và trọn vẹn như trăng rằm.",

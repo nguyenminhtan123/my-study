@@ -6,12 +6,20 @@ import "@fontsource/dancing-script/latin-700.css";
 import "@fontsource/dancing-script/vietnamese-700.css";
 import "@fontsource/lora/latin-400.css";
 import "@fontsource/lora/vietnamese-400.css";
+import "@fontsource/lobster/latin-400.css";
+import "@fontsource/lobster/vietnamese-400.css";
+import "@fontsource/pattaya/latin-400.css";
+import "@fontsource/pattaya/vietnamese-400.css";
+import "@fontsource/playfair-display/latin-600.css";
+import "@fontsource/playfair-display/vietnamese-600.css";
+import "@fontsource/yeseva-one/latin-400.css";
+import "@fontsource/yeseva-one/vietnamese-400.css";
 import "./site.css";
 import "./greet.css";
 
 import { CSSProperties, useEffect, useRef, useState } from "react";
 
-import Card, { Cover } from "./Card";
+import Card, { Cover, colours, lookOf } from "./Card";
 import { Letter, MAX, pack, unpack } from "./letter";
 import { OCCASIONS, Occasion, occasionAt, pathOf } from "./occasions";
 import { CopyButton, Foot, Header, Link } from "./ui";
@@ -60,11 +68,11 @@ export const GreetList = () => {
 
 export const GreetMaker = ({ occasion: o }: { occasion: Occasion }) => {
   useTitle(titleOf(o));
-  const [letter, setLetter] = useState<Letter>({ to: "", text: o.wishes[0], from: "" });
+  const [letter, setLetter] = useState<Letter>({ to: "", text: o.wishes[0], from: "", look: 0 });
   const [open, setOpen] = useState(false);
   // the person's own words come round again after the ready ones, never lost
   const own = useRef("");
-  const set = (key: keyof Letter) => (e: { target: { value: string } }) => {
+  const set = (key: "to" | "text" | "from") => (e: { target: { value: string } }) => {
     if (key === "text") own.current = e.target.value;
     setLetter({ ...letter, [key]: e.target.value });
   };
@@ -88,6 +96,24 @@ export const GreetMaker = ({ occasion: o }: { occasion: Occasion }) => {
           <div className="g-stage">
             <Card occasion={o} letter={letter} open={open} onToggle={() => setOpen(!open)} />
             <p className="note">{open ? "Chạm vào thiệp để xem bìa" : "Chạm vào thiệp để xem bên trong"}</p>
+            {o.looks.length > 1 && (
+              <div className="g-looks" role="group" aria-label="Chọn mẫu bìa">
+                {o.looks.map((look, i) => (
+                  <button
+                    key={look.art}
+                    type="button"
+                    aria-pressed={letter.look === i}
+                    aria-label={`Mẫu ${i + 1}`}
+                    onClick={() => {
+                      setLetter({ ...letter, look: i });
+                      setOpen(false);
+                    }}
+                  >
+                    <Cover occasion={o} look={look} />
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
           <form className="g-form" onSubmit={(e) => e.preventDefault()} onFocus={(e) => e.target.matches("input, textarea") && setOpen(true)}>
             <label className="field">
@@ -151,7 +177,7 @@ export const GreetView = ({ occasion: o, letter }: { occasion: Occasion; letter:
   useTitle(letter.to.trim() ? `Gửi ${letter.to.trim()} · ${o.title}` : o.title);
   const [open, setOpen] = useState(false);
   return (
-    <main className="g-view" style={{ "--g-paper": o.paper, "--g-ink": o.ink } as CSSProperties}>
+    <main className="g-view" style={colours(lookOf(o, letter.look))}>
       {open && (
         <div className={`g-fall ${o.fall}`} aria-hidden="true">
           {PIECES.map((style, i) => (

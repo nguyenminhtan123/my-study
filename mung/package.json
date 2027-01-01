@@ -10,7 +10,11 @@
   "dependencies": {
     "@fontsource/be-vietnam-pro": "^5.3.1",
     "@fontsource/dancing-script": "^5.3.1",
+    "@fontsource/lobster": "^6.0.3",
     "@fontsource/lora": "^5.3.1",
+    "@fontsource/pattaya": "^6.0.2",
+    "@fontsource/playfair-display": "^6.0.2",
+    "@fontsource/yeseva-one": "^6.0.2",
     "react": "^18.3.1",
     "react-dom": "^18.3.1"
   },
