@@ -92,7 +92,7 @@ const ReportPage = () => {
         <>
           <Stats
             items={[
-              { label: "Tiền đã nhận", value: money(sum("money")) },
+              { label: "Tiền đã nhận", value: money(sum("money")), good: sum("money") > 0 },
               { label: "Thiệp trả tiền", value: num(sum("paid")) },
               { label: "Lượt truy cập", value: num(sum("visits")) },
               { label: "Truy cập mới", value: num(sum("fresh")) },

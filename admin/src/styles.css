@@ -1,23 +1,23 @@
-/* The admin's look: deep wine red with a warm glow, thin light borders, pink and red for what matters. Always warm:
-   no blue, purple or grey. */
+/* The admin's look: black and white, a touch warm. Colour is kept for what must catch the eye: money that came in, what
+   waits for the shop, a card's state. */
 :root {
-  --bg: #360713;
-  --raise: #4d0b1b;
-  --card: rgba(246, 32, 62, 0.17);
-  --field: rgba(40, 2, 10, 0.55);
-  --ink: #fff4f1;
-  --muted: #ffc4c0;
-  --line: rgba(255, 140, 146, 0.26);
-  --line-strong: rgba(255, 150, 155, 0.46);
-  --pink: #ff9aa2;
-  --red: #d92c42;
-  --red-deep: #b5173a;
-  --ok: #b5e48c;
-  --warn: #ffc78a;
-  --err: #ffa198;
+  --bg: #0e0b0a;
+  --raise: #1d1917;
+  --card: #181412;
+  --field: #0e0b0a;
+  --ink: #fbf6f3;
+  --muted: #b9aca5;
+  --line: rgba(255, 238, 228, 0.13);
+  --line-strong: rgba(255, 238, 228, 0.3);
+  --soft: rgba(255, 238, 228, 0.09);
+  --softer: rgba(255, 238, 228, 0.16);
+  --red: #e5364c;
+  --ok: #a5e06c;
+  --warn: #ffb860;
+  --err: #ff8f84;
   --side: 236px;
   color-scheme: dark;
-  accent-color: var(--red);
+  accent-color: var(--ink);
   font-family: "Be Vietnam Pro", system-ui, sans-serif;
   color: var(--ink);
   background: var(--bg);
@@ -29,17 +29,6 @@ body {
   margin: 0;
   min-height: 100vh;
   line-height: 1.5;
-}
-/* the glow behind everything; its own layer, as a fixed background stutters on phones */
-body::before {
-  content: "";
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  background:
-    radial-gradient(60vmax 42vmax at 12% -8%, rgba(236, 44, 74, 0.6), transparent 70%),
-    radial-gradient(52vmax 40vmax at 104% 14%, rgba(255, 104, 92, 0.36), transparent 70%),
-    var(--bg);
 }
 h1,
 h2,
@@ -61,7 +50,7 @@ h4 {
   font-size: 15px;
 }
 a {
-  color: var(--pink);
+  color: var(--ink);
 }
 input,
 select,
@@ -81,7 +70,7 @@ textarea {
 }
 input::placeholder,
 textarea::placeholder {
-  color: #e39a98;
+  color: #8f837d;
 }
 option {
   background: var(--raise);
@@ -91,7 +80,7 @@ textarea {
   resize: vertical;
 }
 :focus-visible {
-  outline: 2px solid var(--pink);
+  outline: 2px solid var(--ink);
   outline-offset: 2px;
 }
 button,
@@ -105,7 +94,7 @@ button,
   padding: 8px 16px;
   border: 1px solid var(--line);
   border-radius: 12px;
-  background: rgba(255, 110, 124, 0.2);
+  background: var(--soft);
   color: var(--ink);
   font-size: 14px;
   font-weight: 600;
@@ -118,7 +107,7 @@ button,
 button:hover:not(:disabled),
 .button:hover {
   border-color: var(--line-strong);
-  background: rgba(255, 110, 124, 0.34);
+  background: var(--softer);
 }
 button:disabled {
   opacity: 0.45;
@@ -127,17 +116,16 @@ button:disabled {
 .primary,
 .button.primary {
   border-color: transparent;
-  background: linear-gradient(120deg, var(--red), var(--red-deep));
-  color: #fff;
-  box-shadow: 0 8px 28px rgba(226, 48, 72, 0.38);
+  background: var(--ink);
+  color: var(--bg);
 }
 .primary:hover:not(:disabled),
 .button.primary:hover {
   border-color: transparent;
-  background: linear-gradient(120deg, #cf2a3e, #a21232);
+  background: #e3dad5;
 }
 .danger {
-  border-color: rgba(255, 140, 130, 0.45);
+  border-color: var(--line);
   background: none;
   color: var(--err);
 }
@@ -146,7 +134,7 @@ button:disabled {
   padding: 0;
   border: 0;
   background: none !important;
-  color: var(--pink);
+  color: var(--ink);
   text-decoration: underline;
 }
 .muted {
@@ -212,7 +200,7 @@ button:disabled {
   height: 100vh;
   padding: 26px 16px 20px;
   border-right: 1px solid var(--line);
-  background: rgba(40, 2, 10, 0.32);
+  background: none;
 }
 .brand {
   display: flex;
@@ -238,8 +226,7 @@ button:disabled {
   width: 42px;
   height: 42px;
   border-radius: 13px;
-  background: linear-gradient(140deg, #ff7f7a, var(--red-deep));
-  box-shadow: 0 6px 24px rgba(255, 90, 100, 0.45);
+  background: var(--red);
   font-size: 22px;
 }
 .side nav {
@@ -260,11 +247,10 @@ button:disabled {
 }
 .side nav a:hover {
   color: var(--ink);
-  background: rgba(255, 110, 124, 0.16);
+  background: var(--soft);
 }
 .side nav a[aria-current] {
-  border-color: rgba(255, 154, 162, 0.35);
-  background: linear-gradient(100deg, rgba(223, 52, 72, 0.5), rgba(223, 52, 72, 0.14));
+  background: var(--softer);
   color: var(--ink);
 }
 .who {
@@ -331,11 +317,14 @@ main {
   padding: 16px 18px;
   border: 1px solid var(--line);
   border-radius: 18px;
-  background: linear-gradient(150deg, rgba(244, 48, 74, 0.46), rgba(246, 32, 62, 0.16));
+  background: var(--card);
 }
 .stats dt {
   color: var(--muted);
   font-size: 14px;
+}
+.stats .good {
+  color: var(--ok);
 }
 .stats dd {
   margin: 4px 0 0;
@@ -354,11 +343,13 @@ main {
   border-radius: 99px;
 }
 .chips b {
-  color: var(--pink);
+  color: var(--muted);
 }
-.chips [aria-pressed="true"] {
-  border-color: var(--pink);
-  background: rgba(223, 52, 72, 0.42);
+.chips [aria-pressed="true"],
+.chips [aria-pressed="true"] b {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--bg);
 }
 
 /* ---------- lists of cards ---------- */
@@ -474,9 +465,9 @@ main {
   object-fit: cover;
 }
 .tpl.on {
-  border-color: var(--pink);
-  background: rgba(223, 52, 72, 0.42);
-  box-shadow: 0 0 0 1px var(--pink);
+  border-color: var(--ink);
+  background: var(--softer);
+  box-shadow: 0 0 0 1px var(--ink);
 }
 .timeline {
   display: grid;
@@ -517,7 +508,7 @@ main {
   place-items: center;
   border: 2px dashed var(--line-strong);
   background: var(--field);
-  color: var(--pink);
+  color: var(--ink);
   font-size: 26px;
 }
 .album figure {
@@ -567,7 +558,7 @@ main {
   border: 1px solid var(--line-strong);
   border-radius: 18px;
   background: var(--raise);
-  box-shadow: 0 10px 40px rgba(20, 4, 8, 0.6);
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.6);
 }
 .savebar details {
   margin-right: auto;
@@ -678,7 +669,7 @@ details summary {
 .slide-stage {
   position: relative;
   margin: 0 auto 10px;
-  background: #12060a;
+  background: #0a0807;
   border-radius: 10px;
   overflow: hidden;
 }
@@ -734,7 +725,7 @@ details summary {
   object-fit: cover;
   border-radius: 8px;
   cursor: pointer;
-  outline: 2px solid var(--pink);
+  outline: 2px solid var(--ink);
 }
 .slide-photos figure.off img {
   opacity: 0.35;
@@ -833,7 +824,7 @@ details summary {
   min-width: 4px;
   height: 6px;
   border-radius: 0 4px 4px 0;
-  background: #f0606c;
+  background: var(--muted);
 }
 
 /* ---------- payment ---------- */
@@ -854,7 +845,7 @@ details summary {
   padding: 10px 14px;
   border: 1px solid var(--line);
   border-radius: 12px;
-  background: rgba(228, 30, 60, 0.3);
+  background: var(--soft);
   color: var(--ink);
   font-weight: 600;
   text-decoration: none;
@@ -866,7 +857,8 @@ details summary {
   min-width: 30px;
   padding: 2px 8px;
   border-radius: 99px;
-  background: rgba(255, 84, 104, 0.45);
+  background: var(--warn);
+  color: var(--bg);
   text-align: center;
 }
 .todo .now b {
@@ -875,7 +867,7 @@ details summary {
 }
 .todo span {
   margin-left: auto;
-  color: var(--pink);
+  color: var(--ink);
   font-size: 20px;
 }
 .money {
@@ -919,7 +911,7 @@ details summary {
 }
 .pick button {
   justify-content: flex-start;
-  background: rgba(228, 30, 60, 0.3);
+  background: var(--soft);
   text-align: left;
 }
 .pick .thumb {
@@ -1035,7 +1027,8 @@ details summary {
     border-radius: 99px;
   }
   .side nav a[aria-current] .icon {
-    background: var(--red);
+    background: var(--ink);
+    color: var(--bg);
   }
   /* these pages have their save bar there */
   .has-bar .side nav {

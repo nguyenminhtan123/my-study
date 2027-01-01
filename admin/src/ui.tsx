@@ -22,13 +22,13 @@ export const Icon = ({ name }: { name: IconName }) => (
   </svg>
 );
 
-/** The headline numbers of a page. */
-export const Stats = ({ items }: { items: { label: string; value: ReactNode }[] }) => (
+/** The headline numbers of a page; `good` ones stand out. */
+export const Stats = ({ items }: { items: { label: string; value: ReactNode; good?: boolean }[] }) => (
   <dl className="stats">
     {items.map((i) => (
       <div key={i.label}>
         <dt>{i.label}</dt>
-        <dd>{i.value}</dd>
+        <dd className={i.good ? "good" : undefined}>{i.value}</dd>
       </div>
     ))}
   </dl>

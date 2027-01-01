@@ -94,7 +94,7 @@ const PayPage = () => {
       <Head title="Tiền" />
       <Stats
         items={[
-          { label: "Tháng này", value: sum(payments.filter((p) => month(p.at) === month(new Date().toISOString()))) },
+          { label: "Tháng này", value: sum(payments.filter((p) => month(p.at) === month(new Date().toISOString()))), good: true },
           { label: "Tất cả", value: sum(payments) },
         ]}
       />
