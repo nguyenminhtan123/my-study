@@ -42,7 +42,7 @@ export const qrPicture = (t: Transfer, lines: string[]) => {
   const [w, pad] = [720, 60];
   const cv = document.createElement("canvas");
   cv.width = w;
-  cv.height = pad + side + 40 + lines.length * 44 + 30;
+  cv.height = pad + side + (lines.length ? 70 + lines.length * 44 : pad);
   const ctx = cv.getContext("2d")!;
   ctx.fillStyle = "#fffdf8";
   ctx.fillRect(0, 0, w, cv.height);

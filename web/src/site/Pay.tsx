@@ -31,10 +31,10 @@ export const left = (iso: string) => {
 
 /** First step of paying: a way back to the card from any device. */
 const AccountSheet = ({ card, pay, phone, failed, onDone, onClose }: { card: CardKey; pay: PayInfo; phone: string; failed: boolean; onDone: (phone: string) => void; onClose: () => void }) => (
-  <Sheet label="Tạo tài khoản" onClose={onClose}>
+  <Sheet label="Tạo tài khoản" onClose={onClose} cross>
     <div className="pay">
       <h2>Lưu thiệp vào tài khoản</h2>
-      <p className="lead">Hai bạn dùng số điện thoại và mật khẩu này để mở lại thiệp trên mọi thiết bị.</p>
+      <p className="lead">Để mở lại thiệp trên mọi thiết bị.</p>
       {failed && <p role="alert" className="error">Chưa kết nối được tài khoản. Vui lòng thử lại, hoặc dùng số điện thoại.</p>}
       <AccountForm
         action={`Tiếp tục thanh toán ${money(Math.max(1000, pay.price - pay.got))}`}
@@ -46,12 +46,7 @@ const AccountSheet = ({ card, pay, phone, failed, onDone, onClose }: { card: Car
           if (wrong) return wrong;
           onDone(number);
         }}
-      >
-        <button type="button" className="btn" onClick={onClose}>
-          Để sau
-        </button>
-      </AccountForm>
-      <p className="note">Đã có tài khoản thì nhập đúng mật khẩu đã đặt. Số điện thoại chỉ dùng để đăng nhập và hỗ trợ, không hiển thị trên thiệp.</p>
+      />
     </div>
   </Sheet>
 );
@@ -67,7 +62,7 @@ const PaySheet = ({ card, pay, name, onPhone, onPaid, onClose }: {
   onClose: () => void;
 }) => {
   const [got, setGot] = useState(pay.got);
-  const [qr, setQr] = useState("");
+  const [qr, setQr] = useState({ shown: "", kept: "" });
   const wide = useWide();
   const amount = Math.max(1000, pay.price - got);
   const { bin, bank, account, holder, code } = pay;
@@ -75,7 +70,10 @@ const PaySheet = ({ card, pay, name, onPhone, onPaid, onClose }: {
   useEffect(() => {
     let gone = false;
     const to: Transfer = { bin, bank, account, holder, amount, code };
-    import("./vietqr").then(({ qrPicture }) => !gone && setQr(qrPicture(to, [money(amount), `${bank} · ${account}`, holder, `Nội dung: ${code}`])));
+    import("./vietqr").then(({ qrPicture }) => {
+      // the one to keep says what it is for
+      if (!gone) setQr({ shown: qrPicture(to, []), kept: qrPicture(to, [money(amount), `${bank} · ${account}`, holder, `Nội dung: ${code}`]) });
+    });
     return () => {
       gone = true;
     };
@@ -105,49 +103,39 @@ const PaySheet = ({ card, pay, name, onPhone, onPaid, onClose }: {
   }, [card.code, card.key]);
 
   return (
-    <Sheet label="Thanh toán" onClose={onClose}>
+    <Sheet label="Thanh toán" onClose={onClose} cross>
       <div className="pay by-qr">
         <h2>Thanh toán {money(amount)}</h2>
-        <p className="lead">{wide ? "Quét mã bằng ứng dụng ngân hàng hoặc MoMo." : "Lưu ảnh QR và chọn ảnh trong ứng dụng ngân hàng hoặc MoMo, hoặc quét bằng thiết bị khác."}</p>
-        <p className="who">
-          Đăng nhập: <b>{name}</b>
+        {got > 0 && <p className="lead">Đã nhận {money(got)}, còn thiếu {money(amount)}.</p>}
+        <div className="pay-qr">{qr.shown && <img src={qr.shown} alt={`Mã QR chuyển ${money(amount)} tới ${bank}, số tài khoản ${account}, nội dung ${code}`} />}</div>
+        <dl>
+          <dt>{bank}</dt>
+          <dd>
+            {account}
+            <CopyButton icon text={account} label="Sao chép số tài khoản" />
+          </dd>
+          <dt>Nội dung</dt>
+          <dd>
+            {code}
+            <CopyButton icon text={code} label="Sao chép nội dung chuyển khoản" />
+          </dd>
+        </dl>
+        {qr.kept && !wide && (
+          <a className="btn main" href={qr.kept} download={`thanh-toan-${code}.png`}>
+            Lưu ảnh QR
+          </a>
+        )}
+        <p className="lead" role="status">
+          {wide ? "Quét bằng ứng dụng ngân hàng hoặc MoMo." : "Lưu ảnh, rồi chọn trong ứng dụng ngân hàng hoặc MoMo."}
+          <br />
+          Thiệp tự kích hoạt khi nhận được tiền.
+        </p>
+        <p className="who note">
+          Lưu vào tài khoản {name}
           <button type="button" onClick={onPhone}>
             Đổi
           </button>
         </p>
-        {got > 0 && <p className="lead">Đã nhận {money(got)}, còn thiếu {money(amount)}.</p>}
-        <div className="pay-qr">{qr && <img src={qr} alt={`Mã QR chuyển ${money(amount)} tới ${bank}, số tài khoản ${account}, nội dung ${code}`} />}</div>
-        {qr && (
-          <a className="btn small" href={qr} download={`thanh-toan-${code}.png`}>
-            Lưu ảnh QR
-          </a>
-        )}
-        <dl>
-          <div>
-            <dt>Số tài khoản</dt>
-            <dd>
-              {account}
-              <small>
-                {bank}, {holder}
-              </small>
-            </dd>
-            <CopyButton text={account} />
-          </div>
-          <div>
-            <dt>Nội dung chuyển khoản</dt>
-            <dd>
-              {code}
-              <small>Vui lòng giữ nguyên nội dung này</small>
-            </dd>
-            <CopyButton text={code} />
-          </div>
-        </dl>
-        <p className="pay-wait" role="status">
-          Đang chờ thanh toán. Thiệp được kích hoạt tự động ngay khi hệ thống nhận được tiền.
-        </p>
-        <button type="button" className="btn" onClick={onClose}>
-          Để sau
-        </button>
       </div>
     </Sheet>
   );

@@ -1195,6 +1195,69 @@ summary::-webkit-details-marker {
   justify-content: center;
   gap: 0 6px;
 }
+.pay dl {
+  display: grid;
+  grid-template-columns: auto auto;
+  align-items: center;
+  gap: 0 16px;
+  margin: 0;
+  text-align: left;
+}
+.pay dt {
+  color: var(--soft);
+}
+.pay dd {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0;
+  font-weight: 600;
+}
+.copy {
+  width: 44px;
+  height: 44px;
+  padding: 11px;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--red);
+  cursor: pointer;
+}
+.copy:hover {
+  background: var(--blush);
+}
+.copy svg {
+  display: block;
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.who.note {
+  margin-top: -6px;
+}
+.cross {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--red-deep);
+  font: 400 28px/1 var(--sans);
+  cursor: pointer;
+}
+.cross:hover {
+  background: var(--blush);
+}
+.pay h2 {
+  padding: 0 28px;
+}
 .who button {
   min-height: 44px;
   padding: 0 8px;
@@ -1334,51 +1397,13 @@ summary::-webkit-details-marker {
   margin: 0;
 }
 .pay-qr {
-  width: min(260px, 72vw);
-  aspect-ratio: 720 / 866;
+  width: min(300px, 78vw);
+  aspect-ratio: 1.07;
 }
 .pay-qr img {
   width: 100%;
   border: 1px solid var(--line);
   border-radius: 14px;
-}
-.pay dl {
-  width: 100%;
-  margin: 0;
-  text-align: left;
-}
-.pay dl > div {
-  display: grid;
-  grid-template-columns: 1fr auto;
-  align-items: center;
-  gap: 0 12px;
-  padding: 10px 0;
-  border-top: 1px solid var(--line);
-}
-.pay dt {
-  grid-column: 1;
-  color: var(--soft);
-  font-size: 14px;
-}
-.pay dd {
-  grid-column: 1;
-  margin: 0;
-  font-size: 18px;
-  font-weight: 600;
-  overflow-wrap: anywhere;
-}
-.pay dd small {
-  display: block;
-  font-weight: 400;
-}
-.pay dl .btn {
-  grid-area: 1 / 2 / 3;
-}
-.pay-wait {
-  width: 100%;
-  padding: 12px 14px;
-  border-radius: 14px;
-  background: var(--blush);
 }
 .manage .field {
   margin-top: 14px;
@@ -1636,28 +1661,6 @@ summary::-webkit-details-marker {
   }
   .pay {
     padding: 34px 36px;
-  }
-  .sheet:has(.by-qr) {
-    width: 780px;
-  }
-  .by-qr {
-    grid-template-columns: 290px minmax(0, 1fr);
-    align-content: start;
-    justify-items: start;
-    gap: 10px 40px;
-    text-align: left;
-  }
-  .by-qr > * {
-    grid-column: 2;
-  }
-  .by-qr .pay-qr {
-    grid-area: 1 / 1 / span 7;
-    align-self: center;
-    width: 290px;
-  }
-  /* the picture is for a banking app on this same phone */
-  .by-qr > a[download] {
-    display: none;
   }
   .manage.login {
     max-width: 520px;

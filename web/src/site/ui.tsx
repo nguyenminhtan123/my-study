@@ -70,7 +70,13 @@ export const Header = ({ children, nav, own }: {
   </header>
 );
 
-export const CopyButton = ({ text, label = "Sao chép", main }: { text: string; label?: string; main?: boolean }) => {
+export const CopyButton = ({ text, label = "Sao chép", main, icon }: {
+  text: string;
+  label?: string;
+  main?: boolean;
+  /** only the two sheets; the label is read out */
+  icon?: boolean;
+}) => {
   const [done, setDone] = useState(false);
   useEffect(() => {
     if (!done) return undefined;
@@ -82,6 +88,14 @@ export const CopyButton = ({ text, label = "Sao chép", main }: { text: string; 
       () => setDone(true),
       // no clipboard here (old in-app browsers): let the person copy it by hand
       () => window.prompt("Sao chép đường link này:", text),
+    );
+  if (icon)
+    return (
+      <button type="button" className="copy" aria-label={done ? "Đã chép" : label} title={done ? "Đã chép" : label} onClick={copy}>
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          {done ? <path d="M5 12.5l4.5 4.5L19 7.5" /> : <path d="M9 9h11v11H9zM15 9V4H4v11h5" />}
+        </svg>
+      </button>
     );
   return (
     <button type="button" className={main ? "btn main" : "btn small"} onClick={copy}>
@@ -119,10 +133,13 @@ export const Switch = <T extends string>({ label, value, options, onPick }: { la
 export const Sheet = ({
   label,
   onClose,
+  cross,
   children,
 }: {
   label: string;
   onClose: () => void;
+  /** a way out in the corner */
+  cross?: boolean;
   children: React.ReactNode;
 }) => {
   const ref = useRef<HTMLDialogElement>(null);
@@ -144,6 +161,11 @@ export const Sheet = ({
       onClick={(e) => e.target === ref.current && onClose()}
     >
       {children}
+      {cross && (
+        <button type="button" className="cross" aria-label="Đóng" onClick={onClose}>
+          ×
+        </button>
+      )}
     </dialog>
   );
 };

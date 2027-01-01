@@ -264,7 +264,7 @@ const ManagePage = ({ card, back }: { card: CardKey; /** from Google or Zalo: "q
                   {trial && (
                     <>
                       <p>
-                        Thanh toán một lần {money(pay.price)} để mở đầy đủ thiệp cho khách: mừng cưới, xác nhận tham dự và video slide.
+                        Thanh toán một lần {money(pay.price)} để mở đầy đủ thiệp cho khách.
                       </p>
                       <Pay
                         key={payNow}
@@ -316,11 +316,11 @@ const ManagePage = ({ card, back }: { card: CardKey; /** from Google or Zalo: "q
         </ol>
 
         {asking && pay && (
-          <Sheet label="Kích hoạt thiệp" onClose={() => setAsking("")}>
+          <Sheet label="Kích hoạt thiệp" onClose={() => setAsking("")} cross>
             <div className="pay">
               <h2>Kích hoạt trước khi gửi khách</h2>
               <p className="lead">
-                Thiệp chưa kích hoạt. Khách mời mở link sẽ thấy thông báo "Bản xem thử", chưa gửi được mừng cưới và xác nhận tham dự.
+                Chưa kích hoạt, khách mở link chỉ thấy bản xem thử.
               </p>
               <button
                 type="button"
@@ -333,9 +333,6 @@ const ManagePage = ({ card, back }: { card: CardKey; /** from Google or Zalo: "q
                 Kích hoạt {money(pay.price)}
               </button>
               <CopyButton text={asking} label="Sao chép link xem thử" />
-              <button type="button" className="btn" onClick={() => setAsking("")}>
-                Để sau
-              </button>
             </div>
           </Sheet>
         )}
