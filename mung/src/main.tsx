@@ -18,4 +18,10 @@ const Site = () => {
   return <Greet pathname={pathname} hash={hash} />;
 };
 
-createRoot(document.getElementById("app")!).render(<Site />);
+const app = document.getElementById("app")!;
+// set by prerender.mjs for someone who came to read a card: the form goes before it is ever shown
+if (document.documentElement.classList.contains("reading")) {
+  app.textContent = "";
+  document.documentElement.classList.remove("reading");
+}
+createRoot(app).render(<Site />);

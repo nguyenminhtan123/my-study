@@ -6,14 +6,7 @@ import "@fontsource/dancing-script/latin-700.css";
 import "@fontsource/dancing-script/vietnamese-700.css";
 import "@fontsource/lora/latin-400.css";
 import "@fontsource/lora/vietnamese-400.css";
-import "@fontsource/lobster/latin-400.css";
-import "@fontsource/lobster/vietnamese-400.css";
-import "@fontsource/pattaya/latin-400.css";
-import "@fontsource/pattaya/vietnamese-400.css";
-import "@fontsource/playfair-display/latin-600.css";
-import "@fontsource/playfair-display/vietnamese-600.css";
-import "@fontsource/yeseva-one/latin-400.css";
-import "@fontsource/yeseva-one/vietnamese-400.css";
+import "./fonts/fonts.css";
 import "./site.css";
 import "./greet.css";
 
@@ -41,7 +34,7 @@ const Grid = ({ list }: { list: Occasion[] }) => (
     {list.map((o) => (
       <li key={o.id}>
         <Link href={pathOf(o)}>
-          <Cover occasion={o} lazy />
+          <Cover occasion={o} small />
           <span className="g-name">Thiệp {o.name}</span>
         </Link>
       </li>
@@ -109,7 +102,7 @@ export const GreetMaker = ({ occasion: o }: { occasion: Occasion }) => {
                       setOpen(false);
                     }}
                   >
-                    <Cover occasion={o} look={look} />
+                    <Cover occasion={o} look={look} small />
                   </button>
                 ))}
               </div>

@@ -1,0 +1,57 @@
+/* made by fonts.py */
+@font-face {
+  font-family: "Lobster";
+  font-weight: 400;
+  font-display: swap;
+  src: url("./lobster-latin.woff2") format("woff2");
+  unicode-range: U+0020, U+0043, U+004D, U+004E, U+0063, U+0067, U+0068, U+0069, U+006D, U+006E, U+00FA;
+}
+@font-face {
+  font-family: "Lobster";
+  font-weight: 400;
+  font-display: swap;
+  src: url("./lobster-vietnamese.woff2") format("woff2");
+  unicode-range: U+0103, U+1EDB, U+1EEB;
+}
+@font-face {
+  font-family: "Pattaya";
+  font-weight: 400;
+  font-display: swap;
+  src: url("./pattaya-latin.woff2") format("woff2");
+  unicode-range: U+0020, U+002C, U+0053, U+0054, U+006D, U+0074, U+0075, U+0076, U+0079, U+1EA7, U+1EBF;
+}
+@font-face {
+  font-family: "Pattaya";
+  font-weight: 400;
+  font-display: swap;
+  src: url("./pattaya-vietnamese.woff2") format("woff2");
+  unicode-range: U+0111, U+1EE7;
+}
+@font-face {
+  font-family: "Yeseva One";
+  font-weight: 400;
+  font-display: swap;
+  src: url("./yeseva-one-latin.woff2") format("woff2");
+  unicode-range: U+0020, U+004D, U+0058, U+0068, U+0069, U+006E, U+0075, U+00E2, U+00F9;
+}
+@font-face {
+  font-family: "Yeseva One";
+  font-weight: 400;
+  font-display: swap;
+  src: url("./yeseva-one-vietnamese.woff2") format("woff2");
+  unicode-range: U+0110;
+}
+@font-face {
+  font-family: "Playfair Display";
+  font-weight: 600;
+  font-display: swap;
+  src: url("./playfair-display-latin.woff2") format("woff2");
+  unicode-range: U+0020, U+0030, U+0032, U+0037, U+0041, U+0047, U+0048, U+0049, U+004B, U+004D, U+004E, U+0054, U+0056, U+00D9;
+}
+@font-face {
+  font-family: "Playfair Display";
+  font-weight: 600;
+  font-display: swap;
+  src: url("./playfair-display-vietnamese.woff2") format("woff2");
+  unicode-range: U+0110, U+01AF, U+1ECA, U+1EE2;
+}

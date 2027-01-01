@@ -8,6 +8,19 @@ const SITE = "https://thiepmungnhatee.pages.dev";
 const esc = (s) => s.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
 const shell = readFileSync("dist/index.html", "utf8");
 
+/** A card being read: the form is not shown first (nor its pictures fetched), and the cover the link names (letter.ts)
+    is asked for at once instead of after the script. */
+const reading = (covers) => `
+    <script>(function (covers, h) {
+  if (h.length < 2) return;
+  document.documentElement.className = "reading";
+  var n = 0;
+  try { n = JSON.parse(atob(h.slice(1).replace(/-/g, "+").replace(/_/g, "/")))[3] || 0; } catch (e) {}
+  var l = document.createElement("link");
+  l.rel = "preload"; l.as = "image"; l.href = covers[n] || covers[0];
+  document.head.appendChild(l);
+})(${JSON.stringify(covers)}, location.hash);</script>`;
+
 const write = (file, head, body) =>
   writeFileSync(`dist/${file}`, shell.replace("<!--head-->", () => head).replace('<div id="app"></div>', () => body));
 
@@ -25,9 +38,8 @@ for (const p of pages) {
     <meta property="og:url" content="${url}" />
     <meta property="og:title" content="${esc(share.title)}" />
     <meta property="og:description" content="${esc(share.about)}" />
-    <meta property="og:image" content="${SITE}${p.image}" />`,
-    // a card being read must not show the form first
-    `<div id="app">${p.html}</div>${p.share ? '<script>if (location.hash.length > 1) document.getElementById("app").textContent = "";</script>' : ""}`,
+    <meta property="og:image" content="${SITE}${p.image}" />${p.covers ? reading(p.covers) : ""}`,
+    `<div id="app">${p.html}</div>`,
   );
 }
 writeFileSync(
