@@ -1,13 +1,22 @@
 import { Session } from "@supabase/supabase-js";
-import { FormEvent, useEffect, useState } from "react";
+import { FormEvent, Suspense, lazy, useEffect, useState } from "react";
 
 import EditPage from "./pages/Edit";
+import FreePage from "./pages/Free";
+import GeminiPage from "./pages/Gemini";
 import GuestsPage from "./pages/Guests";
 import ListPage from "./pages/List";
+import PayPage from "./pages/Pay";
+import ReportPage from "./pages/Report";
 import RsvpsPage from "./pages/Rsvps";
+import VisitsPage from "./pages/Visits";
 import { supabase } from "./supabase";
+import { Icon, IconName } from "./ui";
 
-// Simple hash routes: #/ list, #/new, #/edit/<code>, #/guests/<code>, #/rsvps/<code>
+// the slideshow page brings its own fonts and video encoder: loaded only when opened
+const SlidePage = lazy(() => import("./pages/Slide"));
+
+// Simple hash routes: #/ overview, #/cards list, #/new, #/edit/<code>, #/guests/<code>, #/rsvps/<code>, #/slide/<code>, #/free/<filter>, #/pay, #/visits, #/gemini
 const useRoute = () => {
   const [hash, setHash] = useState(location.hash);
   useEffect(() => {
@@ -18,6 +27,28 @@ const useRoute = () => {
   const [, page = "", code = ""] = hash.replace(/^#/, "").split("/");
   return { page, code: decodeURIComponent(code) };
 };
+
+const NAV: { page: string; label: string; icon: IconName }[] = [
+  { page: "", label: "Tổng quan", icon: "chart" },
+  { page: "free", label: "Thiệp khách", icon: "people" },
+  { page: "pay", label: "Tiền", icon: "money" },
+  // what the shop makes itself
+  { page: "cards", label: "Thiệp shop", icon: "cards" },
+  { page: "gemini", label: "Vẽ hình", icon: "picture" },
+];
+// one card's own pages: they belong to the list; the first three have a save bar at the bottom on phones
+const CARD_PAGES = ["new", "edit", "slide", "guests", "rsvps"];
+
+const Brand = () => (
+  <a href="#/" className="brand">
+    <span className="mark" aria-hidden="true">
+      囍
+    </span>
+    <span>
+      Nhà Tee <small>Trang quản lý</small>
+    </span>
+  </a>
+);
 
 const Login = () => {
   const [email, setEmail] = useState("");
@@ -37,7 +68,8 @@ const Login = () => {
   };
   return (
     <form className="login card" onSubmit={submit}>
-      <h1>Quản lý thiệp cưới</h1>
+      <Brand />
+      <h1>Đăng nhập</h1>
       <label>
         Email
         <input
@@ -93,25 +125,46 @@ const App = () => {
       </div>
     );
 
+  const inCard = CARD_PAGES.includes(route.page);
+  const here = inCard ? "cards" : NAV.some((n) => n.page === route.page) ? route.page : "";
+  const out = () => supabase.auth.signOut();
+
   return (
-    <div className="shell">
-      <header className="top">
-        <a href="#/" className="brand">
-          Thiệp cưới · Quản lý
-        </a>
-        <span className="muted small">{session.user.email}</span>
-        <button className="link" onClick={() => supabase.auth.signOut()}>
-          Đăng xuất
-        </button>
+    <div className={`shell ${inCard && CARD_PAGES.indexOf(route.page) < 3 ? "has-bar" : ""}`}>
+      <header className="side">
+        <Brand />
+        <nav>
+          {NAV.map((n) => (
+            <a key={n.page} className={n.page === "cards" ? "apart" : undefined} href={`#/${n.page}`} aria-current={here === n.page ? "page" : undefined}>
+              <Icon name={n.icon} />
+              {n.label}
+            </a>
+          ))}
+        </nav>
+        <div className="who">
+          <span className="small">{session.user.email}</span>
+          <button onClick={out} title="Đăng xuất">
+            <Icon name="out" />
+            <span>Đăng xuất</span>
+          </button>
+        </div>
       </header>
       <main>
         {route.page === "new" && <EditPage />}
         {route.page === "edit" && <EditPage code={route.code} />}
         {route.page === "guests" && <GuestsPage code={route.code} />}
         {route.page === "rsvps" && <RsvpsPage code={route.code} />}
-        {!["new", "edit", "guests", "rsvps"].includes(route.page) && (
-          <ListPage />
+        {route.page === "slide" && (
+          <Suspense fallback={<p className="muted">Đang tải…</p>}>
+            <SlidePage code={route.code} />
+          </Suspense>
         )}
+        {route.page === "free" && <FreePage key={route.code} filter={route.code} />}
+        {route.page === "pay" && <PayPage />}
+        {route.page === "visits" && <VisitsPage />}
+        {route.page === "gemini" && <GeminiPage />}
+        {route.page === "cards" && <ListPage />}
+        {!here && route.page !== "visits" && <ReportPage />}
       </main>
     </div>
   );

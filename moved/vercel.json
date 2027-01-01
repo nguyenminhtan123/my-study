@@ -1,0 +1,8 @@
+{
+  "framework": null,
+  "buildCommand": "",
+  "outputDirectory": ".",
+  "redirects": [
+    { "source": "/((?!index\\.html$|google\\w+\\.html$).+)", "destination": "https://thiepcuoinhatee.pages.dev/$1", "permanent": false }
+  ]
+}

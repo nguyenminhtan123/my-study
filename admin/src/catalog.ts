@@ -32,6 +32,9 @@ export const TEMPLATES: TemplateInfo[] = [
   { id: "t28", name: "Mẫu 19 · Đèn lồng Hội An", photos: ["cover", "destiny"] },
   { id: "t29", name: "Mẫu 20 · Sen hồng", photos: ["cover", "destiny"] },
   { id: "t30", name: "Mẫu 21 · Bình minh biển", photos: ["cover", "destiny"] },
+  { id: "t34", name: "Mẫu 22 · Ô cửa vòm", photos: ["cover", "flip2", "flip", "destiny"] },
+  { id: "t35", name: "Mẫu 23 · Ngày ấy", photos: ["groom", "bride", "destiny", "thanks"] },
+  { id: "t36", name: "Mẫu 24 · Bảng ký tên", photos: ["cover", "destiny"] },
 ];
 
 export const PHOTO_LABELS: Record<string, string> = {
@@ -42,6 +45,8 @@ export const PHOTO_LABELS: Record<string, string> = {
   groom: "Ảnh chú rể",
   night: "Ảnh nền lịch cưới",
   thanks: "Ảnh cuối thiệp",
+  flip2: "Ảnh nghiêng trái (thẻ hình nháy)",
+  flip: "Ảnh nghiêng phải (thẻ hình nháy)",
 };
 
 /** Songs bundled in the mini app (my-wed/src/static/music). */
@@ -50,7 +55,7 @@ export const SONGS: { id: string; name: string }[] = [
   { id: "yeu-em-hon-moi-ngay", name: "Yêu Em Hơn Mỗi Ngày" },
 ];
 
-/** Zalo Mini App id; invitation links are https://zalo.me/s/<APP_ID>/?thiep=<code> */
-export const APP_ID = "3058407821344008306";
+/** The public site (web/); invitation links are <SITE>/t/<code> */
+export const SITE = "https://thiepcuoinhatee.pages.dev";
 
 export const MIN_ALBUM = 4;

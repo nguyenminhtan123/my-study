@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import writeXlsxFile from "write-excel-file";
 
 import { supabase } from "../supabase";
+import { Stats, usePages } from "../ui";
 
 interface Rsvp {
   id: number;
@@ -44,6 +45,7 @@ const RsvpsPage = ({ code }: { code: string }) => {
   }, [code]);
 
   const coming = rows?.filter((r) => r.attending) ?? [];
+  const { shown, pager } = usePages(rows ?? [], 20);
   const people = coming.reduce((n, r) => n + r.party_size, 0);
 
   const exportExcel = () => {
@@ -82,17 +84,21 @@ const RsvpsPage = ({ code }: { code: string }) => {
 
   return (
     <section>
-      <div className="row between">
+      <div className="head">
         <h2>Phản hồi · {title}</h2>
-        <a href="#/">‹ Danh sách</a>
+        <a className="back" href="#/cards">‹ Danh sách</a>
       </div>
       {error && <p className="error">{error}</p>}
       {rows && (
         <>
-          <p>
-            {rows.length} phản hồi · <b>{coming.length}</b> sẽ đến (tổng{" "}
-            <b>{people}</b> người) · {rows.length - coming.length} không đến
-          </p>
+          <Stats
+            items={[
+              { label: "Phản hồi", value: rows.length },
+              { label: "Sẽ đến", value: coming.length },
+              { label: "Tổng số người đến", value: people },
+              { label: "Không đến", value: rows.length - coming.length },
+            ]}
+          />
           <button
             className="primary"
             onClick={exportExcel}
@@ -101,7 +107,7 @@ const RsvpsPage = ({ code }: { code: string }) => {
             Xuất Excel
           </button>
           <div className="rsvp-cards only-mobile">
-            {rows.map((r) => (
+            {shown.map((r) => (
               <article key={r.id} className="card rsvp-card">
                 <div className="row between">
                   <b>{r.guest_name}</b>
@@ -131,7 +137,7 @@ const RsvpsPage = ({ code }: { code: string }) => {
               </tr>
             </thead>
             <tbody>
-              {rows.map((r) => (
+              {shown.map((r) => (
                 <tr key={r.id}>
                   <td>{r.guest_name}</td>
                   <td>{r.attending ? "Có" : "Không"}</td>
@@ -143,6 +149,7 @@ const RsvpsPage = ({ code }: { code: string }) => {
               ))}
             </tbody>
           </table>
+          {pager}
         </>
       )}
       {!rows && !error && <p className="muted">Đang tải…</p>}

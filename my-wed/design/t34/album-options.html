@@ -1,0 +1,80 @@
+<!doctype html>
+<!-- Mẫu 22: three album layouts for the owner to pick (the colonnade looked bad).
+     Render: node scripts/design/mockup.mjs design/t34/album-options.html <out.jpg> -->
+<html lang="vi">
+  <head>
+    <meta charset="utf-8" />
+    <link rel="stylesheet" href="../../node_modules/@fontsource/be-vietnam-pro/latin-500.css" />
+    <link rel="stylesheet" href="../../node_modules/@fontsource/be-vietnam-pro/vietnamese-500.css" />
+    <link rel="stylesheet" href="../../node_modules/@fontsource/fahkwang/latin-300.css" />
+    <link rel="stylesheet" href="../../node_modules/@fontsource/fahkwang/vietnamese-300.css" />
+    <style>
+      :root { --paper: #f9f4ea; --ink: #4b3428; --soft: #8a6f5f; --accent: #c4704e; --line: rgba(75, 52, 40, 0.22);
+        --num: "Be Vietnam Pro", system-ui, sans-serif; --text: "Fahkwang", "Be Vietnam Pro", sans-serif; }
+      body { margin: 0; background: #e6e1d9; }
+      .board { display: flex; gap: 18px; width: max-content; padding: 18px; background: #e6e1d9; }
+      .screen { position: relative; width: 390px; height: 844px; overflow: hidden; background: var(--paper) url(art/paper.jpg) top / 100% auto repeat-y;
+        color: var(--ink); font-family: var(--text); text-align: center; padding-top: 64px; box-sizing: border-box; }
+      .label { position: absolute; left: 8px; top: 6px; z-index: 9; padding: 2px 8px; border-radius: 99px; background: rgba(0,0,0,.55); color: #fff; font: 500 11px var(--num); }
+      .caps { font: 500 10.5px/1 var(--num); letter-spacing: .32em; text-transform: uppercase; color: var(--accent); }
+      .bot { position: absolute; z-index: 4; pointer-events: none; filter: drop-shadow(0 1px 1.5px rgba(60, 40, 25, .22)); }
+      .hole { position: relative; overflow: hidden; border-radius: 999px 999px 0 0; box-shadow: inset 0 3px 10px rgba(60,40,25,.28); }
+      .hole img { width: 100%; height: 100%; object-fit: cover; display: block; }
+      .hole::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 3px 10px rgba(60,40,25,.28); }
+      .p { font: 300 14px/1.7 var(--text); color: var(--soft); }
+
+      /* A · scrapbook: prints with a white edge laid on the paper, a sprig pressed over a corner of each */
+      .print { position: absolute; background: #fdfbf6; padding: 8px 8px 30px; box-shadow: 0 6px 16px rgba(60,40,25,.16); }
+      .print img { display: block; width: 100%; object-fit: cover; }
+
+      /* B · one arch at a time, the next peeking in from the side; the guest swipes */
+      .strip { display: flex; gap: 14px; margin: 34px 0 0 46px; }
+      .strip .hole { flex: none; width: 270px; height: 400px; }
+      .dots { display: flex; justify-content: center; gap: 8px; margin-top: 22px; }
+      .dots i { width: 6px; height: 6px; border-radius: 50%; background: var(--line); }
+      .dots i.on { background: var(--accent); }
+
+      /* C · editorial: one tall arch, then two side by side, a line of text between them */
+      .ed { margin: 28px auto 0; }
+    </style>
+  </head>
+  <body>
+    <div class="board">
+      <section class="screen">
+        <span class="label">A · Sổ ảnh: ảnh in viền trắng, hoa ép đè góc</span>
+        <div class="caps">Khoảnh khắc</div>
+        <div class="print" style="left: 26px; top: 110px; width: 190px; transform: rotate(-4deg)"><img src="../../src/static/t33/demo/album1.webp" style="height: 230px" /></div>
+        <div class="print" style="right: 22px; top: 160px; width: 150px; transform: rotate(5deg)"><img src="../../src/static/t33/demo/album2.webp" style="height: 190px" /></div>
+        <div class="print" style="left: 40px; top: 430px; width: 160px; transform: rotate(3deg)"><img src="../../src/static/t33/demo/album4.webp" style="height: 200px" /></div>
+        <div class="print" style="right: 30px; top: 420px; width: 170px; transform: rotate(-3deg)"><img src="../../src/static/t33/demo/album3.webp" style="height: 170px" /></div>
+        <img class="bot" src="art/olive.webp" style="left: 160px; top: 80px; width: 90px; transform: rotate(30deg)" />
+        <img class="bot" src="art/bloom.webp" style="right: 14px; top: 360px; width: 54px; transform: rotate(-10deg)" />
+        <img class="bot" src="art/babys.webp" style="left: 6px; top: 610px; width: 80px; transform: rotate(-20deg)" />
+        <img class="bot" src="art/petals.webp" style="right: 40px; top: 680px; width: 76px" />
+      </section>
+      <section class="screen">
+        <span class="label">B · Vuốt ngang: từng ô vòm lớn một</span>
+        <div class="caps">Khoảnh khắc</div>
+        <div class="strip">
+          <div class="hole"><img src="../../src/static/t33/demo/album1.webp" /></div>
+          <div class="hole"><img src="../../src/static/t33/demo/album2.webp" /></div>
+        </div>
+        <div class="dots"><i class="on"></i><i></i><i></i><i></i></div>
+        <p class="p" style="margin-top: 18px">Vuốt để xem thêm</p>
+        <img class="bot" src="art/fern.webp" style="left: -30px; top: 330px; width: 90px; transform: rotate(16deg)" />
+      </section>
+      <section class="screen">
+        <span class="label">C · Tạp chí: ô vòm lớn, rồi hai ô nhỏ</span>
+        <div class="caps">Khoảnh khắc</div>
+        <div class="hole ed" style="width: 300px; height: 360px"><img src="../../src/static/t33/demo/album1.webp" /></div>
+        <p class="p" style="margin: 20px 40px 0">“Một ngày nắng, giữa cánh đồng hoa”</p>
+        <div style="display: flex; gap: 14px; justify-content: center; margin-top: 22px">
+          <div class="hole" style="width: 148px; height: 200px"><img src="../../src/static/t33/demo/album2.webp" /></div>
+          <div class="hole" style="width: 148px; height: 200px"><img src="../../src/static/t33/demo/album4.webp" /></div>
+        </div>
+        <img class="bot" src="art/olive.webp" style="right: -10px; top: 60px; width: 96px; transform: rotate(36deg)" />
+        <img class="bot" src="art/petals.webp" style="left: 10px; top: 720px; width: 70px; transform: rotate(-14deg)" />
+      </section>
+    </div>
+  </body>
+</html>

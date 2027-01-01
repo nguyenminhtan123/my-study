@@ -38,6 +38,7 @@ Mỗi mẫu mới chọn 1 nhóm, rồi 1 câu chuyện trong nhóm.
 
 
 - **Một màu nền chiếm 65–90%** (nhóm E: 30–50% vì có mảng màu). Màu chính 10–20%, màu nhấn ≤ 10%.
+- **LUẬT CỨNG, chủ repo nhắc rất nhiều lần: tông ấm, tươi, vui; không bao giờ tông lạnh, nhạt nhoà kiểu đám ma.** Ảnh AI nhận về mà ngả lạnh (tím, hồng tím bụi, xám, trắng lạnh) thì chỉnh ấm lên bằng code trước khi dùng. Hoa trắng, hoa tím chỉ điểm xuyết, không làm màu chủ đạo.
 - **Màu chính tươi, trong, ấm** (chủ repo nhắc nhiều lần): hồng tươi `#ff7fa8`, cam đào `#ffad8f`, xanh non `#8fcf5a`, vàng bơ `#ffd95e`... **Không dùng tông nhạt pha xám** (hồng tro, tím xám, xanh xám, kem tái): ở Việt Nam nhìn như đồ tang. Tránh neon chói gắt; còn lại cứ tươi. Mẫu cũ đo được độ bão hòa 0,14–0,30 là quá trầm, mẫu mới không lấy làm mốc.
 - **Chữ mang màu chính** (đỏ đô, xanh rêu, nâu), không dùng chữ đen.
 - **Nền không bao giờ phẳng**: vân giấy, lớp màu nước mờ, hoặc họa tiết. Màu kem dao động nhẹ (`#fff7eb` ↔ `#fffdf9`).
@@ -84,7 +85,7 @@ Màn hình đầu, khung trang trí và kiểu album làm tự do theo câu chuy
 |---|---|---|
 | 1 | Màn hình đầu có tranh hoặc ảnh chiếm ≥ 50% màn hình | Ảnh chụp màn hình |
 | 2 | Màu nền chiếm 65–90% (nhóm E 30–50%) | `palette.py` |
-| 3 | Màu chính trầm: bão hòa ≤ 0,45 | `palette.py` |
+| 3 | Màu chính **tươi và ấm**: bão hòa ≥ 0,45, sắc đỏ/hồng đào/cam/vàng (≤ 60° hoặc ≥ 340°); nền kem ấm, không xám, không tím, không xanh | `palette.py` (in "KHÔNG ĐẠT" là phải sửa) |
 | 4 | Nền không phẳng: độ dao động ≥ 1,5 | `palette.py` |
 | 5 | Chữ: tên ≥ 44px, nhãn ≤ 11px giãn chữ ≥ 0,25em, nội dung serif | Đọc CSS |
 | 6 | Một họa tiết chủ đạo lặp ≥ 3 lần | Ảnh chụp màn hình |

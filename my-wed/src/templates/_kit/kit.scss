@@ -33,7 +33,8 @@
 .k-reveal.k-zoom {
   transform: scale(0.86);
 }
-.k-reveal.k-in {
+// not under the loading screen (pl-hold, see preloader.tsx): the entrance would be over before anyone sees it
+body:not(.pl-hold) .k-reveal.k-in {
   opacity: 1;
   transform: none;
 }

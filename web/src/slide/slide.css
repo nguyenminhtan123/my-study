@@ -1,0 +1,373 @@
+/* the bar over the slideshow; the slides themselves are drawn on a canvas in the card's own look */
+html,
+body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: #fff0f1;
+  color: #4b1c17;
+  font: 400 16px/1.5 "Be Vietnam Pro", system-ui, sans-serif;
+}
+.show {
+  position: fixed;
+  inset: 0;
+}
+.show.idle {
+  cursor: none;
+}
+.show canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+/* ---------- a wedding hall around the screen (Stage.tsx) ---------- */
+.hall {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  /* the aisle, should the picture end above the bottom of the window */
+  background: #7d1420;
+}
+.hall > * {
+  position: absolute;
+}
+.hall img {
+  max-width: none;
+  pointer-events: none;
+}
+/* lit before the first photo is in, like the real thing */
+.h-screen {
+  background: #ffe3e6;
+}
+/* upright phone: the buttons stand on the aisle, clear of the stage */
+.on-stage .s-start {
+  top: min(var(--tables), calc(100% - 200px));
+  bottom: auto;
+  width: 100%;
+}
+@media (max-width: 380px) {
+  .on-stage .s-start {
+    gap: 8px;
+  }
+  .on-stage .s-start button {
+    padding: 0 12px;
+    font-size: 15px;
+  }
+}
+@media (max-width: 350px) {
+  .on-stage .s-start svg {
+    display: none;
+  }
+}
+.on-stage .s-start p {
+  margin: 0;
+  padding: 7px 16px;
+  border-radius: 999px;
+  background: rgba(75, 28, 23, 0.72);
+  color: #fff0f1;
+  text-wrap: balance;
+  font-size: 15px;
+  text-align: center;
+}
+
+.s-wait {
+  position: fixed;
+  inset: auto 0 45%;
+  margin: 0;
+  text-align: center;
+}
+.show button,
+.show a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 48px;
+  min-height: 48px;
+  padding: 0 20px;
+  box-sizing: border-box;
+  border: 0;
+  border-radius: 999px;
+  background: #ffdade;
+  color: #a91d28;
+  font: 600 16px/1 "Be Vietnam Pro", system-ui, sans-serif;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.show .s-main {
+  background: #cf2a34;
+  color: #fffaf2;
+}
+.show button:disabled,
+.show label.off {
+  opacity: 0.55;
+}
+.show :focus-visible {
+  outline: 3px solid #cf2a34;
+  outline-offset: 2px;
+}
+.show svg {
+  flex: none;
+  width: 22px;
+  height: 22px;
+}
+.s-start,
+.s-bar {
+  position: absolute;
+  left: 50%;
+  bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+  display: flex;
+  align-items: center;
+  transform: translateX(-50%);
+}
+.s-start {
+  gap: 12px;
+}
+.s-start {
+  flex-wrap: wrap;
+  justify-content: center;
+  width: max-content;
+  max-width: calc(100vw - 24px);
+}
+.s-start button {
+  box-shadow: 0 6px 22px rgba(90, 25, 15, 0.28);
+}
+.s-bar {
+  gap: 2px;
+  width: min(560px, calc(100vw - 24px));
+  padding: 4px;
+  box-sizing: border-box;
+  border-radius: 999px;
+  background: #ffdade;
+  box-shadow: 0 6px 22px rgba(90, 25, 15, 0.28);
+  transition: opacity 0.3s;
+}
+.idle .s-bar {
+  opacity: 0;
+  pointer-events: none;
+}
+.s-bar button {
+  flex: none;
+  width: 48px;
+  padding: 0;
+  background: none;
+}
+.s-bar button:hover {
+  background: #ffc4cc;
+}
+.s-bar input {
+  flex: 1;
+  min-width: 0;
+  height: 48px;
+  margin: 0 8px;
+  accent-color: #cf2a34;
+}
+.s-save {
+  width: min(420px, calc(100vw - 32px));
+  padding: 24px;
+  box-sizing: border-box;
+  border: 0;
+  border-radius: 20px;
+  background: #fff8f8;
+  color: #4b1c17;
+}
+.s-save::backdrop {
+  background: rgba(90, 25, 15, 0.6);
+}
+.s-save h2 {
+  margin: 0 0 16px;
+  font-size: 22px;
+}
+.s-save fieldset {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.s-save label {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  border: 1.5px solid #e6b48f;
+  border-radius: 14px;
+  cursor: pointer;
+}
+.s-save label:has(:checked) {
+  border-color: #cf2a34;
+  background: #ffe3e6;
+}
+.s-save input {
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  accent-color: #cf2a34;
+}
+.s-save small {
+  display: block;
+  color: #8a4f42;
+  font-size: 14px;
+}
+.s-save p {
+  margin: 16px 0 0;
+}
+.s-save progress {
+  display: block;
+  width: 100%;
+  height: 10px;
+  margin-bottom: 8px;
+  accent-color: #cf2a34;
+}
+.s-row {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 20px;
+}
+.s-photos {
+  width: min(560px, calc(100vw - 32px));
+}
+.s-photos h2 {
+  margin: 0;
+}
+.s-photos h3 {
+  margin: 24px 0 0;
+  font-size: 18px;
+}
+.s-photos h3 + p {
+  margin-top: 6px;
+}
+.s-more {
+  display: flex;
+  gap: 10px;
+}
+.s-photos section > label,
+.s-more {
+  margin-top: 16px;
+}
+.s-photos ol {
+  max-height: 34vh;
+  margin: 12px 0 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+.s-photos ol li {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 0;
+  border-top: 1px solid #f3d9bf;
+}
+.s-photos ol span {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.s-photos ol b {
+  display: -webkit-box;
+  overflow: hidden;
+  font-weight: 400;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+.s-photos ol .off span {
+  color: #8a4f42;
+  text-decoration: line-through;
+}
+.show .s-photos ol button {
+  flex: none;
+  min-height: 44px;
+  padding: 0 12px;
+  background: none;
+}
+.s-photos ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
+  gap: 10px;
+  max-height: 38vh;
+  margin: 16px 0 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+.s-photos li img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: 10px;
+  object-fit: cover;
+}
+.show .s-photos ul button {
+  width: 100%;
+  min-height: 44px;
+  padding: 0;
+  background: none;
+}
+.show .s-photos label {
+  display: inline-flex;
+  position: relative;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 0 20px;
+  border: 0;
+  border-radius: 999px;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+}
+.s-photos label input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+.show .s-photos label:focus-within {
+  outline: 3px solid #cf2a34;
+  outline-offset: 2px;
+}
+.s-notice {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  padding: 24px;
+  text-align: center;
+}
+.s-notice h1 {
+  margin: 0 0 8px;
+  font-size: 24px;
+}
+.s-notice p {
+  margin: 0;
+}
+/* upright: the names are at the bottom, so the first buttons go over the foot of the photo */
+@media (max-aspect-ratio: 1/1) {
+  .s-start {
+    bottom: 39%;
+  }
+}
+/* no room for everything */
+@media (max-width: 480px) {
+  .show .s-skip {
+    display: none;
+  }
+}
+@media (max-width: 350px) {
+  .s-bar {
+    justify-content: space-around;
+  }
+  .s-bar input {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .s-bar {
+    transition: none;
+  }
+}

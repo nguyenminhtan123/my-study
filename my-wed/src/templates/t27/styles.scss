@@ -112,7 +112,13 @@ $sage: url("@/static/t27/paper-sage.webp");
   box-sizing: border-box;
   overflow: hidden;
 }
+@keyframes t27-wait {
+  to {
+    outline-offset: 0;
+  }
+}
 .t27-env {
+  animation: t27-wait 4.5s;
   position: relative;
   width: 290px;
   height: 190px;

@@ -1,4 +1,4 @@
-import { APP_ID, MIN_ALBUM, PHOTO_LABELS, TEMPLATES } from "./catalog";
+import { SITE, MIN_ALBUM, PHOTO_LABELS, TEMPLATES } from "./catalog";
 import { supabase } from "./supabase";
 
 // Mirrors WeddingData in my-wed/src/core/types.ts (what the templates render).
@@ -110,8 +110,8 @@ export const makeCode = (groom: string, bride: string) => {
 };
 
 export const invitationLink = (code: string, guest?: string) =>
-  `https://zalo.me/s/${APP_ID}/?thiep=${code}${
-    guest ? `&khach=${encodeURIComponent(guest)}` : ""
+  `${SITE}/t/${code}${
+    guest ? `?khach=${encodeURIComponent(guest)}` : ""
   }`;
 
 /** "2027-01-16T10:30:00+07:00" <-> date "2027-01-16" + time "10:30" (Vietnam time). */

@@ -1,13 +1,18 @@
-# Vercel deploys only the admin web (Root Directory: admin) plus the template thumbnails it shows.
+# Vercel deploys two sites from this repo: the admin web (Root Directory: admin) and the card site's older address, which
+# only sends people on to the new one (Root Directory: moved; web to have the whole site there again). admin and web read
+# files of the mini app: admin its thumbnails and art, web its templates.
 /*
 !/admin
+!/moved
+!/web
 !/my-wed
 /my-wed/*
 !/my-wed/src
-/my-wed/src/*
-!/my-wed/src/static
-/my-wed/src/static/*
-!/my-wed/src/static/thumbs
 /admin/node_modules
 /admin/dist
 /admin/.env.local
+/web/node_modules
+/web/dist
+/web/dist-ssr
+/web/.env
+/web/.env.local

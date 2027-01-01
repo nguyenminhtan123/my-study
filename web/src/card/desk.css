@@ -1,0 +1,232 @@
+body {
+  margin: 0;
+}
+/* --table: the plain colour around the book, light in the middle; --ink: words on it; --icon: the round buttons */
+.desk {
+  --table: #fff4da, #f8d9a2;
+  --ink: #5b2b1c;
+  --icon: #a5391f;
+  --page: min(100vh - 2 * clamp(12px, 4vh, 44px), 1000px);
+  --card: clamp(430px, var(--page) * 0.56, 540px);
+  /* 210px: room for the buttons, and the same again on the other side */
+  --photo: min(var(--page) * 0.68, 100vw - var(--card) - 210px);
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+  height: 100vh;
+  overflow: hidden;
+  background: radial-gradient(circle at 50% 42%, var(--table));
+  color: var(--ink);
+  font: 600 14px/1.4 "Be Vietnam Pro", system-ui, sans-serif;
+}
+.desk[data-tone="rose"] {
+  --table: #fff0ea, #fbc3bd;
+  --ink: #7a1f36;
+  --icon: #b8284a;
+}
+.desk[data-tone="peach"] {
+  --table: #fff0dc, #ffc6a0;
+}
+.desk[data-tone="gold"] {
+  --table: #fff3cf, #ffd485;
+}
+.desk[data-tone="caramel"] {
+  --table: #c4732f, #84400f;
+  --ink: #fff3df;
+  --icon: #84400f;
+}
+.desk[data-tone="red"] {
+  --table: #c42a30, #930f1a;
+  --ink: #fff3df;
+  --icon: #a5131f;
+}
+.desk[data-tone="wine"] {
+  --table: #a8233b, #6f0c20;
+  --ink: #fff3df;
+  --icon: #7d1027;
+}
+.d-book {
+  position: relative;
+  display: flex;
+  height: var(--page);
+  border-radius: 16px;
+  box-shadow: 0 22px 60px rgba(70, 20, 0, 0.32);
+}
+/* the left page opens once the card beside it has loaded (useOpening in desk.tsx knows how long this takes) */
+.d-photo {
+  position: relative;
+  width: 0;
+  overflow: hidden;
+  border-radius: 16px 0 0 16px;
+  transition: width 0.9s cubic-bezier(0.3, 0.7, 0.2, 1);
+}
+.d-photo.open {
+  width: var(--photo);
+}
+/* keeps its full width while the page opens, so nothing in it moves */
+.d-page {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: var(--photo);
+  height: 100%;
+}
+.d-page img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 30%;
+  opacity: 0;
+  transform: scale(1.07);
+  transition:
+    opacity 1.4s ease,
+    transform 6.5s ease-out;
+}
+.d-page img.on {
+  opacity: 1;
+  transform: none;
+}
+.d-words {
+  position: absolute;
+  inset: auto 0 0;
+  padding: 110px 28px 30px;
+  background: linear-gradient(rgba(96, 26, 8, 0), rgba(96, 26, 8, 0.52) 45%, rgba(88, 22, 6, 0.86));
+  color: #fff6e8;
+  text-align: center;
+  text-shadow: 0 1px 10px rgba(58, 18, 6, 0.55);
+}
+.d-words h1 {
+  margin: 0;
+  /* --em: see Names in desk.tsx */
+  font: 400 min(68px, var(--page) * 0.088, var(--photo) * 0.82 / var(--em, 5)) / 1.12 "Great Vibes", cursive;
+  white-space: nowrap;
+}
+.d-words h1 span {
+  display: block;
+  width: max-content;
+  margin: 0 auto;
+}
+.d-words p {
+  margin: 16px 0 0;
+}
+.d-words b {
+  display: block;
+  margin-top: 2px;
+  font: 500 min(24px, var(--photo) * 0.066) / 1.35 "Lora", serif;
+  text-wrap: balance;
+}
+.d-card {
+  position: relative;
+  width: var(--card);
+  /* not border-radius: that lets specks of the page inside show at the corners */
+  clip-path: inset(0 round 16px);
+  transition: clip-path 0.9s;
+}
+.open + .d-card {
+  clip-path: inset(0 round 0 16px 16px 0);
+}
+.d-card iframe {
+  /* a pixel over each edge, so that no hairline shows where the page's size is not a whole number */
+  position: absolute;
+  top: -1px;
+  left: -1px;
+  width: calc(100% + 2px);
+  height: calc(100% + 2px);
+  border: 0;
+}
+/* the fold */
+.open::after,
+.open + .d-card::after {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 40px;
+  pointer-events: none;
+  content: "";
+}
+.open::after {
+  right: 0;
+  background: linear-gradient(90deg, transparent, rgba(60, 15, 0, 0.32));
+}
+.open + .d-card::after {
+  left: 0;
+  background: linear-gradient(90deg, rgba(60, 15, 0, 0.2), transparent);
+}
+.d-actions {
+  position: absolute;
+  bottom: 8px;
+  left: calc(100% + 20px);
+  display: grid;
+  gap: 16px;
+}
+.d-actions a {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  width: 72px;
+  color: inherit;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.d-actions svg {
+  box-sizing: border-box;
+  width: 54px;
+  height: 54px;
+  padding: 14px;
+  border-radius: 50%;
+  background: #fffaf2;
+  box-shadow: 0 4px 14px rgba(70, 20, 0, 0.18);
+  fill: none;
+  stroke: var(--icon);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform 0.2s;
+}
+.d-actions a:hover svg {
+  transform: translateY(-3px);
+}
+.d-actions a:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 4px;
+  border-radius: 12px;
+}
+/* no room for a second page: the card alone */
+@media (max-width: 899px) {
+  .desk {
+    --photo: 0px;
+  }
+  .open::after,
+  .open + .d-card::after {
+    content: none;
+  }
+  .open + .d-card {
+    clip-path: inset(0 round 16px);
+  }
+}
+@media (min-width: 1700px) and (min-height: 860px) {
+  .desk {
+    font-size: 17px;
+  }
+  .d-words b {
+    font-size: 30px;
+  }
+  .d-actions a {
+    width: 88px;
+  }
+  .d-actions svg {
+    width: 66px;
+    height: 66px;
+    padding: 17px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .d-photo,
+  .d-page img,
+  .d-card,
+  .d-actions svg {
+    transition: none;
+  }
+}

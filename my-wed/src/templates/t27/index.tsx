@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Page } from "zmp-ui";
 
 import "@/templates/_kit/kit.scss";
@@ -85,18 +85,17 @@ const Template27 = ({ data }: { data: WeddingData }) => {
   const [giftOpen, setGiftOpen] = useState(false);
   const { photos, album } = data;
 
-  // the envelope opens by itself if nobody taps it
-  useEffect(() => {
-    const id = window.setTimeout(() => setOpen(true), 4500);
-    return () => window.clearTimeout(id);
-  }, []);
-
   return (
     <Page className="t27-root">
       {/* ---------- cover: envelope with two photos ---------- */}
       <section className={`t27-cover ${open ? "t27-opened" : ""}`}>
         <p className="t27-caps">Save the date</p>
-        <div className="t27-env" onClick={() => setOpen(true)}>
+        {/* opens by itself if nobody taps it: timed by a CSS animation, which waits for the loading screen to clear */}
+        <div
+          className="t27-env"
+          onClick={() => setOpen(true)}
+          onAnimationEnd={(e) => e.animationName === "t27-wait" && setOpen(true)}
+        >
           <div className="t27-env-back" />
           <figure className="t27-pola t27-pola-a">
             <img src={photoSrc(photos.cover)} alt={photos.cover.label} />

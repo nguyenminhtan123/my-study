@@ -1,0 +1,25 @@
+<!doctype html>
+<!-- The site's older address (thiepcuoinhatee.vercel.app). vercel.json sends every other page to the new one; this one
+     also takes along what the browser kept here: the list of cards made on this device. -->
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Thiệp Cưới Nhà Tee</title>
+    <link rel="canonical" href="https://thiepcuoinhatee.pages.dev/" />
+    <script>
+      (function () {
+        var hash = location.hash;
+        try {
+          var cards = localStorage.getItem("thiep-cua-toi");
+          if (!hash && !location.search && cards && cards !== "[]") hash = "#nhan=" + encodeURIComponent(cards);
+        } catch (e) {}
+        location.replace("https://thiepcuoinhatee.pages.dev/" + location.search + hash);
+      })();
+    </script>
+    <noscript><meta http-equiv="refresh" content="0; url=https://thiepcuoinhatee.pages.dev/" /></noscript>
+  </head>
+  <body style="margin: 0; padding: 40px 20px; background: #fff6ea; color: #4b1c17; font: 400 17px/1.6 system-ui, sans-serif">
+    <p>Thiệp Cưới Nhà Tee đã chuyển sang <a href="https://thiepcuoinhatee.pages.dev/" style="color: #a91d28">địa chỉ mới</a>.</p>
+  </body>
+</html>

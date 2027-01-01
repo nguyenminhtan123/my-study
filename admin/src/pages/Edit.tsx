@@ -17,14 +17,7 @@ import {
   uploadSong,
 } from "../data";
 import { supabase } from "../supabase";
-
-const thumbs = import.meta.glob("../../../my-wed/src/static/thumbs/*.jpg", {
-  eager: true,
-  query: "?url",
-  import: "default",
-}) as Record<string, string>;
-const thumbOf = (id: string) =>
-  Object.entries(thumbs).find(([p]) => p.endsWith(`/${id}.jpg`))?.[1];
+import { thumbOf } from "../ui";
 
 const Field = ({ label, children }: { label: string; children: ReactNode }) => (
   <label className="field">
@@ -220,7 +213,7 @@ const EditPage = ({ code: editCode }: { code?: string }) => {
         .delete()
         .eq("code", code);
       if (error) throw error;
-      location.hash = "#/";
+      location.hash = "#/cards";
     });
 
   if (loading) return <p className="muted">Đang tải…</p>;
@@ -229,9 +222,9 @@ const EditPage = ({ code: editCode }: { code?: string }) => {
 
   return (
     <div className="edit">
-      <div className="row between">
+      <div className="head">
         <h2>{isNew ? "Tạo thiệp" : `Sửa thiệp`}</h2>
-        <a href="#/">‹ Danh sách</a>
+        <a className="back" href="#/cards">‹ Danh sách</a>
       </div>
       {code && (
         <p className="small">
@@ -242,6 +235,12 @@ const EditPage = ({ code: editCode }: { code?: string }) => {
           >
             copy
           </button>
+          {!isNew && (
+            <>
+              {" "}
+              · <a href={`#/slide/${code}`}>Slide cưới (video)</a>
+            </>
+          )}
         </p>
       )}
 

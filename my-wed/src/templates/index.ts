@@ -64,6 +64,15 @@ import { demoData as demoData32 } from "@/templates/t32/demo-data";
 import Template33 from "@/templates/t33";
 import thumb33 from "@/static/thumbs/t33.jpg";
 import { demoData as demoData33 } from "@/templates/t33/demo-data";
+import Template34 from "@/templates/t34";
+import thumb34 from "@/static/thumbs/t34.jpg";
+import { demoData as demoData34 } from "@/templates/t34/demo-data";
+import Template35 from "@/templates/t35";
+import thumb35 from "@/static/thumbs/t35.jpg";
+import { demoData as demoData35 } from "@/templates/t35/demo-data";
+import Template36 from "@/templates/t36";
+import thumb36 from "@/static/thumbs/t36.jpg";
+import { demoData as demoData36 } from "@/templates/t36/demo-data";
 
 export interface TemplateEntry {
   id: string;
@@ -221,6 +230,27 @@ export const templates: TemplateEntry[] = [
     thumbnail: thumb30,
     Component: Template30,
     demoData: demoData30,
+  },
+  {
+    id: "t34",
+    name: "Mẫu 22 · Ô cửa vòm",
+    thumbnail: thumb34,
+    Component: Template34,
+    demoData: demoData34,
+  },
+  {
+    id: "t35",
+    name: "Mẫu 23 · Ngày ấy",
+    thumbnail: thumb35,
+    Component: Template35,
+    demoData: demoData35,
+  },
+  {
+    id: "t36",
+    name: "Mẫu 24 · Bảng ký tên",
+    thumbnail: thumb36,
+    Component: Template36,
+    demoData: demoData36,
   },
 ];
 

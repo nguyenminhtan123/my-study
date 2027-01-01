@@ -41,6 +41,8 @@ cdp.on("Page.screencastFrame", async (f) => {
 const q = guest ? `?khach=${encodeURIComponent(guest)}` : "";
 await page.goto(`${APP}/template/${id}${q}`);
 await page.addStyleTag({ content: HIDE_CHROME });
+// TIKTOK_CSS: extra CSS for the recording, e.g. hide the gift box (bank account and QR) that TikTok removes as personal data
+if (process.env.TIKTOK_CSS) await page.addStyleTag({ content: process.env.TIKTOK_CSS });
 await page.waitForTimeout(800);
 await cdp.send("Page.startScreencast", { format: "jpeg", quality: 92, maxWidth: 1080, maxHeight: 1920 });
 recording = true;

@@ -194,8 +194,24 @@ Cảnh lối vào qua các vòm hoa `gate-arches.webp`, chùm bóng bay `balloon
 
 `cover.webp`, `destiny.webp` và `album1-4.webp`: dâu rể trên bãi biển lúc bình minh (váy voan ngà, vest linen màu cát), **chủ repo tự tạo bằng Google Gemini**; cắt từ 3 ảnh ghép 2 khung.
 
+## Mẫu 22 · Ô cửa vòm (t34)
+
+Ô vòm khoét giấy và chữ số dựng bằng CSS. Giấy cotton, hoa ép khô (cành ô liu, cúc cosmos, hoa baby, dương xỉ; ảnh cánh hoa chỉ dùng trong mockup), dấu sáp và giấy vellum (`my-wed/src/static/t34/`, bản gốc ở `my-wed/design/t34/art/`) do chủ repo tạo bằng Gemini; tách nền, làm giấy liền mạch bằng code. Ảnh bìa mẫu (`my-wed/src/static/t34/demo/cover.webp`): cảnh nhà kính do chủ repo tự tạo bằng Gemini. Trang bìa là thẻ hình nháy 3 ảnh: ảnh nhà kính ở giữa, nghiêng trái là ảnh ôm nhau trên đồi (`my-wed/src/static/t33/demo/album4.webp`), nghiêng phải là ảnh dâu rể dưới voan (`my-wed/src/static/t33/demo/cover.webp`), đều của Mẫu 2. Album và ảnh cuối dùng lại bộ ảnh của Mẫu 2 (`my-wed/src/static/t33/demo/`, chủ repo đã mua bản quyền).
+
 ## Ảnh nền được phóng to bằng AI (27/11/2026)
 
 `t31/aisle.webp` (Mẫu 4), `t19/table.webp` (Mẫu 9), `t22/toast.webp` (Mẫu 10), `t30/hero.webp` (Mẫu 21): phóng to 4 lần bằng Real-ESRGAN x4plus (giấy phép BSD-3-Clause, chạy ONNX trên máy) rồi thu về khoảng 1800 px, để không vỡ khi phủ toàn màn hình điện thoại. Nội dung và nguồn ảnh giữ như ghi ở trên.
 
 `t19-reception.webp` (Mẫu 9, nền màn mở đầu và cuối thiệp): tiệc cưới tối dưới tán lá và đèn dây, **chủ repo tự tạo bằng Google Gemini** (khổ 9:16), phóng to 4 lần bằng Real-ESRGAN.
+
+## Mẫu 23 · Ngày ấy (t35)
+
+Tranh (`my-wed/src/static/t35/`, bản gốc ở `my-wed/design/t35/art/`): trái tim, đường chia, hộp quà, chùm tim và nền giấy nhàu do chủ repo tạo bằng Gemini; viền trắng sticker của trái tim và việc tách nền làm bằng code. Ba hình màu nước của lịch trình (bó hoa, đôi nhẫn, ly sâm panh: `bouquet.webp`, `rings.webp`, `glasses.webp`) và hình vẽ màu nước chú rể và cô dâu giơ khung ảnh vàng (`frames.webp`) do chủ repo tạo bằng Gemini; nền xanh và hai ô trong khung được tách bằng code. Ảnh chú rể và cô dâu hồi bé (`demo/groom-kid.webp`, `demo/bride-kid.webp`) và ảnh kết hai bé ôm nhau (`demo/together.webp`) của thiệp mẫu do chủ repo tạo bằng AI (người không có thật). Dấu mộc đỏ, băng keo kraft và dấu ngày máy phim vẽ bằng CSS/SVG. Album và ảnh "bây giờ" dùng lại bộ ảnh của Mẫu 11. Ảnh hai bé trong thiệp mẫu chủ repo gửi chỉ dùng để duyệt mockup, không đưa vào repo (`design/t35/_local/` bị bỏ qua).
+
+## Mẫu 24 · Bảng ký tên (t36)
+
+Tranh (`my-wed/src/static/t36/`, bản gốc ở `my-wed/design/t36/art/`): tờ lời chúc và chữ ký viết tay, tờ hình vẽ mực (nốt nhạc, trái tim, gấu bông, ngôi sao, đôi nhẫn, phong thư), trái tim mực đỏ và cành cúc giấy do chủ repo tạo bằng Gemini; việc tách nền và cắt rời từng lời chúc, từng hình làm bằng code. Các tia mực bay ra khi bấm tim (`burst-01..04.webp`) cắt từ mấy nét lấp lánh cạnh đôi nhẫn trong tờ hình vẽ mực. Nền bảng trắng (`board.jpg`) làm từ nền giấy cotton của Mẫu 22, tẩy trắng bằng code. Ảnh của thiệp mẫu dùng lại bộ ảnh của Mẫu 13 (t33). Tên người ký trong các lời chúc là chữ AI vẽ ra, không phải người thật.
+
+## Ảnh sảnh tiệc cưới quanh slide (`web/src/slide/hall-wide.webp`, `hall-tall.webp`)
+
+Ảnh do AI vẽ (model FLUX.2 [klein] 4B của Black Forest Labs, giấy phép **Apache 2.0**, chạy trên Cloudflare Workers AI của chủ repo, `my-wed/scripts/design/ai_art.py --paper none`), không phải ảnh chụp một nơi có thật. Hàng hoa trong ảnh gốc đã xoá bằng code. Phần màn hình trắng được khoét thành trong suốt để slide nằm trong khung màn hình. Dùng thương mại được, không bắt buộc ghi nguồn.

@@ -382,6 +382,26 @@
   font: 400 11px/1 "Be Vietnam Pro", sans-serif;
   color: var(--pl-muted, #b39d97);
 }
+// the "Mở thiệp" button, on iPhone, for templates that need the guest's tap (--k-tap: 1)
+.pl-open {
+  margin-top: 18px;
+  padding: 13px 34px;
+  border: 0;
+  border-radius: 999px;
+  font: 500 12px/1 var(--pl-caps, "Be Vietnam Pro", system-ui, sans-serif);
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--pl-bg, #fff);
+  background: var(--pl-ink, #4a3530);
+  cursor: pointer;
+  animation: pl-open-in 0.5s ease both;
+}
+@keyframes pl-open-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
 // ---------- the waiting screen in the Nắng đồng hoa look (a template opts in with --k-loader: meadow) ----------
 // Frosted glass over the soft meadow, wildflowers hugging two corners, a butterfly along the bar. On iPhone it
 // ends in an "Mở thiệp" button; the tap opens the glass and the meadow clears behind it.

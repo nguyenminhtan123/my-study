@@ -1,0 +1,325 @@
+<!doctype html>
+<!-- Mẫu 22 cover, depth dummies (no real photos): the arch window opens on a real 3D space behind the paper, drawn
+     with CSS perspective. The viewer's eye is the perspective origin, so tilting the phone moves the eye and the
+     inner walls show on the far side, near things shift more than far ones.
+     ?v=a  a corridor of paper arches going back, the photo at its end
+     ?v=b  a room: walls and floor with lines, three cards at three depths
+     ?v=e  D with the owner's Gemini pictures (design/t34/depth/)
+     ?v=d  C and A together: free-standing arches back along an aisle on the ground, the wide garden around
+     ?v=c  a wide world behind a small window: no inner walls, layers far wider than the window, things beyond its edges
+           that only show when tilting
+     --tx / --ty on :root (-1..1) are the tilt; a phone's deviceorientation sets them, the recorder sets them directly. -->
+<html lang="vi">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Mẫu 22 depth dummy</title>
+<style>
+  :root { --tx: 0; --ty: 0; --paper: #f9f4ea; --ink: #6b5a48; --W: 314px; --H: 392px; --D: 640px; }
+  html, body { margin: 0; background: var(--paper); font-family: system-ui, sans-serif; }
+  .card { padding: 70px 0 40px; display: flex; flex-direction: column; align-items: center; }
+  .caps { font: 600 11px/1 system-ui; letter-spacing: .3em; color: var(--ink); text-transform: uppercase; margin: 0 0 22px; }
+  .win { position: relative; width: var(--W); height: var(--H); }
+  .hole {
+    position: absolute; inset: 0; overflow: hidden; border-radius: 999px 999px 0 0; background: #2b2520;
+    perspective: 420px;
+    /* the eye: moves with the tilt (left tilt, eye to the right: the left wall shows) */
+    perspective-origin: calc(50% - var(--tx) * var(--eye, 170px)) calc(45% - var(--ty) * 120px);
+  }
+  .hole > * { position: absolute; left: 0; top: 0; width: var(--W); height: var(--H); box-sizing: border-box; }
+  /* the paper's own cut edge, a soft shadow inside the rim */
+  .rim { inset: 0; border-radius: 999px 999px 0 0; box-shadow: inset 0 4px 12px rgba(40, 24, 14, .45); z-index: 9; pointer-events: none; }
+  .num { position: absolute; left: 50%; bottom: -.2em; transform: translateX(-50%); font: 700 95px/1 Georgia, serif;
+    letter-spacing: -.04em; color: var(--paper); white-space: nowrap; z-index: 10; }
+  .names { margin-top: 56px; font: 300 30px/1.25 Georgia, serif; color: #3c3026; text-align: center; }
+  .names i { display: block; font-size: 18px; margin: 4px 0; }
+
+  /* ---------- shared: the back picture (stand-in for the photo) ---------- */
+  .photo { transform: translateZ(calc(var(--D) * -1));
+    background: linear-gradient(#cfe3e8 0%, #e9eedd 46%, #9fb38a 47%, #6f8a5c 100%); }
+  .photo::after { content: "ẢNH Ở XA"; position: absolute; left: 0; right: 0; top: 40%; text-align: center;
+    font: 700 16px system-ui; letter-spacing: .2em; color: rgba(255, 255, 255, .85); }
+  .sun { position: absolute; left: 50%; top: 22%; width: 70px; height: 70px; margin-left: -35px; border-radius: 50%;
+    background: radial-gradient(#fffbe8, #ffe9b0 60%, transparent 70%); }
+
+  /* ---------- A: corridor of arches ---------- */
+  .arch { background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 314 392'><path fill-rule='evenodd' fill='%23f3ecdf' d='M0 0H314V392H0Z M34 392V157A123 123 0 0 1 280 157V392Z'/></svg>") center / 100% 100%;
+    filter: drop-shadow(0 0 14px rgba(40, 24, 14, .55)); }
+  .couple { display: flex; align-items: flex-end; justify-content: center; gap: 6px; }
+  .couple i { display: block; width: 46px; height: 150px; border-radius: 23px 23px 4px 4px; background: #3e3a36; }
+  .couple i + i { height: 170px; background: #f6f2ea; box-shadow: 0 0 0 1px rgba(0, 0, 0, .08); }
+
+  /* A's corridor walls: plain paper, darker the deeper */
+  .pw { background: linear-gradient(90deg, #efe6d6, #b9ab95); }
+  .pw.wr { background: linear-gradient(-90deg, #efe6d6, #b9ab95); }
+  .pf.floor { background: linear-gradient(#a99a83, #e6dccb); }
+  .pc.ceil { background: linear-gradient(#efe7da, #cfc2ad); }
+
+  /* ---------- B: a room ---------- */
+  .wall { background:
+      repeating-linear-gradient(90deg, rgba(90, 70, 50, .22) 0 1px, transparent 1px 64px),
+      linear-gradient(90deg, #e9dfcf, #cdbfa9); }
+  .wl { width: var(--D); transform-origin: 0 50%; transform: rotateY(90deg); }
+  .wr { width: var(--D); left: auto; right: 0; transform-origin: 100% 50%; transform: rotateY(-90deg);
+    background: repeating-linear-gradient(90deg, rgba(90, 70, 50, .22) 0 1px, transparent 1px 64px), linear-gradient(-90deg, #e9dfcf, #cdbfa9); }
+  .floor { height: var(--D); top: auto; bottom: 0; transform-origin: 50% 100%; transform: rotateX(90deg);
+    background: repeating-linear-gradient(0deg, rgba(90, 70, 50, .25) 0 1px, transparent 1px 64px),
+      repeating-linear-gradient(90deg, rgba(90, 70, 50, .18) 0 1px, transparent 1px 52px), linear-gradient(#bfae95, #e2d6c3); }
+  .ceil { height: var(--D); transform-origin: 50% 0; transform: rotateX(-90deg); background: linear-gradient(#efe7da, #d9cdb9); }
+  .tag { display: flex; align-items: center; justify-content: center; border-radius: 10px; color: #fff;
+    font: 700 14px system-ui; letter-spacing: .1em; box-shadow: 0 10px 24px rgba(0, 0, 0, .3); }
+  .t1 { width: 150px; height: 190px; left: 82px; top: 150px; transform: translateZ(-120px); background: #b77b6b; }
+  .t2 { width: 150px; height: 190px; left: 40px; top: 140px; transform: translateZ(-330px); background: #7d8f6a; }
+  .t3 { width: 150px; height: 190px; left: 150px; top: 130px; transform: translateZ(-520px); background: #6a7c96; }
+</style>
+</head>
+<body>
+<div class="card">
+  <p class="caps">The wedding of</p>
+  <div class="win">
+    <div class="hole" id="hole"></div>
+    <i class="rim" style="position:absolute"></i>
+    <span class="num">26.12</span>
+  </div>
+  <p class="names">Đức Minh<i>và</i>Khánh Linh</p>
+</div>
+<script type="application/json" id="anchors">{"arch": {"ax": 0.3009, "ay": 0.868, "oh": 0.8666, "aspect": 1.2468}, "gate": {"ax": 0.2487, "ay": 0.8745, "oh": 0.8702, "aspect": 1.3243}, "lamp": {"ax": 0.6138, "ay": 0.9872, "oh": 0.9791, "aspect": 0.3596}, "couple": {"ax": 0.3371, "ay": 0.9141, "oh": 0.9122, "aspect": 1.2653}}</script>
+<script>
+  const v = new URLSearchParams(location.search).get("v") || "a";
+  const hole = document.getElementById("hole");
+  const add = (cls, z, html = "") => {
+    const el = document.createElement("div");
+    el.className = cls;
+    if (z !== undefined) el.style.transform = `translateZ(${z}px)`;
+    el.innerHTML = html;
+    hole.appendChild(el);
+  };
+  if (v === "a") {
+    add("photo", undefined, '<i class="sun"></i>');
+    add("pw wl"); add("pw wr"); add("pf floor"); add("pc ceil");
+    // arches from far to near; each one darker the further it is
+    for (let i = 5; i >= 1; i--) {
+      add("arch", -i * 110);
+      hole.lastChild.style.filter += ` brightness(${1 - i * 0.07})`;
+      if (i === 3) add("couple", -300, "<i></i><i></i>");
+    }
+  } else if (v === "g") {
+    // G: photographs only, nothing drawn. Every piece is one of the owner's Gemini pictures (design/t34/depth/),
+    // keyed with its own shadow; the code only places them in 3D and adds the evening haze by distance (a filter on
+    // the picture itself). anchors.json: where each piece's feet are in its picture and how tall the piece is in it.
+    hole.style.setProperty("--eye", "240px");
+    const P = 420, CX = 157, CY = 176, GROUND = 392, FAR = 1500, M = 112; // M px = 1 metre
+    const k = (d) => (P + d) / P;
+    const el = (css) => {
+      const e = document.createElement("div");
+      e.style.cssText = css;
+      hole.appendChild(e);
+      return e;
+    };
+    const haze = (d, extra = "") => {
+      const h = Math.min(1, d / FAR);
+      return `filter:saturate(${1 - 0.3 * h}) contrast(${1 - 0.35 * h}) brightness(${1 + 0.12 * h}) sepia(${0.1 + 0.15 * h}) ${extra}`;
+    };
+    fetch("depth/anchors.json").then((r) => r.json()).catch(() => null).then((A) => {
+      A = A || JSON.parse(document.getElementById("anchors").textContent);
+      // a piece standing with its feet at (x, ground) d px back, `metres` tall
+      const stand = (name, x, d, metres, flip = false) => {
+        const a = A[name];
+        const h = (metres * M) / a.oh;
+        const w = h * a.aspect;
+        const ax = flip ? 1 - a.ax : a.ax;
+        el(`left:${CX + x - ax * w}px;top:${GROUND - a.ay * h}px;width:${w}px;height:${h}px;transform:translateZ(${-d}px)${flip ? " scaleX(-1)" : ""};background:url(depth/${name}.webp) center/100% 100% no-repeat;${haze(d)}`);
+      };
+      el(`left:${CX - 950 * k(FAR)}px;top:${CY - 215 * k(FAR)}px;width:${1900 * k(FAR)}px;height:${628 * k(FAR)}px;transform:translateZ(${-FAR}px);background:url(depth/land.webp) center/100% 100%;filter:blur(.8px)`);
+      // the lawn and the runner, photographed from above, laid on the ground
+      el(`left:${CX - 900}px;top:${GROUND - FAR}px;width:1800px;height:${FAR}px;transform-origin:50% 100%;transform:rotateX(90deg);background:url(depth/lawn.webp) 0 0/240px 240px;filter:sepia(.45) hue-rotate(-12deg) saturate(1.05) brightness(1.12) contrast(.92);
+        -webkit-mask:linear-gradient(transparent, #000 30%);mask:linear-gradient(transparent, #000 30%)`);
+      el(`left:${CX - 95}px;top:${GROUND - FAR}px;width:190px;height:${FAR}px;transform-origin:50% 100%;transform:rotateX(90deg) translateZ(1px);background:url(depth/runner.webp) 0 0/190px auto repeat-y;filter:sepia(.3) brightness(1.02);
+        -webkit-mask:linear-gradient(90deg,transparent 4%,#000 14%,#000 86%,transparent 96%),linear-gradient(transparent,#000 25%);-webkit-mask-composite:source-in;mask:linear-gradient(90deg,transparent 4%,#000 14%,#000 86%,transparent 96%),linear-gradient(transparent,#000 25%);mask-composite:intersect`);
+      for (let i = 6; i >= 1; i--) {
+        const d = i * 190;
+        if (i === 3) stand("couple", 0, d + 40, 1.7);
+        stand("lamp", -140, d - 60, 1.25, true);
+        stand("lamp", 140, d - 60, 1.25);
+        stand("arch", 0, d, 2.45);
+      }
+      stand("gate", -285, 170, 2.5);
+      el(`left:${CX + 275 - 111}px;top:${GROUND - 160}px;width:223px;height:160px;transform:translateZ(-160px);background:url(depth/table.webp) center bottom/contain no-repeat;${haze(160)}`);
+      el(`left:${CX - 270}px;top:-14px;width:540px;height:128px;transform:translateZ(-40px);background:url(depth/garland.webp) center top/100% auto no-repeat;filter:blur(.6px)`);
+    });
+  } else if (v === "f") {
+    // F: E made to look like one photograph: things fade into the evening haze with distance (aerial perspective),
+    // everything touches the ground with a soft shadow, the arches are lit from behind like the sky, a little blur
+    // on the near garland and the far hills (depth of field), the sun's glow, one warm grade, vignette and grain.
+    // Pictures in design/t34/depth/; arch.webp / lamp.webp replace the drawn arch and lamp post when they exist.
+    hole.style.background = "linear-gradient(#aebbd3, #f0c7a6 70%)";
+    hole.style.setProperty("--eye", "240px");
+    const P = 420, CX = 157, CY = 176, GROUND = 392, FAR = 1500;
+    const k = (d) => (P + d) / P;
+    const el = (css, html = "") => {
+      const e = document.createElement("div");
+      e.style.cssText = css;
+      e.innerHTML = html;
+      hole.appendChild(e);
+      return e;
+    };
+    // the evening haze at depth d: lighter, softer, less colour
+    const haze = (d) => {
+      const h = Math.min(1, d / FAR);
+      return `filter:saturate(${1 - 0.35 * h}) contrast(${1 - 0.4 * h}) brightness(${1 + 0.18 * h}) sepia(${0.12 + 0.18 * h})`;
+    };
+    // something standing on the ground at depth d, with its contact shadow
+    const stand = (x, w, h, d, css, html = "", shadow = 1) => {
+      if (shadow) el(`left:${CX + x - w * 0.55}px;top:${GROUND - 9}px;width:${w * 1.1}px;height:16px;transform:translateZ(${-d + 1}px);border-radius:50%;background:radial-gradient(closest-side,rgba(30,22,10,${0.45 * shadow}),transparent);`);
+      return el(`left:${CX + x - w / 2}px;top:${GROUND - h}px;width:${w}px;height:${h}px;transform:translateZ(${-d}px);${haze(d)};${css}`, html);
+    };
+    // far: the landscape, a little soft
+    el(`left:${CX - 700 * k(FAR)}px;top:${CY - 132 * k(FAR)}px;width:${1400 * k(FAR)}px;height:${462 * k(FAR)}px;transform:translateZ(${-FAR}px);background:url(depth/land.webp) center/100% 100%;filter:blur(1px) saturate(.9)`);
+    // the sun's glow where the sun is in the picture
+    el(`left:${CX - 300 * k(FAR - 10)}px;top:${CY - 150 * k(FAR - 10)}px;width:${320 * k(FAR - 10)}px;height:${320 * k(FAR - 10)}px;transform:translateZ(${-(FAR - 10)}px);border-radius:50%;mix-blend-mode:screen;background:radial-gradient(closest-side,rgba(255,236,200,.85),rgba(255,200,150,.35) 40%,transparent)`);
+    // the ground: grass going back, hazier far away; the aisle runner, soft-edged, petals on it
+    el(`left:${CX - 900}px;top:${GROUND - FAR}px;width:1800px;height:${FAR}px;transform-origin:50% 100%;transform:rotateX(90deg);
+      background:
+        linear-gradient(rgba(244,206,176,.75), rgba(244,206,176,.25) 35%, transparent 70%),
+        radial-gradient(circle at 50% 0, rgba(255,230,190,.5), transparent 40%),
+        url(depth/grass.webp) 0 0/900px auto`);
+    el(`left:${CX - 56}px;top:${GROUND - FAR}px;width:112px;height:${FAR}px;transform-origin:50% 100%;transform:rotateX(90deg) translateZ(1px);
+      background:
+        radial-gradient(circle, rgba(232,160,175,.9) 0 2px, transparent 2.5px) 0 0/37px 53px,
+        radial-gradient(circle, rgba(250,250,245,.9) 0 1.5px, transparent 2px) 18px 26px/41px 47px,
+        linear-gradient(rgba(250,232,214,.9), rgba(246,240,230,.97) 60%, #efe6d8);
+      -webkit-mask: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+              mask: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent)`);
+    // a pale haze over the far distance, just above the ground
+    el(`left:${CX - 700 * k(1100)}px;top:${CY - 60 * k(1100)}px;width:${1400 * k(1100)}px;height:${120 * k(1100)}px;transform:translateZ(-1100px);background:linear-gradient(transparent, rgba(248,214,186,.45) 60%, transparent)`);
+    const ARCH = `url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 230 300'><defs><linearGradient id='g' x1='0' x2='1'><stop offset='0' stop-color='%23f6e4cc'/><stop offset='.09' stop-color='%23d8cbb8'/><stop offset='.5' stop-color='%23c9bba6'/><stop offset='1' stop-color='%23b6a891'/></linearGradient><linearGradient id='v' y1='0' y2='1' x1='0' x2='0'><stop offset='0' stop-color='%23fff' stop-opacity='.18'/><stop offset='1' stop-color='%23000' stop-opacity='.12'/></linearGradient></defs><path fill-rule='evenodd' fill='url(%23g)' d='M0 300V115A115 115 0 0 1 230 115V300H206V115A91 91 0 0 0 24 115V300Z'/><path fill-rule='evenodd' fill='url(%23v)' d='M0 300V115A115 115 0 0 1 230 115V300H206V115A91 91 0 0 0 24 115V300Z'/><path d='M1.5 300V115A113.5 113.5 0 0 1 120 1.5' fill='none' stroke='%23fff3dc' stroke-width='2.5' stroke-opacity='.9'/></svg>") center/100% 100%`;
+    for (let i = 6; i >= 1; i--) {
+      const d = i * 190;
+      if (i === 3) stand(0, 150, 186, d + 40, "background:url(depth/couple.webp) center bottom/contain no-repeat;filter:sepia(.18) brightness(.95) saturate(.95)", "", 0.8);
+      for (const s of [-1, 1]) {
+        stand(s * 122, 5, 112, d - 60, "background:linear-gradient(90deg,#6b5843,#3c3024);border-radius:2px", "", 0.4);
+        el(`left:${CX + s * 122 - 24}px;top:${GROUND - 112 - 24}px;width:48px;height:48px;transform:translateZ(${-(d - 61)}px);border-radius:50%;mix-blend-mode:screen;background:radial-gradient(closest-side,#fff8e0,rgba(255,206,120,.75) 25%,rgba(255,170,90,.25) 55%,transparent)`);
+      }
+      for (const s of [-1, 1]) el(`left:${CX + s * 115 - 22}px;top:${GROUND - 8}px;width:44px;height:14px;transform:translateZ(${-d + 1}px);border-radius:50%;background:radial-gradient(closest-side,rgba(30,22,10,.4),transparent)`);
+      stand(0, 230, 300, d, `background:${ARCH}`, "", 0);
+    }
+    stand(-275, 160, 240, 160, "background:url(depth/gate.webp) center bottom/contain no-repeat;filter:sepia(.15) brightness(.93)");
+    stand(275, 223, 160, 160, "background:url(depth/table.webp) center bottom/contain no-repeat;filter:sepia(.12) brightness(.95)");
+    // near: the garland, just out of focus
+    el(`left:${CX - 270}px;top:-14px;width:540px;height:128px;transform:translateZ(-40px);background:url(depth/garland.webp) center top/100% auto no-repeat;filter:blur(.7px) sepia(.1) brightness(.96)`);
+    // one grade over everything: warm light from the sun's side, a vignette, fine grain
+    el(`inset:0;width:auto;height:auto;mix-blend-mode:soft-light;background:linear-gradient(105deg, rgba(255,190,120,.55), rgba(120,90,140,.25))`);
+    el(`inset:0;width:auto;height:auto;background:radial-gradient(ellipse 80% 70% at 45% 45%, transparent 55%, rgba(40,25,20,.35))`);
+    el(`inset:0;width:auto;height:auto;opacity:.09;mix-blend-mode:overlay;background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='160' height='160' filter='url(%23n)'/></svg>")`);
+  } else if (v === "d" || v === "e") {
+    // e: the same scene with the owner's Gemini pictures (design/t34/depth/) in place of the stand-ins
+    const real = v === "e";
+    // D = C's wide world + A's arches: free-standing paper arches go back along an aisle on the ground, the garden
+    // spreads wider than the window on both sides. Everything here is placed in real 3D: x from the window's centre,
+    // standing on the ground (the window's foot), d px behind the paper.
+    hole.style.background = "#cfe0e6";
+    hole.style.setProperty("--eye", "240px");
+    const P = 420, CX = 157, CY = 176, GROUND = 392;
+    const el = (css, html = "") => {
+      const e = document.createElement("div");
+      e.style.cssText = css;
+      e.innerHTML = html;
+      hole.appendChild(e);
+      return e;
+    };
+    // stands on the ground at depth d
+    const stand = (x, w, h, d, css, html = "") =>
+      el(`left:${CX + x - w / 2}px;top:${GROUND - h}px;width:${w}px;height:${h}px;transform:translateZ(${-d}px);${css}`, html);
+    // a flat backdrop at depth d, as wide as needed to fill the view from any angle
+    const k = (d) => (P + d) / P;
+    if (real) {
+      hole.style.background = "linear-gradient(#b9c4d8, #f1c9a8)";
+      // the landscape, its horizon (37% down) just above the ground's far edge
+      el(`left:${CX - 700 * k(1500)}px;top:${CY - 132 * k(1500)}px;width:${1400 * k(1500)}px;height:${462 * k(1500)}px;transform:translateZ(-1500px);background:url(depth/land.webp) center/100% 100%`);
+    } else {
+      el(`left:${CX - 700 * k(1500)}px;top:${CY - 300 * k(1500)}px;width:${1400 * k(1500)}px;height:${330 * k(1500)}px;transform:translateZ(-1500px);background:linear-gradient(#b5d2df,#f4ecd9 70%,#efdcb9)`);
+      el(`left:${CX - 40 * k(1500)}px;top:${CY - 170 * k(1500)}px;width:${80 * k(1500)}px;height:${80 * k(1500)}px;transform:translateZ(-1500px);border-radius:50%;background:radial-gradient(#fffbe8,#ffe6a0 55%,transparent 70%)`);
+      el(`left:${CX - 700 * k(1450)}px;top:${CY - 30 * k(1450)}px;width:${1400 * k(1450)}px;height:${200 * k(1450)}px;transform:translateZ(-1450px);border-radius:50% 50% 0 0/40% 40% 0 0;background:linear-gradient(#a7bd90,#86a170)`);
+    }
+    // the ground: a lawn with an aisle runner going straight back, lines across it every 100 px
+    el(`left:${CX - 900}px;top:${GROUND - 1500}px;width:1800px;height:1500px;transform-origin:50% 100%;transform:rotateX(90deg);
+      background:
+        linear-gradient(90deg, transparent 845px, #f4eee2 845px 955px, transparent 955px),
+        ${real ? "" : "repeating-linear-gradient(0deg, rgba(40,60,30,.18) 0 2px, transparent 2px 100px),"}
+        ${real ? "url(depth/grass.webp) 0 0/900px auto" : "linear-gradient(#8fa877, #6f8d5a)"}`);
+    // lanterns on posts along both sides of the aisle, and the arches over it, far to near
+    for (let i = 6; i >= 1; i--) {
+      const d = i * 190;
+      const shade = 1 - i * 0.06;
+      if (i === 3) {
+        if (real) stand(0, 141, 175, d + 40, "background:url(depth/couple.webp) center bottom/contain no-repeat");
+        else {
+          stand(-14, 26, 150, d + 40, "border-radius:13px 13px 3px 3px;background:#3e3a36");
+          stand(16, 30, 158, d + 40, "border-radius:15px 15px 3px 3px;background:#f7f2ea;box-shadow:0 0 0 1px #0001");
+        }
+      }
+      for (const s of [-1, 1]) stand(s * 120, 8, 120, d - 60, `background:#5b4a3a`, `<i style="position:absolute;left:-7px;top:-16px;width:22px;height:22px;border-radius:50%;background:radial-gradient(#fff6d8,#f2c46d 60%,#f2c46d00 72%)"></i>`);
+      stand(0, 230, 300, d, `filter:brightness(${shade}) drop-shadow(0 6px 10px rgba(40,24,14,.35));background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 230 300'><path fill-rule='evenodd' fill='%23f3ecdf' d='M0 300V115A115 115 0 0 1 230 115V300H206V115A91 91 0 0 0 24 115V300Z'/></svg>") center/100% 100%`);
+    }
+    // surprises just beyond the window's edges
+    if (real) {
+      stand(-275, 153, 230, 160, "background:url(depth/gate.webp) center bottom/contain no-repeat");
+      stand(275, 223, 160, 160, "background:url(depth/table.webp) center bottom/contain no-repeat");
+    } else {
+      stand(-275, 170, 220, 160, "border-radius:85px 85px 6px 6px;background:radial-gradient(#f2b8c6,#d9849b)", '<b style="position:absolute;inset:40% 0 auto;text-align:center;font:700 12px system-ui;color:#fff">CỔNG HOA<br>(nghiêng trái)</b>');
+      stand(270, 150, 260, 160, "border-radius:10px;background:linear-gradient(#f5d38a,#e0a95a)", '<b style="position:absolute;inset:40% 0 auto;text-align:center;font:700 12px system-ui;color:#fff">BÀN TIỆC<br>(nghiêng phải)</b>');
+    }
+    // near: a garland hanging right behind the paper
+    if (real) el(`left:${CX - 270}px;top:-14px;width:540px;height:128px;transform:translateZ(-40px);background:url(depth/garland.webp) center top/100% auto no-repeat`);
+    else el(`left:${CX - 260}px;top:-10px;width:520px;height:60px;transform:translateZ(-40px);border-radius:0 0 50% 50%;background:radial-gradient(ellipse at top,#b9a3dd,#8d73b8)`);
+  } else if (v === "c") {
+    // C: a wide world behind a small window. Each thing is placed where it shows when the phone is held level
+    // (x, y from the window's centre, w, h in px as seen) and at a depth d; things beyond the window's edges hide
+    // behind the paper until the phone tilts.
+    hole.style.background = "#cfe0e6";
+    hole.style.setProperty("--eye", "240px");
+    const P = 420, CX = 157, CY = 176;
+    const put = (x, y, w, h, d, css, label = "") => {
+      const k = (P + d) / P;
+      const el = document.createElement("div");
+      el.style.cssText = `left:${CX + x * k}px;top:${CY + y * k}px;width:${w * k}px;height:${h * k}px;transform:translateZ(${-d}px);${css}`;
+      if (label) el.innerHTML = `<b style="position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);text-align:center;font:700 ${11 * k}px system-ui;letter-spacing:.08em;color:#fff;text-shadow:0 1px 3px #0006">${label}</b>`;
+      hole.appendChild(el);
+    };
+    // far: sky, sun and hills, three windows wide
+    put(-520, -260, 1040, 520, 1100, "background:linear-gradient(#bcd7e2,#f3ead6 55%,#e9d9b8 70%)");
+    put(-60, -150, 90, 90, 1100, "border-radius:50%;background:radial-gradient(#fffbe8,#ffe7a6 55%,transparent 70%)");
+    put(-520, 20, 1040, 260, 900, "border-radius:50% 50% 0 0/30% 30% 0 0;background:linear-gradient(#a9bf92,#7f9a6a)");
+    // middle: a row of trees, the far edges only show at an angle
+    put(-480, -40, 260, 260, 650, "border-radius:50%;background:radial-gradient(#5f7d4f,#3f5a36)", "← CÂY TRÁI");
+    put(220, -60, 260, 280, 650, "border-radius:50%;background:radial-gradient(#5f7d4f,#3f5a36)", "CÂY PHẢI →");
+    put(-520, 70, 1040, 200, 600, "background:linear-gradient(#93ad78,#6f8c5a)");
+    // the couple in the middle
+    put(-34, 0, 30, 110, 380, "border-radius:15px 15px 3px 3px;background:#3e3a36");
+    put(4, -8, 32, 118, 380, "border-radius:16px 16px 3px 3px;background:#f7f2ea;box-shadow:0 0 0 1px #0001");
+    // surprises just beyond the window's edges: only seen when tilting
+    put(-330, -20, 150, 190, 260, "border-radius:75px 75px 8px 8px;background:radial-gradient(#f2b8c6,#d9849b)", "CỔNG HOA<br>(nghiêng trái)");
+    put(185, -120, 130, 240, 260, "border-radius:10px;background:linear-gradient(#f5d38a,#e0a95a)", "ĐÈN LỒNG<br>(nghiêng phải)");
+    // near: a hanging garland right behind the paper, wider than the window
+    put(-300, -200, 600, 70, 60, "border-radius:0 0 50% 50%;background:radial-gradient(ellipse at top,#b9a3dd,#8d73b8)");
+    // a soft wall of the paper's thickness
+  } else {
+    add("photo", undefined, '<i class="sun"></i>');
+    add("wall wl"); add("wall wr"); add("floor"); add("ceil");
+    add("tag t3", undefined, "XA");
+    add("tag t2", undefined, "GIỮA");
+    add("tag t1", undefined, "GẦN");
+  }
+  // a phone: the tilt sets --tx/--ty (level = how it was held at the start)
+  let lvl;
+  addEventListener("deviceorientation", (e) => {
+    if (e.gamma == null) return;
+    lvl ??= { g: e.gamma, b: e.beta };
+    const c = (x) => Math.max(-1, Math.min(1, x / 15));
+    document.documentElement.style.setProperty("--tx", c(e.gamma - lvl.g));
+    document.documentElement.style.setProperty("--ty", c(e.beta - lvl.b));
+  });
+  document.body.addEventListener("click", () => window.DeviceOrientationEvent?.requestPermission?.());
+</script>
+</body>
+</html>

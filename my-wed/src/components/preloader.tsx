@@ -3,6 +3,7 @@ import { CSSProperties, useEffect, useLayoutEffect, useRef, useState } from "rea
 import butterfly from "@/static/t33/butterfly.webp";
 import { cornerBl, cornerTr } from "@/components/meadow-corners";
 import meadowPoster from "@/static/t33/meadow-poster.webp";
+import { askTilt } from "@/templates/_kit/spatial";
 
 // How long a guest may wait at most, and how long the screen stays at least (no flash when cached).
 const MAX_WAIT = 8000;
@@ -74,7 +75,7 @@ export const LoadingScreen = ({
   /** 0..1, or undefined while there is nothing to count yet */
   progress?: number;
   leaving?: boolean;
-  /** loaded, waiting for the guest's tap on the button (only the meadow look has one) */
+  /** loaded, waiting for the guest's tap on the "Mở thiệp" button */
   ready?: boolean;
   onOpen?: () => void;
   theme?: Theme;
@@ -182,6 +183,12 @@ export const LoadingScreen = ({
       {progress !== undefined && (
         <p className="pl-pct">{Math.round(progress * 100)}%</p>
       )}
+      {/* a template that needs the guest's tap on iPhone (video, tilt) waits here once loaded */}
+      {onOpen && (
+        <button type="button" className="pl-open" onClick={onOpen}>
+          Mở thiệp
+        </button>
+      )}
     </div>
   );
 };
@@ -222,7 +229,18 @@ const videoReady = (video: HTMLVideoElement) =>
  * CSS animations held at their start, so the opening plays in full once the guest can see it.
  * Render it next to the template: it looks for images in the template page (img tags and CSS backgrounds).
  */
-const Preloader = ({ names }: { names: [string, string] }) => {
+const Preloader = ({
+  names,
+  beforeOpen,
+  afterFade = false,
+}: {
+  names: [string, string];
+  /** something the card must wait for once loaded, before it opens (the website: the book opening round it) */
+  beforeOpen?: () => Promise<void>;
+  /** start the template's animations only when this screen has cleared, not while it is still fading */
+  afterFade?: boolean;
+}) => {
+  const waitFor = useRef(beforeOpen);
   const [progress, setProgress] = useState(0);
   // before the first paint, so the screen never shows in the default colours first
   const [theme, setTheme] = useState<Theme>();
@@ -250,8 +268,10 @@ const Preloader = ({ names }: { names: [string, string] }) => {
       const images = new Set<string>();
       page
         .querySelectorAll("img")
-        .forEach((img) => img.currentSrc && images.add(img.currentSrc));
+        .forEach((img) => img.currentSrc && !img.hasAttribute("data-far") && images.add(img.currentSrc));
       page.querySelectorAll("*").forEach((el) => {
+        // the website fetches what lies further down later (web/src/card/near.ts)
+        if (el.hasAttribute("data-far")) return;
         for (const pseudo of [null, "::before", "::after"]) {
           const bg = getComputedStyle(el, pseudo).backgroundImage;
           if (bg && bg !== "none") urlsIn(bg).forEach((u) => images.add(u));
@@ -269,8 +289,11 @@ const Preloader = ({ names }: { names: [string, string] }) => {
       const finish = () => {
         if (!alive) return;
         window.setTimeout(
-          // iPhone: stop at the button, the tap is what lets the video play
-          () => alive && setPhase(themeRef.current?.tap ? "ready" : "leave"),
+          async () => {
+            await waitFor.current?.();
+            // iPhone: stop at the button, the tap is what lets the video play
+            if (alive) setPhase(themeRef.current?.tap ? "ready" : "leave");
+          },
           Math.max(0, MIN_SHOW - (Date.now() - started)),
         );
       };
@@ -289,12 +312,21 @@ const Preloader = ({ names }: { names: [string, string] }) => {
 
   useEffect(() => {
     if (phase !== "leave") return undefined;
-    // let the template's animations start under the fading screen
-    document.body.classList.remove("pl-hold");
-    // the meadow look lets its butterfly finish crossing the screen
-    const t = window.setTimeout(() => setPhase("gone"), themeRef.current?.loader === "meadow" ? 3000 : 600);
+    const meadow = themeRef.current?.loader === "meadow";
+    const release = () => document.body.classList.remove("pl-hold");
+    // let the template's animations start under the fading screen; the meadow templates' own opening already
+    // waits for the screen to clear
+    if (meadow || !afterFade) release();
+    const t = window.setTimeout(
+      () => {
+        release();
+        setPhase("gone");
+      },
+      // the meadow look lets its butterfly finish crossing the screen
+      meadow ? 3000 : 600,
+    );
     return () => window.clearTimeout(t);
-  }, [phase]);
+  }, [phase, afterFade]);
 
   // the guest's tap: iPhone lets the template's videos play from here on, so start them inside this tap
   const open = () => {
@@ -303,6 +335,8 @@ const Preloader = ({ names }: { names: [string, string] }) => {
       v.muted = true;
       v.play().catch(() => {});
     });
+    // a photo that follows the phone's tilt: iPhone asks for the tilt here, in the same tap
+    if (page.querySelector(".k-spatial")) askTilt();
     setPhase("leave");
   };
 
