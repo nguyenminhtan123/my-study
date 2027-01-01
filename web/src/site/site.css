@@ -859,22 +859,6 @@ summary::-webkit-details-marker {
 .actions .btn {
   flex: 1;
 }
-.phone iframe {
-  display: block;
-  width: 390px;
-  height: 100%;
-  border: 0;
-  border-radius: 30px;
-  background: var(--card);
-}
-.phone {
-  position: sticky;
-  top: 16px;
-  height: min(844px, calc(100vh - 170px));
-  padding: 8px;
-  border-radius: 38px;
-  background: var(--frame);
-}
 
 /* ---------- quick look: names and photos in, card and slideshow out ---------- */
 .q-fields {
@@ -1640,73 +1624,213 @@ summary::-webkit-details-marker {
     font-size: 14px;
   }
 }
+/* ---------- computers: the card itself at the side, everything else beside it ---------- */
+.q-slide:fullscreen iframe {
+  border-radius: 0 !important;
+}
+@media (min-width: 760px) {
+  /* a window over the page, not a screen of its own */
+  .sheet:has(.pay) {
+    max-height: calc(100dvh - 32px);
+    border-radius: 28px;
+  }
+  .sheet:has(.pay)::backdrop {
+    background: rgba(90, 20, 28, 0.42);
+  }
+  .pay {
+    padding: 34px 36px;
+  }
+  .sheet:has(.by-qr) {
+    width: 780px;
+  }
+  .by-qr {
+    grid-template-columns: 290px minmax(0, 1fr);
+    align-content: start;
+    justify-items: start;
+    gap: 10px 40px;
+    text-align: left;
+  }
+  .by-qr > * {
+    grid-column: 2;
+  }
+  .by-qr .pay-qr {
+    grid-area: 1 / 1 / span 7;
+    align-self: center;
+    width: 290px;
+  }
+  /* the picture is for a banking app on this same phone */
+  .by-qr > a[download] {
+    display: none;
+  }
+  .manage.login {
+    max-width: 520px;
+    margin: 32px auto 72px;
+    padding: 40px 48px 44px;
+    border-radius: 28px;
+    background: var(--tile);
+  }
+}
 @media (min-width: 960px) {
-  .quick {
-    grid-template: "top top" auto "strip look" auto "slide look" minmax(0, 1fr) "bar look" auto / minmax(0, 1fr) auto;
-    column-gap: 40px;
-    max-width: 1720px;
-    margin: 0 auto;
-    padding: 0 20px;
-  }
-  .quick .top {
-    max-width: none;
-    padding: 14px 0 6px;
-  }
-  .quick .brand {
-    width: auto;
-    margin-right: 40px;
-    font-size: 20px;
-  }
-  .quick .brand::before {
-    content: none;
-  }
-  .quick .brand img {
-    display: block;
-  }
-  .quick fieldset {
-    flex: 0 1 620px;
-  }
-  .quick .q-fields {
-    gap: 12px;
-  }
-  .quick .strip {
-    margin: 0 -8px;
-    padding: 10px 8px 12px;
-  }
-  .quick .strip button,
-  .quick .strip img {
-    width: 58px;
-    height: 88px;
-  }
-  .quick main {
-    display: contents;
-  }
-  .quick main > div {
-    position: static;
-  }
-  .quick .q-card {
-    grid-area: look;
-    width: min(390px, calc((100vh - 110px) * 0.52));
-    margin: 8px 0 20px;
+  .side .q-card,
+  .desk .q-card {
     overflow: hidden;
     border: 6px solid var(--frame);
     border-radius: 34px;
   }
-  .quick main > .q-slide {
-    position: relative;
+  .side .q-slide iframe,
+  .desk .q-slide iframe {
+    border-radius: 18px;
   }
-  .quick .q-slide {
-    grid-area: slide;
+  .side {
+    position: sticky;
+    top: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    /* whole on the first screen too, under the header */
+    height: calc(100vh - 104px);
+    max-height: 900px;
+  }
+  .side iframe {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border: 0;
+    background: var(--card);
+  }
+  .side .q-card {
+    flex: 1;
+    align-self: center;
+    width: min(100%, calc((100vh - 180px) * 0.5));
     min-height: 0;
+    max-width: 400px;
   }
-  .quick .q-slide iframe {
-    border-radius: 16px;
+  .side .q-slide {
+    flex: none;
   }
-  .quick .q-slide:fullscreen iframe {
-    border-radius: 0;
+  .side .q-slide iframe {
+    height: auto;
+    aspect-ratio: 4 / 3;
+  }
+  .side .seg {
+    flex: none;
+    align-self: center;
+    width: 240px;
+  }
+
+  /* the quick look: what to choose on the left, the slideshow and the card beside it */
+  .quick.desk {
+    grid-template: "top top" auto "bar look" minmax(0, 1fr) / 312px minmax(0, 1fr);
+    gap: 0 32px;
+    max-width: 1800px;
+    margin: 0 auto;
+    padding: 0 28px;
+  }
+  .desk > .top {
+    max-width: none;
+    min-height: 64px;
+    padding: 0;
+  }
+  .desk .brand {
+    justify-content: start;
+    width: auto;
+    font-size: inherit;
+  }
+  .desk .brand::before {
+    content: none;
+  }
+  .desk .brand img {
+    display: block;
+  }
+  .desk > aside:not(.side) {
+    grid-area: bar;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    margin: 6px 0 24px;
+    padding: 24px 22px 22px;
+    border-radius: 24px;
+    background: var(--tile);
+  }
+  .quick.desk fieldset {
+    flex: none;
+  }
+  .quick.desk .q-fields {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px 10px;
+  }
+  .quick.desk .q-fields span {
+    display: block;
+  }
+  .quick.desk .q-fields .btn {
+    grid-column: 1 / -1;
+    background: var(--card);
+  }
+  .quick.desk h2 {
+    margin: 22px 0 0;
+    font-size: 17px;
+  }
+  .quick.desk .strip {
+    flex: 1;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-auto-rows: max-content;
+    gap: 10px;
+    min-height: 0;
+    margin: 6px -10px 0;
+    padding: 6px 10px 12px;
+    overflow: hidden auto;
+    scrollbar-width: thin;
+    scrollbar-color: var(--frame) transparent;
+  }
+  .quick.desk .strip button,
+  .quick.desk .strip img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .quick.desk .strip img {
+    aspect-ratio: 78 / 124;
+  }
+  .quick.desk footer {
+    padding: 14px 0 0;
+  }
+  .quick.desk footer .btn {
+    flex: 1 0 100%;
+  }
+  .quick.desk footer .seg {
+    flex: 1 0 100%;
+    background: var(--peach);
+  }
+  .quick.desk main {
+    display: flex;
+    gap: 32px;
+    margin: 6px 0 24px;
+    background: none;
+  }
+  .quick.desk main > .q-slide {
+    position: relative;
+    inset: auto;
+    flex: 1;
+    min-width: 0;
+  }
+  .quick.desk main > .q-card {
+    position: relative;
+    inset: auto;
+    flex: none;
+    width: min(390px, calc((100vh - 94px) * 0.5));
+  }
+  /* one at a time where both do not fit */
+  .quick.desk main {
+    position: relative;
+    justify-content: center;
+  }
+  .quick.desk main > [data-off] {
+    position: absolute;
+    inset: 0;
   }
   /* on a whole screen the preview would do for the wedding itself */
-  .quick .q-slide[data-mark]:fullscreen::after {
+  .desk .q-slide[data-mark]:fullscreen::after {
     content: "Bản xem thử";
     position: fixed;
     left: 1.4vw;
@@ -1718,21 +1842,144 @@ summary::-webkit-details-marker {
     font: 600 max(14px, 1.2vw) / 1.4 "Be Vietnam Pro", system-ui, sans-serif;
     pointer-events: none;
   }
-  .quick footer {
-    padding: 14px 0 20px;
-  }
-  .quick footer p {
-    flex: 1;
-  }
-  .quick footer .btn {
-    flex: none;
-    padding: 0 22px;
-  }
+
+  /* the form: what to fill in, and the card with its buttons kept in sight */
   .editor {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 406px;
-    gap: 56px;
+    grid-template-columns: minmax(0, 1fr) 440px;
+    gap: 64px;
     align-items: start;
+    padding-bottom: 72px;
+  }
+  .editor .actions {
+    position: static;
+    padding: 0;
+    border: 0;
+    background: none;
+  }
+  .editor .actions p {
+    flex: 1 0 100%;
+    text-align: center;
+  }
+  .editor .actions .btn {
+    flex: 1;
+  }
+  .editor .strip {
+    flex-wrap: wrap;
+    margin: 0;
+    padding: 4px 4px 0;
+    overflow: visible;
+  }
+  .photo.first {
+    grid-column: 1 / -1;
+    justify-items: center;
+    align-content: center;
+    min-height: 150px;
+    border: 2px dashed var(--frame);
+    border-radius: 18px;
+    background: var(--tile);
+    font-size: 15px;
+  }
+  .photo.first input {
+    height: 100%;
+  }
+  .photo.first i {
+    width: auto;
+    aspect-ratio: auto;
+    background: none;
+  }
+
+  /* the couple's own page */
+  .manage.desk {
+    display: grid;
+    grid-template-columns: 350px minmax(0, 1fr);
+    gap: 0 64px;
+    align-items: start;
+    max-width: 1200px;
+  }
+  .manage.desk > * {
+    grid-column: 2;
+  }
+  .manage.desk > .side {
+    grid-area: 1 / 1 / span 20;
+  }
+  .desk .side .row {
+    flex-wrap: nowrap;
+    margin: 0;
+  }
+  .desk .side .btn {
+    flex: 1;
+  }
+  .desk .mine-top {
+    display: block;
+    padding-top: 12px;
+  }
+  .desk .todo {
+    padding: 8px 28px;
+  }
+  /* what it is on the left, the button for it on the right */
+  .desk .todo > li > div {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0 28px;
+    align-items: center;
+  }
+  .desk .todo > li > div > * {
+    grid-column: 1 / -1;
+  }
+  .desk .todo > li > div > :is(h2, p) {
+    grid-column: 1;
+    margin: 0;
+  }
+  .desk .todo > li > div > .btn {
+    grid-area: 1 / 2 / 3;
+  }
+  .desk .part {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0 28px;
+    align-items: center;
+    padding-top: 40px;
+  }
+  .desk .part > * {
+    grid-column: 1;
+  }
+  .desk .part > :is(.btn, .row) {
+    grid-area: 1 / 2 / 3;
+    margin: 0;
+  }
+  .desk .part > table {
+    grid-column: 1 / -1;
+  }
+  .desk table {
+    width: 100%;
+    margin-top: 18px;
+    border-collapse: collapse;
+    text-align: left;
+  }
+  .desk :is(th, td) {
+    padding: 13px 20px 13px 0;
+    border-bottom: 1px solid var(--line);
+    vertical-align: top;
+    overflow-wrap: anywhere;
+  }
+  .desk :is(th, td):nth-child(-n + 3) {
+    white-space: nowrap;
+  }
+  .desk th:first-child {
+    min-width: 130px;
+    white-space: normal !important;
+  }
+  .desk thead th {
+    color: var(--soft);
+    font-size: 14px;
+    font-weight: 500;
+  }
+  .desk .row.end {
+    justify-content: flex-end;
+  }
+  .desk .home {
+    display: none;
   }
 }
 @media (prefers-reduced-motion: reduce) {

@@ -48,7 +48,7 @@ const FAQ = [
       ]
     : []),
   {
-    q: "Làm sao mở lại thiệp trên điện thoại khác?",
+    q: "Làm sao mở lại thiệp trên thiết bị khác?",
     a: PAID
       ? `${SOCIAL.length ? `Khi thanh toán, hai bạn chọn tài khoản ${SOCIAL.map((s) => SOCIAL_NAME[s]).join(", ")} hoặc đặt số điện thoại và mật khẩu.` : "Khi thanh toán, hai bạn đặt số điện thoại và mật khẩu."} Sau đó chọn Đăng nhập trên bất kỳ thiết bị nào để mở lại thiệp. Trong thời gian xem thử, thiệp được lưu trên trình duyệt đã tạo; để mở ở thiết bị khác, hai bạn dùng link quản lý.`
       : "Thiệp được lưu trên trình duyệt đã tạo. Để mở ở thiết bị khác, hai bạn dùng link quản lý.",

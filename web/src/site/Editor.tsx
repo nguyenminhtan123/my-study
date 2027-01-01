@@ -5,11 +5,11 @@ import { GiftSide } from "@/core/types";
 import { PHOTO_LABELS, SONGS } from "../../../admin/src/catalog";
 import { Form, Gift, MAX_ALBUM, Pic, SAMPLE, readPics, sampleDate, slotsOf, templateName, timelineOf } from "./form";
 import { TERMS_SHORT } from "../plan";
-import Preview, { View } from "./Preview";
+import Preview, { Phone, View } from "./Preview";
 import { Strip } from "./Strip";
 import { usePublish } from "./draft";
 import { CardKey } from "./store";
-import { Sheet, useWide } from "./ui";
+import { Sheet, Switch, useWide } from "./ui";
 
 const SIDES: { side: GiftSide; who: string; house: string }[] = [
   { side: "groom", who: "Chú rể", house: "Bố mẹ chú rể" },
@@ -135,9 +135,35 @@ const Editor = ({
   );
 
   const switcher = (
-    <button type="button" className="btn" onClick={() => setView(view === "card" ? "slide" : "card")}>
-      {view === "card" ? "Xem slide" : "Xem thiệp"}
-    </button>
+    <Switch<View>
+      label="Xem thiệp hay slide"
+      value={view}
+      options={[
+        ["card", "Thiệp"],
+        ["slide", "Slide"],
+      ]}
+      onPick={setView}
+    />
+  );
+  const buttons = (
+    <div className="actions">
+      <p role="status" className={error ? "error" : "note"}>
+        {error || busy || (!onCancel && TERMS_SHORT)}
+      </p>
+      {onCancel && (
+        <button type="button" className="btn" onClick={onCancel} disabled={!!busy}>
+          Hủy
+        </button>
+      )}
+      {!wide && (
+        <button type="button" className="btn" onClick={() => setPreviewing(true)}>
+          Xem thử
+        </button>
+      )}
+      <button type="button" className="btn main" onClick={submit} disabled={!!busy}>
+        {action}
+      </button>
+    </div>
   );
 
   return (
@@ -235,9 +261,11 @@ const Editor = ({
               </figure>
             ))}
             {form.album.length < MAX_ALBUM && (
-              <label className="photo">
+              <label className={form.album.length ? "photo" : "photo first"}>
                 <i aria-hidden="true">+</i>
-                <span>{form.album.length ? "Thêm ảnh" : "Chọn ảnh"}</span>
+                <span>
+                  {form.album.length ? "Thêm ảnh" : wide ? "Bấm để chọn nhiều ảnh, hoặc kéo ảnh vào đây" : "Chọn ảnh"}
+                </span>
                 <input
                   type="file"
                   accept="image/*"
@@ -340,32 +368,17 @@ const Editor = ({
         </div>
       </fieldset>
 
-      {wide && (
-        <aside className="phone">
-          <Preview form={form} view={view} />
+      {wide ? (
+        <aside className="side">
+          {switcher}
+          <div className={view === "card" ? "q-card" : "q-slide"}>
+            {view === "card" ? <Phone form={form} view="card" /> : <Preview form={form} view="slide" />}
+          </div>
+          {buttons}
         </aside>
+      ) : (
+        buttons
       )}
-
-      <div className="actions">
-        <p role="status" className={error ? "error" : "note"}>
-          {error || busy || (!onCancel && TERMS_SHORT)}
-        </p>
-        {onCancel && (
-          <button type="button" className="btn" onClick={onCancel} disabled={!!busy}>
-            Hủy
-          </button>
-        )}
-        {wide ? (
-          switcher
-        ) : (
-          <button type="button" className="btn" onClick={() => setPreviewing(true)}>
-            Xem thử
-          </button>
-        )}
-        <button type="button" className="btn main" onClick={submit} disabled={!!busy}>
-          {action}
-        </button>
-      </div>
 
       {previewing && !wide && (
         <Sheet label="Xem trước thiệp" onClose={() => setPreviewing(false)}>

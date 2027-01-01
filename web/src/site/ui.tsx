@@ -37,7 +37,12 @@ export const Link = ({ href = "/", ...rest }: AnchorHTMLAttributes<HTMLAnchorEle
 );
 
 /** `nav`: the pages people arrive on, with the way to the rest of the site; it stays in sight while they read. */
-export const Header = ({ children, nav }: { children?: React.ReactNode; nav?: boolean }) => (
+export const Header = ({ children, nav, own }: {
+  children?: React.ReactNode;
+  nav?: boolean;
+  /** the couple's own pages: the way back to the rest of the site, where there is room for it */
+  own?: boolean;
+}) => (
   <header className={nav ? "top nav" : "top"}>
     <Link href="/" className="brand">
       <img src={logo} alt="" width={32} height={40} />
@@ -53,6 +58,12 @@ export const Header = ({ children, nav }: { children?: React.ReactNode; nav?: bo
         <a href="/#mau" className="btn main small">
           Chọn mẫu
         </a>
+      </nav>
+    )}
+    {own && (
+      <nav aria-label="Trong trang" className="own">
+        <a href="/#mau">Mẫu thiệp</a>
+        <Link href={loggedIn() ? "/?vao=toi" : "/?vao=1"}>{loggedIn() ? "Thiệp của tôi" : "Đăng nhập"}</Link>
       </nav>
     )}
     {children}
@@ -80,16 +91,29 @@ export const CopyButton = ({ text, label = "Sao chép", main }: { text: string; 
 };
 
 // the pages are also made ready at build time, where there is no window
-const wideQuery = typeof window === "undefined" ? null : window.matchMedia("(min-width: 960px)");
-export const useWide = () => {
-  const [wide, setWide] = useState(!!wideQuery?.matches);
+const query = (from: number) => (typeof window === "undefined" ? null : window.matchMedia(`(min-width: ${from}px)`));
+/** A computer: room for the card beside what is being done. */
+export const useWide = (from = 960) => {
+  const [wide, setWide] = useState(() => !!query(from)?.matches);
   useEffect(() => {
-    const on = () => setWide(!!wideQuery?.matches);
-    wideQuery?.addEventListener("change", on);
-    return () => wideQuery?.removeEventListener("change", on);
-  }, []);
+    const q = query(from);
+    const on = () => setWide(!!q?.matches);
+    q?.addEventListener("change", on);
+    return () => q?.removeEventListener("change", on);
+  }, [from]);
   return wide;
 };
+
+/** One of two things to look at. */
+export const Switch = <T extends string>({ label, value, options, onPick }: { label: string; value: T; options: [T, string][]; onPick: (v: T) => void }) => (
+  <div className="seg" role="group" aria-label={label}>
+    {options.map(([v, text]) => (
+      <button key={v} type="button" aria-pressed={value === v} onClick={() => onPick(v)}>
+        {text}
+      </button>
+    ))}
+  </div>
+);
 
 /** Full-screen sheet over the page; Escape closes it. */
 export const Sheet = ({

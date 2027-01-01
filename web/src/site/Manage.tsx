@@ -8,7 +8,8 @@ import Pay, { PayInfo, left } from "./Pay";
 import { SOCIAL_NAME, spaced } from "./Account";
 import { CardKey, forgetCard, logOut, loggedIn, markSaved, rememberCard, saveToAccount } from "./store";
 import { money } from "../plan";
-import { CopyButton, Header, Link, Sheet, go, thumbOf } from "./ui";
+import { Phone } from "./Preview";
+import { CopyButton, Header, Link, Sheet, go, thumbOf, useWide } from "./ui";
 
 interface Rsvp {
   name: string;
@@ -76,6 +77,7 @@ const ManagePage = ({ card, back }: { card: CardKey; /** from Google or Zalo: "q
   const [payNow, setPayNow] = useState(0);
   const [guests, setGuests] = useState("");
   const [thanks, setThanks] = useState(false);
+  const wide = useWide();
 
   const load = () =>
     rpc<{ template_id: string; data: Parameters<typeof formFromCard>[1]; expires_at: string; due?: string | null; views?: number; phone?: string | null; social?: keyof typeof SOCIAL_NAME | "" | null; pay?: PayInfo | null; rsvps: Rsvp[] }>(
@@ -115,7 +117,7 @@ const ManagePage = ({ card, back }: { card: CardKey; /** from Google or Zalo: "q
   if (!form) {
     return (
       <>
-        <Header />
+        <Header own />
         <main className="manage">
           <p className={error ? "error" : "note"}>{error || "Đang mở thiệp…"}</p>
           {error && (
@@ -197,12 +199,36 @@ const ManagePage = ({ card, back }: { card: CardKey; /** from Google or Zalo: "q
     URL.revokeObjectURL(a.href);
   };
 
+  const open = (
+    <div className="row">
+      <a className="btn" href={link} target="_blank" rel="noreferrer">
+        Xem thiệp
+      </a>
+      <button type="button" className="btn" onClick={() => setDraft(form)}>
+        Sửa thiệp
+      </button>
+    </div>
+  );
+  const save = (
+    <button type="button" className="btn" onClick={download}>
+      Tải danh sách (mở bằng Excel)
+    </button>
+  );
+
   return (
     <>
-      <Header />
-      <main className="manage">
+      <Header own />
+      <main className={wide ? "manage desk" : "manage"}>
+        {wide && (
+          <aside className="side">
+            <div className="q-card">
+              <Phone form={form} view="card" quick />
+            </div>
+            {open}
+          </aside>
+        )}
         <div className="mine-top">
-          <img src={thumbOf(form.templateId)} alt="" width="390" height="693" />
+          {!wide && <img src={thumbOf(form.templateId)} alt="" width="390" height="693" />}
           <div>
             <h1>{namesOf(form)}</h1>
             <p className="lead" role="status">
@@ -214,14 +240,7 @@ const ManagePage = ({ card, back }: { card: CardKey; /** from Google or Zalo: "q
                   : `Hoạt động đến ngày ${closes}.`}
               {views > 0 && ` Khách đã mở ${views} lần.`}
             </p>
-            <div className="row">
-              <a className="btn" href={link} target="_blank" rel="noreferrer">
-                Xem thiệp
-              </a>
-              <button type="button" className="btn" onClick={() => setDraft(form)}>
-                Sửa thiệp
-              </button>
-            </div>
+            {!wide && open}
           </div>
         </div>
 
@@ -329,7 +348,29 @@ const ManagePage = ({ card, back }: { card: CardKey; /** from Google or Zalo: "q
               <p className="lead">
                 {coming.length} khách sẽ đến ({people} người), {rsvps.length - coming.length} khách không đến được.
               </p>
-              <ul className="answers">
+              {wide && (
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Khách mời</th>
+                      <th>Tham dự</th>
+                      <th>Khách của</th>
+                      <th>Lời chúc</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {rsvps.map((r, i) => (
+                      <tr key={i}>
+                        <th scope="row">{r.name}</th>
+                        <td>{r.attending ? `${r.party} người` : "Không đến được"}</td>
+                        <td>{r.side && (r.side === "bride" ? "Cô dâu" : "Chú rể")}</td>
+                        <td>{r.message}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              )}
+              {!wide && <ul className="answers">
                 {rsvps.map((r, i) => (
                   <li key={i}>
                     <b>{r.name}</b>
@@ -340,10 +381,8 @@ const ManagePage = ({ card, back }: { card: CardKey; /** from Google or Zalo: "q
                     {r.message && <p>{r.message}</p>}
                   </li>
                 ))}
-              </ul>
-              <button type="button" className="btn" onClick={download}>
-                Tải danh sách (mở bằng Excel)
-              </button>
+              </ul>}
+              {save}
             </>
           )}
         </section>
@@ -397,7 +436,9 @@ const ManagePage = ({ card, back }: { card: CardKey; /** from Google or Zalo: "q
 
         {error && <p className="error">{error}</p>}
         <div className="row end">
-          <Link href="/">Về trang mẫu thiệp</Link>
+          <Link href="/" className="home">
+            Về trang mẫu thiệp
+          </Link>
           {(phone || social) && (
             <button
               type="button"

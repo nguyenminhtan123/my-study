@@ -8,6 +8,8 @@ khách mời. Không cần đăng nhập.
 - Xem thử nhanh (`src/site/Quick.tsx`, `/?thu=t33`): trang chủ chỉ hỏi tên hai bạn và ảnh, bấm là thấy cả thiệp lẫn slide, đổi mẫu
   tại chỗ, tạo link luôn. Thiệp ở đây tự mở (`?nhanh=1`, danh sách `OPENERS` trong `src/card/main.tsx`: mẫu mới có màn mở đầu phải chạm
   thì thêm vào). Biểu mẫu đủ mục ở `/?mau=t33` (mục không bắt buộc gập lại). Ba nơi dùng chung một bản nháp (`src/site/draft.ts`).
+  Máy tính (từ 960px, `useWide`) có bố cục riêng, không phải bản điện thoại kéo giãn: xem thử là cột chọn mẫu + slide + thiệp, trang
+  thiệp và biểu mẫu có thiệp thật đứng cạnh, bảng thanh toán là cửa sổ nổi. Sửa giao diện thì xem cả hai: 390 và 1366.
 - Bản nháp (cả ảnh) nằm trên máy của khách cho tới khi bấm "Tạo thiệp".
 - Mỗi thiệp có hai link: `/t/<mã>` cho khách mời (thêm `?khach=<tên>` để ghi tên; dạng cũ `/?thiep=<mã>` vẫn mở được) và `/?sua=<mã>#<khóa>` để cô
   dâu chú rể sửa, đọc lời chúc, tải danh sách, xóa thiệp. Mở lại từ thiết bị khác: xem

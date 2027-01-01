@@ -106,7 +106,7 @@ const PaySheet = ({ card, pay, name, onPhone, onPaid, onClose }: {
 
   return (
     <Sheet label="Thanh toán" onClose={onClose}>
-      <div className="pay">
+      <div className="pay by-qr">
         <h2>Thanh toán {money(amount)}</h2>
         <p className="lead">{wide ? "Quét mã bằng ứng dụng ngân hàng hoặc MoMo." : "Lưu ảnh QR và chọn ảnh trong ứng dụng ngân hàng hoặc MoMo, hoặc quét bằng thiết bị khác."}</p>
         <p className="who">
