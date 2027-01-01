@@ -185,6 +185,7 @@ const HomePage = () => {
         <p>Thiệp Cưới Nhà Tee</p>
         <p>
           <a href="#templates">Mẫu thiệp</a>
+          <a href="https://thiepmungnhatee.pages.dev">Thiệp mừng</a>
           <a href="#faq">Hỏi đáp</a>
         </p>
       </footer>

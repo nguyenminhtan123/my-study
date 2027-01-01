@@ -1,0 +1,223 @@
+/* The look of the wedding site (web/src/site/site.css), only the parts used here. */
+:root {
+  --paper: #fff8f8;
+  --tile: #ffe3e6;
+  --card: #ffffff;
+  --ink: #3a100e;
+  --soft: #84433f;
+  --line: #ffcfd5;
+  --red: #cf2a34;
+  --red-deep: #a91d28;
+  --wine: #7a101c;
+  --peach: #ffc4cc;
+  --blush: #ffdade;
+  --pink: #ffc9d0;
+  --frame: #ffb1bd;
+  --sans: "Be Vietnam Pro", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+html {
+  scroll-behavior: smooth;
+}
+html.no-scroll {
+  overflow: hidden;
+}
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font: 400 16px/1.6 var(--sans);
+  -webkit-text-size-adjust: 100%;
+}
+h1,
+h2,
+h3,
+p,
+ul,
+figure {
+  margin: 0;
+  padding: 0;
+}
+ul {
+  list-style: none;
+}
+h1,
+h2 {
+  font-weight: 600;
+  line-height: 1.22;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+h2 {
+  font-size: 26px;
+}
+h3 {
+  font-size: 16px;
+  font-weight: 600;
+}
+img {
+  display: block;
+  max-width: 100%;
+}
+a {
+  color: var(--red-deep);
+}
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+:focus-visible {
+  outline: 3px solid var(--red);
+  outline-offset: 2px;
+}
+.lead,
+.note,
+small {
+  color: var(--soft);
+}
+.lead {
+  margin-top: 6px;
+  max-width: 76ch;
+}
+.note,
+small {
+  font-size: 14px;
+}
+.error {
+  color: #b3141f;
+  font-size: 15px;
+  font-weight: 600;
+}
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 0 22px;
+  border: 0;
+  border-radius: 999px;
+  background: #ffd2d8;
+  color: var(--ink);
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+.btn:hover {
+  background: #ffbdc7;
+}
+.btn.main {
+  background: var(--red);
+  color: #fffaf2;
+}
+.btn.main:hover {
+  background: var(--red-deep);
+}
+.btn.small {
+  min-height: 44px;
+  padding: 0 16px;
+  font-size: 14px;
+}
+.btn.danger {
+  background: none;
+  color: var(--red-deep);
+}
+.btn:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  max-width: 1200px;
+  min-height: 60px;
+  margin: 0 auto;
+  padding: 0 20px;
+}
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 44px;
+  color: var(--ink);
+  font: 600 18px/1 var(--sans);
+  letter-spacing: -0.02em;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.brand img {
+  transform: translateY(-12.5%);
+}
+.band {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 64px 20px 0;
+  scroll-margin-top: 0;
+}
+.foot {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 28px;
+  max-width: 1200px;
+  margin: 72px auto 0;
+  padding: 22px 20px 40px;
+  border-top: 1px solid var(--line);
+  color: var(--soft);
+  font-size: 14px;
+}
+.foot p {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  min-height: 44px;
+}
+.foot a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: inherit;
+}
+.field {
+  display: grid;
+  gap: 6px;
+  align-content: start;
+}
+input:not([type="file"]),
+select,
+textarea {
+  width: 100%;
+  min-width: 0;
+  min-height: 48px;
+  padding: 10px 14px;
+  border: 1px solid #f7b3bc;
+  border-radius: 12px;
+  background: var(--card);
+}
+.manage {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 20px 20px 72px;
+}
+.manage h1 {
+  font-size: clamp(28px, 5vw, 38px);
+}
+.top > a:last-child {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: 15px;
+  color: var(--ink);
+  white-space: nowrap;
+}
