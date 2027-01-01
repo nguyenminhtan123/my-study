@@ -6,7 +6,7 @@ import Preview, { Phone, View } from "./Preview";
 import { Strip } from "./Strip";
 import { PAID, TERMS_SHORT } from "../plan";
 import { CardKey } from "./store";
-import { Header, Switch, go, useWide } from "./ui";
+import { Header, go, useWide } from "./ui";
 
 const Name = ({ label, sample, value, last, onText }: { label: string; sample: string; value: string; last?: boolean; onText: (v: string) => void }) => (
   <label>
@@ -74,41 +74,21 @@ const Look = ({ form, card, onChange, onDone }: {
   }, []);
   const screen = useRef<HTMLDivElement>(null);
   const { busy, error, setError, submit } = usePublish(form, card, onChange, onDone);
-  const both = useWide(1200);
-  const slide = both || view === "slide";
-  const fields = (
-    <fieldset disabled={!!busy}>
-      <QuickFields form={form} onChange={onChange} onError={setError} />
-    </fieldset>
-  );
-  const strip = <Strip value={form.templateId} onPick={(templateId) => onChange({ ...form, templateId })} />;
-  const foot = (
-    <footer>
-      <p role="status" className={error ? "error" : "note"}>
-        {error || busy || TERMS_SHORT}
-      </p>
-      {!both && <Switch<View> label="Xem thiệp hay slide" value={view} options={[["card", "Thiệp"], ["slide", "Slide"]]} onPick={setView} />}
-      <button type="button" className="btn main" onClick={submit} disabled={!!busy}>
-        Tạo thiệp
-      </button>
-    </footer>
-  );
+  const slide = wide || view === "slide";
 
   return (
-    <div className={wide ? "quick desk" : "quick"}>
-      <Header own={wide}>{!wide && fields}</Header>
-      {wide ? (
-        <aside>
-          {fields}
-          <h2>Mẫu thiệp</h2>
-          {strip}
-          {foot}
-        </aside>
-      ) : (
-        strip
-      )}
+    <div className="quick">
+      <Header>
+        <fieldset disabled={!!busy}>
+          <QuickFields form={form} onChange={onChange} onError={setError} />
+        </fieldset>
+      </Header>
+      <Strip value={form.templateId} onPick={(templateId) => onChange({ ...form, templateId })} />
       <main>
         <h1 className="hide">Xem thử thiệp và slide cưới, mẫu {templateName(form.templateId)}</h1>
+        <div className="q-card" data-off={(!wide && view !== "card") || undefined}>
+          <Phone form={form} view="card" quick />
+        </div>
         <div className="q-slide" data-off={!slide || undefined} aria-hidden={!slide} data-mark={PAID || undefined} ref={screen}>
           {(slide || ready) && <Preview form={form} view="slide" on={slide} />}
           {wide && document.fullscreenEnabled && (
@@ -117,11 +97,24 @@ const Look = ({ form, card, onChange, onDone }: {
             </button>
           )}
         </div>
-        <div className="q-card" data-off={(!both && view !== "card") || undefined}>
-          <Phone form={form} view="card" quick />
-        </div>
       </main>
-      {!wide && foot}
+      <footer>
+        <p role="status" className={error ? "error" : "note"}>
+          {error || busy || TERMS_SHORT}
+        </p>
+        {!wide && (
+          <div className="seg" role="group" aria-label="Xem thiệp hay slide">
+            {(["card", "slide"] as const).map((v) => (
+              <button key={v} type="button" aria-pressed={view === v} onClick={() => setView(v)}>
+                {v === "card" ? "Thiệp" : "Slide"}
+              </button>
+            ))}
+          </div>
+        )}
+        <button type="button" className="btn main" onClick={submit} disabled={!!busy}>
+          Tạo thiệp
+        </button>
+      </footer>
     </div>
   );
 };
