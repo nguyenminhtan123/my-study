@@ -17,7 +17,7 @@ const landOf = (c: string) => {
 };
 const dayOf = (d: string) => d.split("-").reverse().slice(0, 2).join("/");
 const PAGES: Record<string, string> = {
-  "/": "Trang chủ", "/thiep": "Khách xem thiệp", "/slide": "Xem slide", "/quan-ly": "Trang quản lý thiệp",
+  "/": "Trang chủ", "/login": "Đăng nhập", "/my-cards": "Thiệp của tôi", "/thiep": "Khách xem thiệp", "/slide": "Xem slide", "/quan-ly": "Trang quản lý thiệp",
   "/thu": "Xem thử nhanh", "/tao": "Điền thông tin", "/tao-xong": "Tạo xong thiệp", "/slide-mau": "Slide mẫu", "/xem-thu": "Xem mẫu",
   "/thanh-toan": "Mở khung thanh toán", "/thanh-toan-xong": "Trả tiền xong", "/slide-them-anh": "Thêm ảnh vào slide",
   "/slide-them-nhac": "Thêm nhạc vào slide", "/slide-tai-ve/ngang": "Tải video ngang", "/slide-tai-ve/doc": "Tải video dọc",

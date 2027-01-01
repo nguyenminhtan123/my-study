@@ -81,7 +81,7 @@ for (const p of pages) {
 })(location.search);</script>`
       : "";
   const dressed = shell.replace(/<!--head-->[\s\S]*?<!--\/head-->/, () => head);
-  // Cloudflare: "/?thu=", "/?mau=", "/?sua=" (functions/) without the gallery
+  // Cloudflare: "/try/", "/create/", "/manage/", "/login" (functions/) without the gallery
   if (p.path === "/") writeFileSync("dist/app.html", dressed);
   const html = dressed
     .replace('<div id="app"></div>', () => `<div id="app">${p.html}</div>${clear}`);
@@ -123,6 +123,6 @@ writeFileSync(
 );
 // cards are not blocked here: a crawler has to open one to see its "noindex". The pages
 // that make cards are for people
-writeFileSync("dist/robots.txt", `User-agent: *\nAllow: /\nDisallow: /*?thu=\nDisallow: /*?mau=\nDisallow: /*?sua=\nDisallow: /*?vao=\n\nSitemap: ${SITE}/sitemap.xml\n`);
+writeFileSync("dist/robots.txt", `User-agent: *\nAllow: /\nDisallow: /try/\nDisallow: /create/\nDisallow: /manage/\nDisallow: /login\nDisallow: /my-cards\nDisallow: /*?thu=\nDisallow: /*?mau=\nDisallow: /*?sua=\nDisallow: /*?vao=\n\nSitemap: ${SITE}/sitemap.xml\n`);
 rmSync("dist/.vite", { recursive: true });
 console.log(`${pages.length} trang tĩnh, ${SITE}`);

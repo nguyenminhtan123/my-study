@@ -1,4 +1,4 @@
-// "/t/<code>[?khach=<name>]": the card page, with the couple's names, date and photo in its <head>, so a link
+// "/t/<code>[?guest=<name>]": the card page, with the couple's names, date and photo in its <head>, so a link
 // sent in Zalo, Messenger or Facebook shows a proper preview. Those apps do not run the page's scripts.
 // "/slide/<code>" (&slide=1 here, see vercel.json) is the couple's slideshow; "/slide/t33" a template's sample.
 const esc = (s) =>
@@ -41,7 +41,7 @@ export const card = async (request, env) => {
   const url = new URL(request.url);
   const code = (url.searchParams.get("code") ?? url.pathname.split("/").pop() ?? "").trim().toLowerCase();
   const slide = url.searchParams.has("slide") || url.pathname.startsWith("/slide/");
-  const guest = (url.searchParams.get("khach") ?? "").trim().slice(0, 60);
+  const guest = (url.searchParams.get("guest") ?? url.searchParams.get("khach") ?? "").trim().slice(0, 60);
 
   // undefined: could not ask, the page itself will try again; null: no such card
   let row;
@@ -63,7 +63,7 @@ export const card = async (request, env) => {
   if (!shell) {
     const plain = new URL("/", url.origin);
     plain.searchParams.set("thiep", code);
-    if (guest) plain.searchParams.set("khach", guest);
+    if (guest) plain.searchParams.set("guest", guest);
     return Response.redirect(plain, 302);
   }
 

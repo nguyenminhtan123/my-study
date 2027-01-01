@@ -197,7 +197,7 @@ const Actions = ({ data }: { data: Partial<WeddingData> }) => {
 
 const cardUrl = () => {
   const q = new URLSearchParams({ ...(code ? { thiep: code } : { xem: sampleId }), book: "1" });
-  if (guest) q.set("khach", guest);
+  if (guest) q.set("guest", guest);
   return `/card.html?${q}`;
 };
 

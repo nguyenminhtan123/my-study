@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 
 import { SOCIAL_NAME } from "./Account";
 import { Draft, MyCard, loadDraft, logOut, loggedIn, recallCards, saveToAccount } from "./store";
+import { LOGIN, createPath, managePath } from "./paths";
 import { Header, Link, go } from "./ui";
 
 /** The cards of this browser, the one being written first. */
@@ -15,7 +16,7 @@ export const MyCards = ({ draft, cards }: { draft: Draft | null; cards: MyCard[]
             <b>{names || "Thiệp chưa đặt tên"}</b>
             <small>Đang làm dở, lưu trên máy này</small>
           </span>
-          <Link className="btn small" href={`/?mau=${draft.form.templateId}`}>
+          <Link className="btn small" href={createPath(draft.form.templateId)}>
             Làm tiếp
           </Link>
         </li>
@@ -26,7 +27,7 @@ export const MyCards = ({ draft, cards }: { draft: Draft | null; cards: MyCard[]
             <b>{c.names}</b>
             <small>{c.mark === "luu" ? "Đã lưu vào tài khoản" : "Lưu trên máy này"}</small>
           </span>
-          <Link className="btn small" href={`/?sua=${c.code}#${c.key}`}>
+          <Link className="btn small" href={managePath(c)}>
             Quản lý
           </Link>
         </li>
@@ -35,7 +36,7 @@ export const MyCards = ({ draft, cards }: { draft: Draft | null; cards: MyCard[]
   );
 };
 
-/** "/?vao=toi": where logging in leads, with or without cards. */
+/** "/my-cards": where logging in leads, with or without cards. */
 const MinePage = () => {
   const [draft, setDraft] = useState<Draft | null>(null);
   const [cards, setCards] = useState<MyCard[] | null>(null);
@@ -67,20 +68,20 @@ const MinePage = () => {
         {cards && !cards.length && !draft && (
           <div className="none">
             <p>Hai bạn chưa có thiệp nào.</p>
-            <a className="btn main" href="/#mau">
+            <a className="btn main" href="/#templates">
               Tạo thiệp
             </a>
           </div>
         )}
         {cards && (cards.length > 0 || draft) && <MyCards draft={draft} cards={cards} />}
         <div className="row end">
-          {cards && (cards.length > 0 || draft) ? <a href="/#mau">Tạo thiệp mới</a> : <Link href="/">Về trang chủ</Link>}
+          {cards && (cards.length > 0 || draft) ? <a href="/#templates">Tạo thiệp mới</a> : <Link href="/">Về trang chủ</Link>}
           {by ? (
             <button type="button" className="btn" onClick={leave}>
               Đăng xuất
             </button>
           ) : (
-            <Link className="btn" href="/?vao=1">
+            <Link className="btn" href={LOGIN}>
               Đăng nhập
             </Link>
           )}

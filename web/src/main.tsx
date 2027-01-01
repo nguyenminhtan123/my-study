@@ -1,5 +1,5 @@
 // One page, two very different faces, each loaded only when needed:
-//   /t/<code>[?khach=<name>]      a couple's card, as their guests see it (served by api/card.js);
+//   /t/<code>[?guest=<name>]      a couple's card, as their guests see it (served by api/card.js);
 //                                 ?thiep=<code> is the older form of the same link
 //   /slide/<code or template>    the wedding slideshow made from the same card ; /card.html?slide=<template>&live=1 is the site's preview
 //   ?xem=<template>               a template with sample data (&live=1: the editor's preview)
