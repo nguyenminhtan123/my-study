@@ -1,4 +1,5 @@
-import { ChangeEvent, useEffect, useRef, useState } from "react";
+import { ChevronLeft, Clapperboard, LayoutGrid, Mail, UserPen } from "lucide-react";
+import { CSSProperties, ChangeEvent, useEffect, useRef, useState } from "react";
 
 import { useDraft, usePublish } from "./draft";
 import { Form, MAX_ALBUM, SAMPLE, readPics, templateName } from "./form";
@@ -7,7 +8,7 @@ import Preview, { Phone, View } from "./Preview";
 import { Strip } from "./Strip";
 import { PAID, TERMS_SHORT } from "../plan";
 import { CardKey } from "./store";
-import { Header, go, useWide } from "./ui";
+import { Header, Link, go, useWide } from "./ui";
 
 const Name = ({ label, sample, value, last, onText }: { label: string; sample: string; value: string; last?: boolean; onText: (v: string) => void }) => (
   <label>
@@ -73,22 +74,49 @@ const Look = ({ form, card, onChange, onDone }: {
     const t = window.setTimeout(() => setReady(true), 1500);
     return () => window.clearTimeout(t);
   }, []);
+  // on a phone the card has the whole screen down to one bar; the templates, or the names, open over it and the card
+  // draws back to stay in sight whole. A touch on the card puts them away again
+  const [panel, setPanel] = useState<"" | "strip" | "names">(() => (window.innerHeight > 480 ? "strip" : ""));
+  const room = useRef<HTMLElement>(null);
+  const [back, setBack] = useState(1);
+  useEffect(() => {
+    const el = room.current!;
+    const fit = () => {
+      const over = panel && !wide ? el.parentElement!.querySelector<HTMLElement>(panel === "strip" ? ".q-strip" : ".top")!.offsetHeight : 0;
+      setBack(over && el.clientHeight > 380 ? (el.clientHeight - over) / el.clientHeight : 1);
+    };
+    fit();
+    const watch = new ResizeObserver(fit);
+    watch.observe(el);
+    return () => watch.disconnect();
+  }, [panel, wide]);
+  const turn = (to: "strip" | "names") => setPanel(panel === to ? "" : to);
   const screen = useRef<HTMLDivElement>(null);
   const { busy, error, setError, submit } = usePublish(form, card, onChange, onDone);
   const slide = wide || view === "slide";
 
   return (
-    <div className="quick">
+    <div className="quick" data-panel={panel || undefined}>
       <Header>
-        <fieldset disabled={!!busy}>
+        <fieldset
+          disabled={!!busy}
+          onKeyDown={(e) => {
+            if (e.key !== "Enter" || wide) return;
+            (e.target as HTMLElement).blur();
+            setPanel("");
+          }}
+        >
           <QuickFields form={form} onChange={onChange} onError={setError} />
         </fieldset>
       </Header>
-      <Strip value={form.templateId} onPick={(templateId) => onChange({ ...form, templateId })} />
-      <main>
+      <div className="q-strip">
+        <Strip value={form.templateId} onPick={(templateId) => onChange({ ...form, templateId })} />
+        {!wide && <p className="note">{TERMS_SHORT}</p>}
+      </div>
+      <main ref={room} style={{ "--back": back } as CSSProperties}>
         <h1 className="hide">Xem thử thiệp và slide cưới, mẫu {templateName(form.templateId)}</h1>
         <div className="q-card" data-off={(!wide && view !== "card") || undefined}>
-          <Phone form={form} view="card" quick />
+          <Phone form={form} view="card" quick onTouch={() => setPanel("")} />
         </div>
         <div className="q-slide" data-off={!slide || undefined} aria-hidden={!slide} data-mark={PAID || undefined} ref={screen}>
           {(slide || ready) && <Preview form={form} view="slide" on={slide} />}
@@ -101,16 +129,26 @@ const Look = ({ form, card, onChange, onDone }: {
       </main>
       <footer>
         <p role="status" className={error ? "error" : "note"}>
-          {error || busy || TERMS_SHORT}
+          {error || busy || (wide && TERMS_SHORT)}
         </p>
         {!wide && (
-          <div className="seg" role="group" aria-label="Xem thiệp hay slide">
-            {(["card", "slide"] as const).map((v) => (
-              <button key={v} type="button" aria-pressed={view === v} onClick={() => setView(v)}>
-                {v === "card" ? "Thiệp" : "Slide"}
-              </button>
-            ))}
-          </div>
+          <nav aria-label="Công cụ">
+            <Link href="/" aria-label="Về trang chủ">
+              <ChevronLeft />
+            </Link>
+            <button type="button" aria-pressed={panel === "strip"} onClick={() => turn("strip")}>
+              <LayoutGrid />
+              Mẫu
+            </button>
+            <button type="button" aria-pressed={panel === "names"} onClick={() => turn("names")}>
+              <UserPen />
+              Tên, ảnh
+            </button>
+            <button type="button" onClick={() => setView(view === "card" ? "slide" : "card")}>
+              {view === "card" ? <Clapperboard /> : <Mail />}
+              {view === "card" ? "Slide" : "Thiệp"}
+            </button>
+          </nav>
         )}
         <button type="button" className="btn main" onClick={submit} disabled={!!busy}>
           Tạo thiệp

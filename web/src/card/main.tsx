@@ -4,7 +4,7 @@ import "@/css/tailwind.scss";
 import "@/css/app.scss";
 import "@/css/gallery.scss";
 
-import { ComponentType, useEffect, useState } from "react";
+import { ComponentType, useEffect, useLayoutEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { App, SnackbarProvider, ZMPRouter } from "zmp-ui";
 
@@ -13,7 +13,7 @@ import Preloader, { LoadingScreen } from "@/components/preloader";
 import { WeddingData } from "@/core/types";
 
 import { mergeInvitationData } from "./invitations";
-import { nearDone, useNearFirst } from "./near";
+import { farDone, nearDone, useNearFirst } from "./near";
 import { code, fetchCard, locked, manageLink, samples } from "./row";
 import Gate from "./gate";
 
@@ -34,6 +34,18 @@ const query = new URLSearchParams(location.search);
 const live = query.get("live") === "1";
 /** the site's quick look: with music, and opened by itself so the names show without a tap */
 const quick = query.get("nhanh") === "1";
+/** Some openings take five seconds. Guests see one once; someone going through the templates sees them all: twice as fast. */
+const hurry = () => {
+  const until = performance.now() + 6000;
+  const step = () => {
+    for (const a of document.getAnimations()) {
+      const { iterations } = a.effect?.getTiming() ?? {};
+      if (iterations !== Infinity && a.playbackRate === 1) a.playbackRate = 2.2;
+    }
+    if (performance.now() < until) window.setTimeout(step, 100);
+  };
+  requestAnimationFrame(step);
+};
 /** what a guest taps to open the templates that start closed */
 const OPENERS =
   ".wd-env, .t03-cloth, .t11-wax, .t14-gate-btn, .t15-env-seal, .t26-doors, .t27-env, .t28-intro, .t29-intro, .t30-intro, .t31-intro, .t35-intro";
@@ -100,13 +112,47 @@ const Card = () => {
   const data = typeof state === "object" ? mergeInvitationData(state.sample, live ? edits : state.own) : null;
   const shape = data && live ? shapeOf(data) : "card";
   const loaded = !!data;
-  useEffect(() => {
-    if (!quick || !loaded) return undefined;
-    const t = window.setTimeout(() => document.querySelector<HTMLElement>(OPENERS)?.click(), 1300);
-    return () => window.clearTimeout(t);
-  }, [loaded, shape]);
-
   useNearFirst(loaded);
+
+  // In the site's frames the template's own picture covers the card (Preview.tsx) until the first screen has its
+  // photos and lettering. The card's opening is held for as long, like under the waiting screen of a real card.
+  const [shown, setShown] = useState(!live);
+  useLayoutEffect(() => {
+    if (shown || !loaded) return undefined;
+    document.body.classList.add("pl-hold");
+    let t = 0;
+    // all but the icon font of zmp-ui, which comes from a server of Zalo's
+    const fonts = async () => {
+      for (let wait = [1] as unknown[]; wait.length; ) {
+        // drawn once: now the browser knows which ones the words need
+        await new Promise((r) => requestAnimationFrame(() => window.setTimeout(r)));
+        wait = [...document.fonts].filter((f) => f.status === "loading" && !/zmp|icon/i.test(f.family));
+        await Promise.allSettled((wait as FontFace[]).map((f) => f.loaded));
+      }
+    };
+    const lettering = Promise.race([fonts(), new Promise((r) => window.setTimeout(r, 2500))]);
+    Promise.all([nearDone, lettering]).then(() => {
+      window.parent.postMessage({ type: "card-shown" }, location.origin);
+      t = window.setTimeout(() => setShown(true), 200);
+    });
+    return () => {
+      window.clearTimeout(t);
+      document.body.classList.remove("pl-hold");
+    };
+  }, [loaded, shown]);
+  useEffect(() => {
+    if (!live) return undefined;
+    const touch = () => window.parent.postMessage({ type: "card-touch" }, location.origin);
+    window.addEventListener("pointerdown", touch, true);
+    return () => window.removeEventListener("pointerdown", touch, true);
+  }, []);
+
+  useEffect(() => {
+    if (!quick || !loaded || !shown) return undefined;
+    hurry();
+    const t = window.setTimeout(() => document.querySelector<HTMLElement>(OPENERS)?.click(), 600);
+    return () => window.clearTimeout(t);
+  }, [loaded, shown, shape]);
 
   if (state === "loading") return <LoadingScreen />;
   if (state === "missing" && locked) {
@@ -154,7 +200,7 @@ const Card = () => {
   const { Component } = state;
   return (
     <>
-      {(!live || quick) && <MusicPlayer song={data.music} corner after={nearDone} />}
+      {(!live || quick) && <MusicPlayer song={data.music} corner after={farDone} />}
       <Component key={shape} data={data} />
       {!live && <Preloader names={[data.groom, data.bride]} beforeOpen={inBook ? bookOpen : undefined} afterFade />}
       {state.trial && <p className="trial">Bản xem thử, chưa kích hoạt</p>}

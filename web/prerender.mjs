@@ -31,6 +31,19 @@ const own = Object.fromEntries(
   thumbs.map((id) => [id, parts(...["index.tsx", "demo-data.ts"].map((f) => `../my-wed/src/templates/${id}/${f}`)).filter((f) => !main.includes(f))]),
 );
 if (!others.every((k) => manifest[k]) || !main.length || Object.values(own).some((l) => !l.length)) throw new Error("the names in the manifest have changed");
+// The pictures and lettering of each template's first screen (src/first.json, see scripts/first.mjs), which the browser
+// would otherwise find out about only once the scripts have run. Names that are gone are left out.
+const short = (src) => src.replace(/^.*\/(static|files|site)\//, "");
+const built = Object.fromEntries(Object.entries(manifest).filter(([, m]) => /\.(webp|jpe?g|png|svg|woff2)$/.test(m.file)).map(([src, m]) => [short(src), m.file.replace("assets/", "")]));
+writeFileSync("dist-ssr/sources.json", JSON.stringify(Object.fromEntries(Object.entries(built).map(([src, f]) => [f, src]))));
+writeFileSync("dist-ssr/thumbs.json", JSON.stringify(thumbs));
+const sources = JSON.parse(readFileSync("src/first.json", "utf8"));
+const first = Object.fromEntries(thumbs.map((id) => [id, (sources[id] ?? []).map((src) => built[src]).filter(Boolean)]));
+// a couple's card has photos of its own instead of the sample's
+const art = Object.fromEntries(thumbs.map((id) => [id, (sources[id] ?? []).filter((src) => /^t\d+\/(?!demo\/)|woff2$/.test(src)).map((src) => built[src]).filter(Boolean)]));
+writeFileSync("dist/first.json", JSON.stringify(Object.fromEntries(thumbs.map((id) => [id, [...own[id], ...first[id]]]))));
+const gone = thumbs.filter((id) => !first[id].length);
+if (gone.length) console.warn(`chưa có ảnh màn đầu cho ${gone.join(", ")}: chạy node scripts/first.mjs`);
 // the waiting screen of components/preloader before any script is in, so the page is never blank
 const heart = `<style>
       .pl-screen { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; background: #fbf7f2; }
@@ -41,16 +54,17 @@ const heart = `<style>
 const early = `<script>(function (P, q) {
   var slide = location.pathname.indexOf("/slide/") === 0 || q.has("slide");
   var id = window.__card ? window.__card.row.template_id : q.get("xem");
-  var list = slide ? P.slide : innerWidth > 640 && window.top === window ? P.desk : P.main.concat(P.own[id] || []);
+  var list = slide ? P.slide : innerWidth > 640 && window.top === window ? P.desk : P.main.concat(P.own[id] || [], (q.has("xem") ? P.first : P.art)[id] || []);
   list.forEach(function (f) {
-    var l = document.createElement("link"), css = /css$/.test(f);
-    l.rel = css ? "preload" : "modulepreload";
-    if (css) l.as = "style";
-    l.crossOrigin = "";
+    var l = document.createElement("link"), as = /css$/.test(f) ? "style" : /woff2$/.test(f) ? "font" : /js$/.test(f) ? "" : "image";
+    l.rel = as ? "preload" : "modulepreload";
+    if (as) l.as = as;
+    if (as === "image") l.fetchPriority = "high";
+    if (as !== "image") l.crossOrigin = "";
     l.href = "/assets/" + f;
     document.head.appendChild(l);
   });
-})(${JSON.stringify({ main, desk: parts("src/card/desk.tsx"), slide: parts("src/slide/main.tsx"), own })}, new URLSearchParams(location.search));</script>`;
+})(${JSON.stringify({ main, desk: parts("src/card/desk.tsx"), slide: parts("src/slide/main.tsx"), own, first, art })}, new URLSearchParams(location.search));</script>`;
 
 writeFileSync("dist/card.html", shell.replace("<!--/head-->", '<meta name="robots" content="noindex, nofollow" />\n    <!--/head-->').replace("</head>", () => `  ${early}\n  </head>`).replace('<div id="app"></div>', () => `<div id="app">${heart}</div>`));
 

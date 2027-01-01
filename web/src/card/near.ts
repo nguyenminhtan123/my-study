@@ -15,12 +15,17 @@ let open!: () => void;
 /** the first screen has its pictures */
 export const nearDone = new Promise<void>((done) => (open = done));
 
+let rest!: () => void;
+/** so do the photos further down: only now the song, a megabyte, may take the line */
+export const farDone = new Promise<void>((done) => (rest = done));
+
 const PATIENCE = 6000;
 const wait = (src: string) =>
   new Promise<void>((done) => {
     const img = new Image();
-    img.onload = img.onerror = () => done();
     img.src = src;
+    // decoded too: shown in one piece, not from the top down
+    img.decode().then(done, () => done());
   });
 const near = (el: Element) => el.getBoundingClientRect().top < window.innerHeight * 1.25;
 
@@ -41,7 +46,8 @@ export const useNearFirst = (on: boolean) => {
 
     const urls = new Set<string>();
     for (const el of all) {
-      if (el instanceof HTMLImageElement && el.currentSrc && near(el)) urls.add(el.currentSrc);
+      // (currentSrc is still empty for a picture put on the page a moment ago)
+      if (el instanceof HTMLImageElement && el.src && near(el)) urls.add(el.currentSrc || el.src);
       if (el instanceof HTMLVideoElement && el.poster) urls.add(el.poster);
       if ("far" in el.dataset) continue;
       for (const pseudo of [null, "::before", "::after"])
@@ -51,9 +57,12 @@ export const useNearFirst = (on: boolean) => {
     const release = () => {
       if (released) return;
       released = true;
+      performance.mark("near", { detail: [...urls] }); // read by scripts/first.mjs
       far.forEach((el) => delete el.dataset.far);
       videos.forEach((v, i) => (v.src = films[i]));
       open();
+      const photos = far.filter((el): el is HTMLImageElement => el instanceof HTMLImageElement && el.loading !== "lazy" && !!el.src);
+      Promise.race([Promise.all(photos.map((el) => wait(el.currentSrc || el.src))), new Promise((r) => window.setTimeout(r, PATIENCE))]).then(rest);
     };
     Promise.all([...urls].map(wait)).then(release);
     const t = window.setTimeout(release, PATIENCE);

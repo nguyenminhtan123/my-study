@@ -152,3 +152,9 @@ npm run dev
 Trang của web để tiếng Anh (`src/site/paths.ts`): `/try/t33`, `/create/t33`, `/manage/<mã>#<khóa>`, `/login`, `/my-cards`. Dạng cũ (`/?thu=`, `/?mau=`,
 `/?sua=`, `/?vao=`, `#mau`...) tự chuyển sang, đừng bỏ: khách đã lưu và gửi đi. Trang từng mẫu giữ `/mau/<tên>` vì khách tìm Google bằng tiếng Việt.
 `/api/vao/google` là địa chỉ đã khai với Google, đổi thì phải khai lại trước.
+
+## Ảnh màn đầu
+
+`src/first.json` ghi ảnh và phông chữ màn đầu của từng mẫu, để trình duyệt tải chúng trước và tải sẵn mẫu kế bên. Thêm mẫu hoặc đổi màn đầu: `npm run build`,
+rồi `node scripts/first.mjs` (cần playwright), rồi build lại. Trong khung xem thử, ảnh thu nhỏ của mẫu che tới khi màn đầu đủ ảnh (`card-shown`),
+và màn mở đầu chạy nhanh gấp đôi; thiệp thật không đổi.

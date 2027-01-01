@@ -921,30 +921,45 @@ summary::-webkit-details-marker {
 }
 .quick {
   display: grid;
-  grid-template: "top" auto "look" minmax(0, 1fr) "strip" auto "bar" auto / minmax(0, 1fr);
+  grid-template: "look" minmax(0, 1fr) "bar" auto / minmax(0, 1fr);
   height: 100vh;
   height: 100dvh;
   overflow: hidden;
 }
-.quick .top {
-  grid-area: top;
-  gap: 0;
+/* on phones these two lie over the card, one at a time */
+.quick .top,
+.q-strip {
+  z-index: 2;
+  grid-area: look;
+  align-self: start;
   width: 100%;
+  min-width: 0;
+  background: var(--paper);
+  visibility: hidden;
+  transition: transform 0.25s, visibility 0.25s;
+}
+.quick .top {
+  gap: 0;
   min-height: 0;
-  padding: 6px 10px 6px 0;
+  padding: 8px 12px;
+  transform: translateY(-100%);
+}
+.q-strip {
+  align-self: end;
+  transform: translateY(100%);
+}
+.quick[data-panel="names"] .top,
+.quick[data-panel="strip"] .q-strip {
+  visibility: visible;
+  transform: none;
+}
+.q-strip .note {
+  margin: 0;
+  padding: 0 12px 4px;
+  font-size: 14px;
 }
 .quick .brand {
-  flex: none;
-  justify-content: center;
-  width: 44px;
-  font-size: 0;
-}
-.quick .brand img {
   display: none;
-}
-.quick .brand::before {
-  content: "\2039";
-  font: 400 34px/1 var(--sans);
 }
 .quick fieldset {
   flex: 1;
@@ -968,11 +983,18 @@ summary::-webkit-details-marker {
 .quick main {
   grid-area: look;
   position: relative;
+  overflow: hidden;
   background: var(--blush);
 }
 .quick main > div {
   position: absolute;
   inset: 0;
+  transform: scale(var(--back, 1));
+  transform-origin: 50% 0;
+  transition: transform 0.25s;
+}
+.quick[data-panel="names"] main > div {
+  transform-origin: 50% 100%;
 }
 .quick [data-off] {
   visibility: hidden;
@@ -984,16 +1006,63 @@ summary::-webkit-details-marker {
   border: 0;
   background: var(--card);
 }
+/* the card's frame, and the picture of its template over it until the card is ready */
+.framed {
+  position: relative;
+  flex: 1;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+.sheet .framed {
+  height: auto;
+}
+.sheet .framed iframe {
+  height: 100%;
+}
+.stand-in {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: var(--peach);
+}
+.stand-in[data-off] {
+  visibility: hidden;
+  opacity: 0;
+  transition: opacity 0.35s, visibility 0.35s;
+}
+.stand-in img {
+  position: absolute;
+  inset: -12px;
+  width: calc(100% + 24px);
+  max-width: none;
+  height: calc(100% + 24px);
+  object-fit: cover;
+  object-position: 50% 0;
+  filter: blur(5px);
+}
+.stand-in svg {
+  position: relative;
+  width: 38px;
+  fill: #fff;
+  filter: drop-shadow(0 1px 6px rgba(122, 16, 28, 0.55));
+  animation: beat 1.1s ease-in-out infinite;
+}
+@keyframes beat {
+  50% {
+    transform: scale(1.18);
+  }
+}
 .q-phone {
   display: flex;
   justify-content: center;
   height: 100%;
 }
 .quick .strip {
-  grid-area: strip;
   gap: 8px;
   margin: 0;
-  padding: 8px 12px;
+  padding: 8px 12px 6px;
 }
 .quick .strip button,
 .quick .strip img {
@@ -1008,18 +1077,52 @@ summary::-webkit-details-marker {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
-  padding: 0 12px calc(10px + env(safe-area-inset-bottom, 0px));
+  gap: 0 8px;
+  z-index: 3;
+  padding: 5px 10px calc(5px + env(safe-area-inset-bottom, 0px)) 2px;
+  background: var(--paper);
+}
+.quick footer nav {
+  display: flex;
+  flex: none;
+}
+.quick footer nav > * {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 2px;
+  min-width: 52px;
+  min-height: 48px;
+  padding: 0 2px;
+  border: 0;
+  border-radius: 12px;
+  background: none;
+  color: var(--ink);
+  font: 600 12px/1.3 var(--sans);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.quick footer nav > a {
+  min-width: 38px;
+}
+.quick footer nav svg {
+  width: 22px;
+  height: 22px;
+}
+.quick footer nav [aria-pressed="true"] {
+  background: #ffd2d8;
+  color: var(--red-deep);
 }
 .quick footer p {
   flex: 1 0 100%;
+  padding: 2px 8px 6px;
 }
 .quick footer p:empty {
   display: none;
 }
 .quick footer .btn {
-  flex: 1.6 0 auto;
-  padding: 0 12px;
+  flex: 1 0 auto;
+  padding: 0 10px;
 }
 .q-slide > .btn {
   position: absolute;
@@ -1446,12 +1549,6 @@ summary::-webkit-details-marker {
 }
 /* a phone held sideways: leave the height to the card and the form */
 @media (max-height: 480px) {
-  .quick .strip {
-    display: none;
-  }
-  .quick footer {
-    padding-top: 6px;
-  }
   .actions,
   .sheet-bar {
     padding-top: 4px;
@@ -1724,20 +1821,24 @@ summary::-webkit-details-marker {
     margin: 0 auto;
     padding: 0 20px;
   }
+  .quick .top,
+  .q-strip {
+    visibility: visible;
+    transform: none;
+  }
   .quick .top {
+    grid-area: top;
     max-width: none;
     padding: 14px 0 6px;
   }
+  .q-strip {
+    grid-area: strip;
+    align-self: start;
+  }
   .quick .brand {
-    width: auto;
+    display: flex;
     margin-right: 40px;
     font-size: 20px;
-  }
-  .quick .brand::before {
-    content: none;
-  }
-  .quick .brand img {
-    display: block;
   }
   .quick fieldset {
     flex: 0 1 620px;
@@ -1759,6 +1860,7 @@ summary::-webkit-details-marker {
   }
   .quick main > div {
     position: static;
+    transform: none;
   }
   .quick .q-card {
     grid-area: look;
@@ -1799,6 +1901,7 @@ summary::-webkit-details-marker {
   }
   .quick footer p {
     flex: 1;
+    padding: 0;
   }
   .quick footer .btn {
     flex: none;
