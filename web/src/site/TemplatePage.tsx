@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 
 import { PAID, TERMS } from "../plan";
+import { tryPath } from "./paths";
 import { PAGES, TemplateInfo } from "./templates";
 import { Header, Link, thumbOf } from "./ui";
 
@@ -23,14 +24,14 @@ const TemplatePage = ({ template: t }: { template: TemplateInfo }) => {
       <Header nav />
       <main>
         <section className="band about">
-          <Link className="cover" href={`/?thu=${t.id}`} aria-label={`Xem thử mẫu ${t.name}`}>
+          <Link className="cover" href={tryPath(t.id)} aria-label={`Xem thử mẫu ${t.name}`}>
             <img src={thumbOf(t.id)} alt={`Mẫu thiệp cưới online ${t.name}`} width="390" height="693" />
           </Link>
           <div>
             <h1>Mẫu thiệp cưới {t.name}</h1>
             <p>{t.about}</p>
             <div className="row">
-              <Link className="btn main" href={`/?thu=${t.id}`}>
+              <Link className="btn main" href={tryPath(t.id)}>
                 Xem thử với tên hai bạn
               </Link>
               <a className="btn" href={`/slide/${t.id}`} target="_blank" rel="noreferrer">
@@ -66,7 +67,7 @@ const TemplatePage = ({ template: t }: { template: TemplateInfo }) => {
               </article>
             ))}
           </div>
-          <a className="btn" href="/#mau">
+          <a className="btn" href="/#templates">
             Xem tất cả {PAGES.length} mẫu
           </a>
         </section>

@@ -2,6 +2,7 @@ import { AnchorHTMLAttributes, MouseEvent, useEffect, useRef, useState } from "r
 
 import { PAID } from "../plan";
 import logo from "./logo.svg";
+import { LOGIN, MY_CARDS } from "./paths";
 import { loggedIn } from "./store";
 
 // my-wed/src/static/thumbs as WebP, less than half the size: `python3 thumbs.py` after a template is added
@@ -50,20 +51,20 @@ export const Header = ({ children, nav, own }: {
     </Link>
     {nav && (
       <nav aria-label="Trong trang">
-        {PAID && <a href="/#gia">Giá</a>}
-        <a href="/#hoi-dap">Hỏi đáp</a>
-        <Link href={loggedIn() ? "/?vao=toi" : "/?vao=1"} className="in">
+        {PAID && <a href="/#pricing">Giá</a>}
+        <a href="/#faq">Hỏi đáp</a>
+        <Link href={loggedIn() ? MY_CARDS : LOGIN} className="in">
           {loggedIn() ? "Thiệp của tôi" : "Đăng nhập"}
         </Link>
-        <a href="/#mau" className="btn main small">
+        <a href="/#templates" className="btn main small">
           Chọn mẫu
         </a>
       </nav>
     )}
     {own && (
       <nav aria-label="Trong trang" className="own">
-        <a href="/#mau">Mẫu thiệp</a>
-        <Link href={loggedIn() ? "/?vao=toi" : "/?vao=1"}>{loggedIn() ? "Thiệp của tôi" : "Đăng nhập"}</Link>
+        <a href="/#templates">Mẫu thiệp</a>
+        <Link href={loggedIn() ? MY_CARDS : LOGIN}>{loggedIn() ? "Thiệp của tôi" : "Đăng nhập"}</Link>
       </nav>
     )}
     {children}

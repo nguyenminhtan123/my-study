@@ -134,22 +134,22 @@ export const back = async (request, env) => {
   const to = (said, cards, signed = []) => {
     const headers = new Headers({
       "Cache-Control": "no-store",
-      Location: card ? `/?sua=${card.code}&tra=${said}#${card.key}` : `/?vao=${said}${cards ? `#${encodeURIComponent(JSON.stringify(cards))}` : ""}`,
+      Location: card ? `/manage/${card.code}?account=${said}#${card.key}` : `/login?account=${said}${cards ? `#${encodeURIComponent(JSON.stringify(cards))}` : ""}`,
     });
     [cookie("", 0), ...signed].forEach((c) => headers.append("Set-Cookie", c));
     return new Response(null, { status: 302, headers });
   };
   const code = url.searchParams.get("code");
-  if (!Object.hasOwn(BY, by) || was?.by !== by || was.state !== url.searchParams.get("state")) return to("loi");
+  if (!Object.hasOwn(BY, by) || was?.by !== by || was.state !== url.searchParams.get("state")) return to("failed");
   // they changed their mind
-  if (!code) return to("1");
+  if (!code) return to("cancelled");
   try {
     const who = `${by}:${await BY[by].who(env, `${url.origin}/api/vao/${by}`, code, was.verifier)}`;
     const cards = await ask(env, who, card);
     const signed = await enter(env, who);
-    return card ? to("qr", null, signed) : to("xong", cards, signed);
+    return card ? to("ok", null, signed) : to("ok", cards, signed);
   } catch (e) {
     console.error("vao", by, e.message);
-    return to("loi");
+    return to("failed");
   }
 };

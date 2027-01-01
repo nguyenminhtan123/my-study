@@ -1,6 +1,7 @@
 import { WeddingData } from "@/core/types";
 
 import { rpc } from "../api";
+import { managePath } from "../site/paths";
 import { myCards } from "../site/store";
 import { readParam } from "./params";
 
@@ -18,7 +19,7 @@ export const code = readParam("thiep").toLowerCase();
 /** The couple's own page of this card, when it was made on this device. */
 export const manageLink = () => {
   const mine = myCards().find((c) => c.code === code);
-  return mine && `/?sua=${mine.code}#${mine.key}`;
+  return mine && managePath(mine);
 };
 
 /** The free days of this card are over: it is there, but not shown until it is paid for. */

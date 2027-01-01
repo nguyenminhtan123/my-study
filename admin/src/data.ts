@@ -111,7 +111,7 @@ export const makeCode = (groom: string, bride: string) => {
 
 export const invitationLink = (code: string, guest?: string) =>
   `${SITE}/t/${code}${
-    guest ? `?khach=${encodeURIComponent(guest)}` : ""
+    guest ? `?guest=${encodeURIComponent(guest)}` : ""
   }`;
 
 /** "2027-01-16T10:30:00+07:00" <-> date "2027-01-16" + time "10:30" (Vietnam time). */
