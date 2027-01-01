@@ -1,6 +1,5 @@
 import Editor from "./Editor";
 import { useDraft } from "./draft";
-import { createPath } from "./paths";
 import { Header } from "./ui";
 
 /** A new card, all of it. */
@@ -18,7 +17,7 @@ const CreatePage = ({ templateId }: { templateId: string }) => {
         action="Tạo thiệp"
         onChange={(form, card) => {
           change(form, card);
-          if (form.templateId !== draft.form.templateId) history.replaceState(null, "", createPath(form.templateId));
+          if (form.templateId !== draft.form.templateId) history.replaceState(null, "", `/?mau=${form.templateId}`);
         }}
         onDone={finish}
       />

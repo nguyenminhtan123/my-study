@@ -129,7 +129,7 @@ const Download = ({ show, onClose }: { show: Show; onClose: () => void }) => {
             </a>
           )
         ) : show.demo ? (
-          <a className="s-main" href={`/try/${show.template}`}>
+          <a className="s-main" href={`/?thu=${show.template}`}>
             Làm slide của hai bạn
           </a>
         ) : file ? (

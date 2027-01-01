@@ -5,13 +5,13 @@ khách mời. Không cần đăng nhập.
 
 - Mẫu thiệp **không chép sang đây**: `vite.config.ts` đọc thẳng `my-wed/src`. Sửa mẫu ở `my-wed` là web có theo.
   Danh sách mẫu và các ô ảnh lấy từ `admin/src/catalog.ts`; thêm mẫu mới vào đó là hiện trên web.
-- Xem thử nhanh (`src/site/Quick.tsx`, `/try/t33`): trang chủ chỉ hỏi tên hai bạn và ảnh, bấm là thấy cả thiệp lẫn slide, đổi mẫu
+- Xem thử nhanh (`src/site/Quick.tsx`, `/?thu=t33`): trang chủ chỉ hỏi tên hai bạn và ảnh, bấm là thấy cả thiệp lẫn slide, đổi mẫu
   tại chỗ, tạo link luôn. Thiệp ở đây tự mở (`?nhanh=1`, danh sách `OPENERS` trong `src/card/main.tsx`: mẫu mới có màn mở đầu phải chạm
-  thì thêm vào). Biểu mẫu đủ mục ở `/create/t33` (mục không bắt buộc gập lại). Ba nơi dùng chung một bản nháp (`src/site/draft.ts`).
+  thì thêm vào). Biểu mẫu đủ mục ở `/?mau=t33` (mục không bắt buộc gập lại). Ba nơi dùng chung một bản nháp (`src/site/draft.ts`).
   Máy tính (từ 960px, `useWide`) có bố cục riêng, không phải bản điện thoại kéo giãn: xem thử có slide lớn cạnh thiệp, trang
   thiệp và biểu mẫu có thiệp thật đứng cạnh, bảng thanh toán là cửa sổ nổi. Sửa giao diện thì xem cả hai: 390 và 1366.
 - Bản nháp (cả ảnh) nằm trên máy của khách cho tới khi bấm "Tạo thiệp".
-- Mỗi thiệp có hai link: `/t/<mã>` cho khách mời (thêm `?guest=<tên>` để ghi tên; dạng cũ `/?thiep=<mã>` và `?khach=` vẫn mở được) và `/manage/<mã>#<khóa>` để cô
+- Mỗi thiệp có hai link: `/t/<mã>` cho khách mời (thêm `?khach=<tên>` để ghi tên; dạng cũ `/?thiep=<mã>` vẫn mở được) và `/?sua=<mã>#<khóa>` để cô
   dâu chú rể sửa, đọc lời chúc, tải danh sách, xóa thiệp. Mở lại từ thiết bị khác: xem
   "Tài khoản" bên dưới.
 - Không có mục nào bắt buộc: ô để trống dùng dữ liệu mẫu (`SAMPLE` trong `src/site/form.ts`, ảnh mẫu của mẫu thiệp), trang quản
@@ -54,7 +54,7 @@ khách mời. Không cần đăng nhập.
   - Đã điền đủ: hủy khi 90 ngày không ai mở, **không xóa**. Mở link quản lý là dùng lại được.
   - Có khách trả lời thì không tự hủy. Tạo dở dang (chưa có link) xóa sau 1 ngày.
 - Xem thiệp nào đang dùng, hủy hoặc mở lại bằng tay: trang admin → **Thiệp khách**.
-- Chặn máy và AI vào trang tạo thiệp: `robots.txt`; `vercel.json` và `functions/` đẩy các bot tự xưng tên (GPTBot, ClaudeBot, curl...) khỏi `/try/`, `/create/`;
+- Chặn máy và AI vào trang tạo thiệp: `robots.txt`; `vercel.json` và `functions/` đẩy các bot tự xưng tên (GPTBot, ClaudeBot, curl...) khỏi `/?thu=`, `/?mau=`;
   trang báo dừng khi trình duyệt do chương trình điều khiển (`navigator.webdriver`); máy chủ từ chối tạo thiệp (`free_is_robot`). Trang chủ và
   trang mẫu vẫn mở cho Google. Bot cố giả làm người thật vẫn qua được, khi đó chỉ còn các giới hạn ở trên; cần chắc hơn thì gắn Cloudflare Turnstile.
 - Thiệp tự đóng sau ngày cưới 30 ngày. Dữ liệu và ảnh của thiệp đã điền đủ vẫn còn trong Supabase.
@@ -103,8 +103,8 @@ nhận xác nhận tham dự (`free_get`, `free_rsvp`), chưa tải được vid
 - Thiệp đã trả tiền chỉ sửa được lỗi tên, không đổi cả hai tên sang cặp khác (`couple`, `free_save`). Slide mẫu không tải được video; phóng to
   slide ở trang xem thử có dòng "Bản xem thử".
 - **Tài khoản** (`site/Account.tsx`, `free_account`, `free_login`): chỉ hỏi ở bước thanh toán, bằng số điện thoại và mật khẩu, không gửi OTP
-  (tốn phí). Trang Đăng nhập (`/login`) cấp một khóa quản lý mới cho thiết bị đó, rồi
-  mở **Thiệp của tôi** (`/my-cards`, `site/Mine.tsx`; chưa có thiệp thì trống). Sai 5 lần thì khóa 15 phút. Mật khẩu lưu dạng bcrypt;
+  (tốn phí). Trang Đăng nhập (`/?vao=1`) cấp một khóa quản lý mới cho thiết bị đó, rồi
+  mở **Thiệp của tôi** (`/?vao=toi`, `site/Mine.tsx`; chưa có thiệp thì trống). Sai 5 lần thì khóa 15 phút. Mật khẩu lưu dạng bcrypt;
   tài khoản tự xóa cùng thiệp cuối cùng.
 - Quên mật khẩu: ô mật khẩu nhận cả mã chuyển khoản `TC` + 8 số của thiệp đã trả tiền (có trong lịch sử ngân hàng của khách).
 - **Google, Zalo** (`api/social.js`, `free_social`): nút tròn chỉ hiện khi biến build `VITE_SOCIAL` có tên (`google`, `zalo` hoặc `google,zalo`).
@@ -146,9 +146,3 @@ npm run dev
 1. Supabase → SQL Editor → dán và chạy `my-wed/supabase/free.sql`.
 2. Vercel → **Add New → Project** → repo `my-study` → **Root Directory** `web`.
 3. Thêm hai biến `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` → **Deploy**.
-
-## Đường dẫn
-
-Trang của web để tiếng Anh (`src/site/paths.ts`): `/try/t33`, `/create/t33`, `/manage/<mã>#<khóa>`, `/login`, `/my-cards`. Dạng cũ (`/?thu=`, `/?mau=`,
-`/?sua=`, `/?vao=`, `#mau`...) tự chuyển sang, đừng bỏ: khách đã lưu và gửi đi. Trang từng mẫu giữ `/mau/<tên>` vì khách tìm Google bằng tiếng Việt.
-`/api/vao/google` là địa chỉ đã khai với Google, đổi thì phải khai lại trước.

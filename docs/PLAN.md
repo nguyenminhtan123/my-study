@@ -260,11 +260,3 @@ Trang public để ai cũng tự làm thiệp từ các mẫu có sẵn, không 
 - Phần mừng cưới của mọi mẫu: không có số tài khoản và QR thì hiện lời cảm ơn; chỉ một bên có thì chỉ hiện bên đó. Mẫu 1
   không còn hiện mã QR giả trên thiệp thật (chỉ hiện ở bản xem mẫu).
 - [ ] Chạy `free.sql` trên Supabase và deploy (chờ chủ repo).
-
-## Web thiệp mừng các dịp lễ (`mung/`)
-
-Web riêng, địa chỉ riêng để marketing, miễn phí: thiệp sinh nhật, 8/3, 20/10, 20/11, Noel, Tết, Valentine, Trung thu. Không có trong
-Mini App. Chủ repo chốt dùng tên miễn phí `thiepmungnhatee.pages.dev`. Chi tiết ở `mung/README.md`.
-
-- [x] `mung/` đã lên mạng 01/01/2027.
-- [ ] Deploy `web/` để menu thiệp cưới có link sang.

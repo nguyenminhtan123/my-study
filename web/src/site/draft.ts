@@ -1,4 +1,3 @@
-import { managePath } from "./paths";
 import { useEffect, useRef, useState } from "react";
 
 import { explain } from "../api";
@@ -55,7 +54,7 @@ export const useDraft = (templateId?: string) => {
     rememberCard({ ...card, names: `${groom} & ${bride}`, mark: "moi" });
     await clearDraft();
     visit(`/tao-xong/${form.templateId}`);
-    go(managePath(card), true);
+    go(`/?sua=${card.code}#${card.key}`, true);
   };
   return { draft, change, save, finish };
 };

@@ -65,7 +65,7 @@ const FreePage = ({ filter }: { filter: string }) => {
     if (!window.confirm(`Cấp link quản lý mới cho ${names(c)}? Link quản lý cũ hết hiệu lực. Chỉ gửi cho đúng cô dâu chú rể.`)) return;
     const { data, error } = await supabase.rpc("free_new_link", { p_code: c.code });
     if (error) setError(error.message);
-    else window.prompt("Link quản lý mới, sao chép và gửi cho khách:", `${SITE}/manage/${c.code}#${data}`);
+    else window.prompt("Link quản lý mới, sao chép và gửi cho khách:", `${SITE}/?sua=${c.code}#${data}`);
   };
   const newPass = async (c: Card) => {
     if (!window.confirm(`Đặt lại mật khẩu cho số ${c.phone}? Chỉ làm khi chính số này nhắn cho bạn.`)) return;

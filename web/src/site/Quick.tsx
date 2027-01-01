@@ -2,7 +2,6 @@ import { ChangeEvent, useEffect, useRef, useState } from "react";
 
 import { useDraft, usePublish } from "./draft";
 import { Form, MAX_ALBUM, SAMPLE, readPics, templateName } from "./form";
-import { tryPath } from "./paths";
 import Preview, { Phone, View } from "./Preview";
 import { Strip } from "./Strip";
 import { PAID, TERMS_SHORT } from "../plan";
@@ -120,7 +119,7 @@ const Look = ({ form, card, onChange, onDone }: {
   );
 };
 
-/** "/try/t33": the card and the slideshow at once, with whatever names and photos there are. */
+/** "?thu=t33": the card and the slideshow at once, with whatever names and photos there are. */
 const QuickPage = ({ templateId }: { templateId: string }) => {
   const { draft, change, finish } = useDraft(templateId);
   if (!draft) return <Header />;
@@ -130,7 +129,7 @@ const QuickPage = ({ templateId }: { templateId: string }) => {
       card={draft.card}
       onChange={(form, card) => {
         change(form, card);
-        if (form.templateId !== draft.form.templateId) history.replaceState(null, "", tryPath(form.templateId));
+        if (form.templateId !== draft.form.templateId) history.replaceState(null, "", `/?thu=${form.templateId}`);
       }}
       onDone={finish}
     />
@@ -147,7 +146,7 @@ export const QuickStart = () => {
       onSubmit={async (e) => {
         e.preventDefault();
         await save();
-        go(tryPath(draft?.form.templateId ?? "t01"));
+        go(`/?thu=${draft?.form.templateId ?? "t01"}`);
       }}
     >
       {/* drawn before the draft is read too: the page arrives ready-made */}

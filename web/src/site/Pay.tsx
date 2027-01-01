@@ -4,7 +4,6 @@ import { rpc } from "../api";
 import { money } from "../plan";
 import { visit } from "../track";
 import { AccountForm, SOCIAL_NAME, join, spaced } from "./Account";
-import { managePath } from "./paths";
 import { CardKey } from "./store";
 import { CopyButton, Sheet, useWide } from "./ui";
 import type { Transfer } from "./vietqr";
@@ -159,9 +158,9 @@ const Pay = ({ card, pay, main, phone, social, back, onPhone, onPaid }: {
   const name = phone ? spaced(phone) : social && SOCIAL_NAME[social];
   // the address is for coming back once, not for a reload
   useEffect(() => {
-    if (back) history.replaceState(null, "", managePath(card));
+    if (back) history.replaceState(null, "", `/?sua=${card.code}#${card.key}`);
   }, []);
-  const [editing, setEditing] = useState(back === "failed");
+  const [editing, setEditing] = useState(back === "loi");
   return (
     <>
       <button
@@ -179,7 +178,7 @@ const Pay = ({ card, pay, main, phone, social, back, onPhone, onPaid }: {
           card={card}
           pay={pay}
           phone={phone}
-          failed={back === "failed"}
+          failed={back === "loi"}
           onDone={(number) => {
             onPhone(number);
             setEditing(false);

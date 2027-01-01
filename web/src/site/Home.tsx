@@ -15,7 +15,6 @@ import phoneBoard from "./art/phone-t36.webp";
 import place from "./art/place.webp";
 import reply from "./art/reply.webp";
 import stage from "./art/stage.webp";
-import { tryPath } from "./paths";
 import { QuickStart } from "./Quick";
 import { pageOf } from "./templates";
 import { Header, Link, thumbOf } from "./ui";
@@ -69,7 +68,7 @@ const HomePage = () => {
   useEffect(() => {
     loadDraft().then(setDraft);
     recallCards().then(setCards);
-    // from another page straight to "/#pricing": the ready-made page was already there, and has just been drawn again
+    // from another page straight to "/#gia": the ready-made page was already there, and has just been drawn again
     if (location.hash) document.querySelector(`[id="${location.hash.slice(1)}"]`)?.scrollIntoView({ behavior: "instant" });
   }, []);
 
@@ -86,7 +85,7 @@ const HomePage = () => {
           <p className="terms">{TERMS || "Miễn phí."}</p>
           <div className="phones">
             {PHONES.map(([id, src]) => (
-              <Link key={id} href={tryPath(id)} aria-label={`Xem thử mẫu ${templateName(id)}`}>
+              <Link key={id} href={`/?thu=${id}`} aria-label={`Xem thử mẫu ${templateName(id)}`}>
                 <img src={src} alt="" width="520" height="1117" />
               </Link>
             ))}
@@ -100,13 +99,13 @@ const HomePage = () => {
           </section>
         )}
 
-        <section id="templates" className="band">
+        <section id="mau" className="band">
           <h2>{TEMPLATES.length} mẫu thiệp cưới</h2>
           <p className="lead">Tất cả mẫu cùng một mức giá. Hai bạn có thể đổi mẫu bất cứ lúc nào.</p>
           <div className={all ? "gallery all" : "gallery"}>
             {TEMPLATES.map((t) => (
               <article key={t.id}>
-                <Link className="pic" href={tryPath(t.id)} aria-label={`Xem thử mẫu ${templateName(t.id)}`}>
+                <Link className="pic" href={`/?thu=${t.id}`} aria-label={`Xem thử mẫu ${templateName(t.id)}`}>
                   <img src={thumbOf(t.id)} alt="" loading="lazy" width="390" height="693" />
                 </Link>
                 <h3>
@@ -146,13 +145,13 @@ const HomePage = () => {
         </section>
 
         {PAID && (
-          <section id="pricing" className="band">
+          <section id="gia" className="band">
             <div className="price">
               <div>
                 <h2>Trọn gói thiệp và slide</h2>
                 <p className="sum">{money(PRICE)}</p>
                 <p>Chỉ bằng một ly cà phê. Xem thử miễn phí, thanh toán một lần khi gửi khách mời.</p>
-                <a className="btn" href="#templates">
+                <a className="btn" href="#mau">
                   Xem thử miễn phí
                 </a>
               </div>
@@ -168,7 +167,7 @@ const HomePage = () => {
           </section>
         )}
 
-        <section id="faq" className="band faq">
+        <section id="hoi-dap" className="band faq">
           <h2>Hỏi đáp</h2>
           <div>
             {FAQ.map((f) => (
@@ -184,9 +183,8 @@ const HomePage = () => {
       <footer className="foot">
         <p>Thiệp Cưới Nhà Tee</p>
         <p>
-          <a href="#templates">Mẫu thiệp</a>
-          <a href="https://thiepmungnhatee.pages.dev">Thiệp mừng</a>
-          <a href="#faq">Hỏi đáp</a>
+          <a href="#mau">Mẫu thiệp</a>
+          <a href="#hoi-dap">Hỏi đáp</a>
         </p>
       </footer>
     </>

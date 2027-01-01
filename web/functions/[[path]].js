@@ -52,12 +52,6 @@ const answer = async ({ request, env }) => {
   if (/^\/(t|slide)\/[^/]+$/.test(path)) return card(request, env);
   if (path.startsWith("/nhac/")) return song(request, await env.ASSETS.fetch(new URL(path, url)));
   if (path === "/card.html" || /^\/google\w+\.html$/.test(path)) return file(path.replace(/\.html$/, "") + url.search);
-  // the site's own pages, drawn in the browser (src/site/main.tsx)
-  if (/^\/(login|my-cards|(try|create|manage)\/[^/]+)\/?$/.test(path)) {
-    if (/^\/(try|create)\//.test(path) && ROBOT.test(request.headers.get("user-agent") ?? "")) return Response.redirect(new URL("/robots.txt", url), 307);
-    return file("/app" + url.search);
-  }
-  // "?thu=", "?mau=", "?sua=", "?vao=" are the older addresses of the same pages
   if (path === "/") {
     const q = url.searchParams;
     if ((q.has("thu") || q.has("mau")) && ROBOT.test(request.headers.get("user-agent") ?? ""))
@@ -77,7 +71,7 @@ export const onRequest = async (context) => {
   }
   const res = await answer(context);
   const { pathname, searchParams: q } = new URL(request.url);
-  if (!/^\/(t|slide|api|manage)\/|^\/card\.html$/.test(pathname) && !q.has("thiep") && !q.has("sua")) return res;
+  if (!/^\/(t|slide|api)\/|^\/card\.html$/.test(pathname) && !q.has("thiep") && !q.has("sua")) return res;
   const own = new Response(res.body, res);
   own.headers.set("X-Robots-Tag", "noindex, nofollow, noimageindex");
   return own;

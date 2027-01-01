@@ -14,7 +14,6 @@ import HomePage from "./Home";
 import ManagePage from "./Manage";
 import QuickPage from "./Quick";
 import TemplatePage from "./TemplatePage";
-import { LOGIN, MY_CARDS, renew } from "./paths";
 import { takeOver } from "./store";
 import { pageAt } from "./templates";
 import { visit } from "../track";
@@ -31,7 +30,7 @@ const Robot = () => (
   </>
 );
 
-// "/": gallery · "/mau/<name>": one template · "/try/t33": quick look at the card and slideshow · "/create/t33": the whole form · "/manage/<code>#<key>": a couple's card · "/login" · "/my-cards"
+// "/": gallery · "/mau/<name>": one template · "?thu=t33": quick look at the card and slideshow · "?mau=t33": the whole form · "?sua=<code>#<key>": manage a card · "?vao=1": log in · "?vao=toi": one's cards
 const Site = () => {
   const [url, setUrl] = useState(location.href);
   useEffect(() => onRoute(() => setUrl(location.href)), []);
@@ -43,23 +42,22 @@ const Site = () => {
   }, [url.split("#")[0]]);
   const { searchParams, hash, pathname } = new URL(url);
 
-  const [, kind, id = ""] = pathname.split("/");
-  if (kind === "manage" && id) return <ManagePage key={id} back={searchParams.get("account") ?? ""} card={{ code: id, key: hash.slice(1) }} />;
-  if (pathname === MY_CARDS) return <MinePage />;
-  if (pathname === LOGIN) return <LoginPage failed={searchParams.get("account") === "failed"} />;
-  const known = TEMPLATES.find((t) => t.id === id)?.id;
-  const [quick, whole] = [kind === "try" && known, kind === "create" && known];
+  const code = searchParams.get("sua");
+  if (code) return <ManagePage key={code} back={searchParams.get("tra") ?? ""} card={{ code, key: hash.slice(1) }} />;
+  if (searchParams.get("vao") === "toi") return <MinePage />;
+  if (searchParams.has("vao")) return <LoginPage said={searchParams.get("vao") ?? ""} />;
+  const known = (key: string) => TEMPLATES.find((t) => t.id === searchParams.get(key))?.id;
+  const [quick, whole] = [known("thu"), known("mau")];
   // Making cards is for people. A browser driven by a program (Selenium, Playwright, many AI agents) stops here; the
   // ones that name themselves are turned away by the host (functions/, vercel.json), and by the database (free_is_robot).
   if ((quick || whole) && navigator.webdriver) return <Robot />;
-  if (quick) return <QuickPage key={`try-${quick}`} templateId={quick} />;
-  if (whole) return <CreatePage key={`create-${whole}`} templateId={whole} />;
+  if (quick) return <QuickPage key={`thu-${quick}`} templateId={quick} />;
+  if (whole) return <CreatePage key={`mau-${whole}`} templateId={whole} />;
   const page = pageAt(pathname);
   if (page) return <TemplatePage key={page.id} template={page} />;
   return <HomePage />;
 };
 
 takeOver();
-renew();
 arrive();
 createRoot(document.getElementById("app")!).render(<Site />);

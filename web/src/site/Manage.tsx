@@ -8,7 +8,6 @@ import Pay, { PayInfo, left } from "./Pay";
 import { SOCIAL_NAME, spaced } from "./Account";
 import { CardKey, forgetCard, logOut, loggedIn, markSaved, rememberCard, saveToAccount } from "./store";
 import { money } from "../plan";
-import { LOGIN, managePath } from "./paths";
 import { Phone } from "./Preview";
 import { CopyButton, Header, Link, Sheet, go, thumbOf, useWide } from "./ui";
 
@@ -61,7 +60,7 @@ const Step = ({ n, title, done, now, children }: { n: number; title: string; don
   </li>
 );
 
-const ManagePage = ({ card, back }: { card: CardKey; /** from Google or Zalo: "ok" when the card is in the account, "failed", "cancelled" */ back: string }) => {
+const ManagePage = ({ card, back }: { card: CardKey; /** from Google or Zalo: "qr" when the card is in the account, "loi" when it failed */ back: string }) => {
   const [form, setForm] = useState<Form | null>(null);
   const [draft, setDraft] = useState<Form | null>(null);
   const [rsvps, setRsvps] = useState<Rsvp[]>([]);
@@ -101,7 +100,7 @@ const ManagePage = ({ card, back }: { card: CardKey; /** from Google or Zalo: "o
       (e) => setError(explain(e)),
     );
   useEffect(() => {
-    if (back === "ok") markSaved(card.code);
+    if (back === "qr") markSaved(card.code);
     // made while logged in: into the account first, so that paying does not ask for one
     Promise.race([saveToAccount(card.code), new Promise((ok) => setTimeout(ok, 5000))]).then(load);
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -123,7 +122,7 @@ const ManagePage = ({ card, back }: { card: CardKey; /** from Google or Zalo: "o
           <p className={error ? "error" : "note"}>{error || "Đang mở thiệp…"}</p>
           {error && (
             <p className="row">
-              <Link className="btn main" href={LOGIN}>
+              <Link className="btn main" href="/?vao=1">
                 Đăng nhập
               </Link>
               <Link className="btn" href="/">
@@ -161,7 +160,7 @@ const ManagePage = ({ card, back }: { card: CardKey; /** from Google or Zalo: "o
   const blanks = blanksOf(form);
   const link = `${location.origin}/t/${card.code}`;
   const slide = `${location.origin}/slide/${card.code}`;
-  const editLink = `${location.origin}${managePath(card)}`;
+  const editLink = `${location.origin}/?sua=${card.code}#${card.key}`;
   const names = guests.split("\n").map((s) => s.trim()).filter(Boolean).slice(0, 300);
   const coming = rsvps.filter((r) => r.attending);
   const people = coming.reduce((n, r) => n + r.party, 0);
@@ -274,7 +273,7 @@ const ManagePage = ({ card, back }: { card: CardKey; /** from Google or Zalo: "o
                         main={next === 2}
                         phone={phone}
                         social={social}
-                        back={payNow ? "now" : back}
+                        back={payNow ? "1" : back}
                         onPhone={setPhone}
                         onPaid={() => {
                           setThanks(true);
@@ -307,7 +306,7 @@ const ManagePage = ({ card, back }: { card: CardKey; /** from Google or Zalo: "o
                   {names.map((n, i) => (
                     <li key={`${n}-${i}`}>
                       <span>{n}</span>
-                      {guestLink(`${link}?guest=${encodeURIComponent(n)}`, "Chép link")}
+                      {guestLink(`${link}?khach=${encodeURIComponent(n)}`, "Chép link")}
                     </li>
                   ))}
                 </ul>

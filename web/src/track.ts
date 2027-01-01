@@ -6,12 +6,10 @@ const pageOf = ({ pathname, searchParams }: URL) => {
   if (slide) return slide[1] ? `/slide-mau/${slide[1]}` : "/slide";
   if (pathname.startsWith("/t/") || searchParams.has("thiep")) return "/thiep";
   if (searchParams.has("xem")) return "/xem-thu";
-  // counted under the names the report has always had
-  const [, kind, id] = pathname.split("/");
-  if (kind === "manage" || searchParams.has("sua")) return "/quan-ly";
-  const look = kind === "try" ? id : searchParams.get("thu");
+  if (searchParams.has("sua")) return "/quan-ly";
+  const look = searchParams.get("thu");
   if (look) return /^t\d\d$/.test(look) ? `/thu/${look}` : "/thu";
-  const template = kind === "create" ? id : searchParams.get("mau");
+  const template = searchParams.get("mau");
   if (template) return /^t\d\d$/.test(template) ? `/tao/${template}` : "/tao";
   return pathname;
 };

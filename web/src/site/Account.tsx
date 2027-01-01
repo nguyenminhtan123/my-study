@@ -3,7 +3,6 @@ import { FormEvent, ReactNode, useEffect, useState } from "react";
 import { explain, rpc } from "../api";
 import { SOCIAL } from "../plan";
 import { CardKey, MyCard, enterByPhone, keepAll, markSaved } from "./store";
-import { LOGIN, MY_CARDS } from "./paths";
 import { Header, Link, go } from "./ui";
 
 /** "0901234567" → "0901 234 567" */
@@ -125,21 +124,21 @@ export const join = async (card: { code: string; key: string }, phone: string, p
 
 const enter = (cards: MyCard[]) => {
   keepAll(cards);
-  go(MY_CARDS, true);
+  go("/?vao=toi", true);
 };
 
 /** Back from Google or Zalo with the cards after the # (none for a new account): done before the page is drawn. */
 export const arrive = () => {
-  if (location.pathname !== LOGIN || new URLSearchParams(location.search).get("account") !== "ok") return;
+  if (new URLSearchParams(location.search).get("vao") !== "xong") return;
   try {
     enter(JSON.parse(decodeURIComponent(location.hash.slice(1))) as MyCard[]);
   } catch {
-    go(`${LOGIN}?account=failed`, true);
+    go("/?vao=loi", true);
   }
 };
 
-/** "/login": back to one's cards from any device. */
-const LoginPage = ({ failed }: { failed: boolean }) => {
+/** "/?vao=1": back to one's cards from any device. */
+const LoginPage = ({ said }: { said: string }) => {
   useEffect(() => {
     const before = document.title;
     document.title = "Đăng nhập · Thiệp Cưới Nhà Tee";
@@ -153,7 +152,7 @@ const LoginPage = ({ failed }: { failed: boolean }) => {
       <main className="manage login">
         <h1>Đăng nhập</h1>
         <p className="lead">Đăng nhập để mở lại thiệp trên mọi thiết bị. Chưa có tài khoản, hai bạn vẫn tạo thiệp được ngay.</p>
-        {failed && <p role="alert" className="error">Chưa đăng nhập được. Vui lòng thử lại.</p>}
+        {said === "loi" && <p role="alert" className="error">Chưa đăng nhập được. Vui lòng thử lại.</p>}
         <AccountForm
           action="Đăng nhập"
           send={async (phone, pass) => {
